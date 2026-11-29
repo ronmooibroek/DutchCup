@@ -1023,7 +1023,7 @@ const FUN_AWARDS = [
   { key: 'closer', emo: '🎬', ttl: 'THE CLOSER', metric: d => -d.backNet, fmt: d => 'Back nine in net ' + d.backNet },
   { key: 'bigBird', emo: '🦅', ttl: 'BIG BIRD', metric: d => d.gb * 2 + d.ge * 3, fmt: d => d.gb + ' birdies' + (d.ge ? ' and ' + d.ge + ' eagle' + (d.ge > 1 ? 's' : '') : '') + ' (gross)' },
   { key: 'photocopier', emo: '🖨️', ttl: 'THE PHOTOCOPIER', metric: d => d.modeScore.count, fmt: d => 'Shot ' + d.modeScore.score + ' on ' + d.modeScore.count + ' different holes' },
-  { key: 'rollercoaster', emo: '🎢', ttl: 'ROLLERCOASTER', metric: d => d.variance, fmt: d => 'A ride from start to finish — the gallery loved it' },
+  { key: 'rollercoaster', emo: '🎢', ttl: 'ROLLERCOASTER', metric: d => d.variance, fmt: d => 'Front net ' + d.frontNet + ' · back net ' + d.backNet },
   { key: 'vulture', emo: '🦅', ttl: 'THE VULTURE', metric: (d, round) => { const n = DATA.rounds.indexOf(round) + 1; return RC(n).skinsLog.filter(l => l.winner === d.pid && l.hole >= 16).length; }, fmt: (d, round) => { const n = DATA.rounds.indexOf(round) + 1; const hs = RC(n).skinsLog.filter(l => l.winner === d.pid && l.hole >= 16).map(l => l.hole); return 'Circled late and struck — skins on ' + hs.map(h => 'hole ' + h).join(' and '); } },
   { key: 'streak', emo: '🔥', ttl: 'THE STREAK', metric: d => d.bestStreak, fmt: d => d.bestStreak + ' holes in a row at net par or better' },
   { key: 'bomber', emo: '💣', ttl: 'THE BOMBER', metric: (d, round) => { let n = 0; for (let i = 0; i < 18; i++) { if (round.pars[i] === 5 && (d.nets[i] + strokesOn(d.hcp, round.sis[i])) <= 4) n++; } return n; }, fmt: (d, round) => { let n = 0; for (let i = 0; i < 18; i++) { if (round.pars[i] === 5 && (d.nets[i] + strokesOn(d.hcp, round.sis[i])) <= 4) n++; } return 'Birdied ' + n + ' of the par 5s — the long holes feared him'; } },
@@ -1103,7 +1103,7 @@ function faceplantWinner34(night) {
 FUN_AWARDS[7].metric = function (d, round) { // vulture: net birdies on par 5s
   let n = 0; d.nets.forEach((net, hi) => { if (round.pars[hi] === 5 && net - 5 <= -1) n++; }); return n;
 };
-FUN_AWARDS[7].fmt = d => 'Circles the par 5s and strikes';
+FUN_AWARDS[7].fmt = (d, round) => { let n = 0; d.nets.forEach((net, hi) => { if (round.pars[hi] === 5 && net - 5 <= -1) n++; }); return 'Net birdie' + (n === 1 ? '' : 's') + ' on ' + n + ' of the par 5s'; };
 function ledger(uptoNight) {
   // Features ledger: who has been celebrated on earlier nights (headline
   // honours + fun awards), so the show spreads the love deterministically.
@@ -1610,7 +1610,7 @@ function sSkinsRace34(night) {
     '<div style="position:relative;z-index:3;"><div class="kick">Act I · The Skins Game</div>' +
     '<div style="font-size:var(--t-hero);line-height:1.15;">💰</div>' +
     '<h2 style="font-size:var(--t-big);">SKINS</h2>' +
-    '<div class="sub" style="font-size:var(--t-body);">Lowest net on the hole takes the pot. Tie, and it grows.</div>' +
+
     '<div style="display:flex;gap:.9cqmin;justify-content:center;flex-wrap:wrap;max-width:124cqmin;margin-top:2.2cqmin;">' + log.map(l => chip(l, 'open')).join('') + '</div>' +
     '<div style="margin-top:2.2cqmin;font-size:var(--t-num);">🪙</div></div>' });
   const pars = r.pars || [];
@@ -1650,8 +1650,7 @@ function sSkinsRace34(night) {
         stage = '<div class="popIn" style="text-align:center;"><div style="display:flex;gap:1cqmin;justify-content:center;align-items:center;">' + faces + '</div>' +
           '<div style="font-weight:900;font-size:var(--t-sub);margin-top:1cqmin;">TIED AT NET ' + l.tiedScore + '</div>' +
           '<div class="sub" style="font-size:var(--t-body);">' + l.tied.map(pid => esc(sname(pid))).join(' · ') + '</div>' +
-          '<div style="font-size:var(--t-num);margin-top:.4cqmin;">🤝</div>' +
-          '<div class="sub" style="font-size:var(--t-body);margin-top:.4cqmin;">The pot grows — ' + stake + ' skin' + (stake === 1 ? '' : 's') + ' riding on the next hole.</div></div>';
+          '<div style="font-size:var(--t-num);margin-top:.4cqmin;">🤝</div></div>';
       } else {
         stage = '<div style="text-align:center;" class="sub">No result on the ' + ord29(h) + '.</div>';
       }
@@ -1670,7 +1669,6 @@ function sSkinsRace34(night) {
       '<span class="sk34pot">' + f0.pot + '</span></div>' +
       '<div class="sk34stage">' + f0.stage + '</div>' +
       '<div class="sk35chips">' + f0.chips + '</div>' +
-      '<div class="sk35hold sub" style="font-size:var(--t-body);margin-top:1.4cqmin;opacity:0;transition:opacity .5s ease;">The run is settled — tap for the next one.</div>' +
       '</div></div>' });
   });
   // the settlement slide: any pot left after 18, exactly as the engine settles it
@@ -1688,13 +1686,13 @@ function sSkinsRace34(night) {
       '<div style="font-weight:900;font-size:var(--t-num);color:var(--gold);">' + (multi ? 'KINGS OF TIES — THE LAST POT IS SPLIT' : 'KING OF TIES TAKES THE LAST POT') + '</div>' +
       '<div style="display:flex;gap:2.6cqmin;justify-content:center;margin-top:1.6cqmin;">' + kings.map(pid => '<div style="text-align:center;" data-c41-king="' + pid + ':' + ((c.tieCounts || {})[pid] || 0) + ':' + c.finalShares[pid] + '">' + face34(pid, 9) + '<div style="font-weight:800;font-size:var(--t-body);margin-top:.5cqmin;">' + esc(pname(pid)) + '</div><div class="sub" style="font-size:var(--t-cap);">part of ' + ((c.tieCounts || {})[pid] || 0) + ' ties</div><div style="font-weight:900;font-size:var(--t-lead);color:var(--gold);">+' + fmt(c.finalShares[pid]) + ' skins</div></div>').join('') + '</div>' +
       '<div class="sub" style="font-size:var(--t-body);margin-top:1.2cqmin;">' + (multi
-        ? 'Dead level — part of ' + tieN + ' tied holes each, more than anyone — so the last ' + c.leftoverPot + ' skins split evenly between them: ' + fmt(c.finalShares[kings[0]]) + ' each.'
-        : 'Part of ' + tieN + ' tied holes — more than anyone — so all ' + c.leftoverPot + ' remaining skins are his.') + '</div></div>';
+        ? 'Dead level — ' + tieN + ' tied holes each · the last ' + c.leftoverPot + ' skins split evenly: ' + fmt(c.finalShares[kings[0]]) + ' each.'
+        : 'Part of ' + tieN + ' tied holes · all ' + c.leftoverPot + ' remaining skins are his.') + '</div></div>';
   } else if (c.leftoverPot > 0) {
     settleKind = 'left:' + c.leftoverPot;
     finStage = '<div class="popIn" style="text-align:center;"><div style="font-size:var(--t-title);">🪙</div>' +
       '<div style="font-weight:900;font-size:var(--t-num);color:var(--gold);">' + c.leftoverPot + ' SKIN' + (c.leftoverPot === 1 ? '' : 'S') + ' STILL ON THE TABLE</div>' +
-      '<div class="sub" style="font-size:var(--t-body);margin-top:1cqmin;">The last pot was never collected — the ties ran out of holes.</div></div>';
+      '</div>';
   } else {
     settleKind = 'clear';
     finStage = '<div class="popIn" style="text-align:center;"><div style="font-size:var(--t-title);">🏁</div>' +
@@ -2101,8 +2099,7 @@ function sCTPE9(night) {
       '<div style="margin-top:2.4cqmin;animation:ringPulse 1.6s ease-in-out infinite;font-size:var(--t-hero);line-height:1;">🎯</div>' +
       '<div style="font-weight:900;font-size:var(--t-num);color:var(--dim);letter-spacing:.24em;margin-top:1.4cqmin;">HOLE</div>' +
       '<div class="goldGrad" style="font-weight:900;font-size:var(--t-mega);line-height:1;">' + x.hole + '</div>' +
-      '<div class="sub" style="font-size:var(--t-lead);">PAR ' + r.pars[x.hole - 1] + ' · 📍 THE PIN</div>' +
-      '<div class="sub" style="font-size:var(--t-body);margin-top:2.4cqmin;opacity:.75;">…who stuck it closest?</div>' });
+      '<div class="sub" style="font-size:var(--t-lead);">PAR ' + r.pars[x.hole - 1] + ' · 📍 THE PIN</div>' });
     // CYCLE 34 — the reveal carries a picture: a photo from this round
     // tagged with the winner (round photos carry playerIds) when one
     // exists, else the AI depiction (presentation-assets/ctp-ball.jpg,
@@ -3180,7 +3177,7 @@ function sGroups(tomorrowNight) {
   } else {
     out.push({ ch: 'Tomorrow · The Groups', html:
       '<div class="kick">Tomorrow · Night ' + tomorrowNight + '</div><h2>⛳ Tomorrow’s Foursomes</h2>' +
-      '<div style="border:.3cqmin dashed var(--line);border-radius:2cqmin;padding:3.2cqmin;margin-top:2cqmin;max-width:110cqmin;"><div style="font-size:var(--t-sub);font-weight:800;">Not set in the app yet</div><div class="sub" style="margin-top:1cqmin;">The moment the foursomes are set, they appear here — faces and all.</div></div>' });
+      '<div style="border:.3cqmin dashed var(--line);border-radius:2cqmin;padding:3.2cqmin;margin-top:2cqmin;max-width:110cqmin;"><div style="font-size:var(--t-sub);font-weight:800;">Not set in the app yet</div></div>' });
   }
   const draftBase = DATA.rounds[tomorrowNight - 2];
   const draft = (draftBase && draftBase.completed) ? extra9Draft(tomorrowNight - 1) : null;
@@ -3198,8 +3195,8 @@ function sGroups(tomorrowNight) {
     out.push({ ch: 'Tomorrow · The Extra 9 Draft', snd: SND.nail, html:
       '<div class="kick">Tomorrow · The Draft</div><h2>🎲 The Extra 9 Draft</h2>' +
       (saved33
-        ? '<div class="sub">Off tonight’s card — the groups are set.<br>Three teams. Captains first.</div>'
-        : '<div class="sub">Off tonight’s card — low gross picks first, snake order.<br>Twelve picks. Three teams. Captains first.</div>') +
+        ? '<div class="sub">Off tonight’s card — the groups are set.</div>'
+        : '<div class="sub">Off tonight’s card.<br>Twelve picks. Three teams.</div>') +
       teeLine33 +
       '<div style="display:flex;justify-content:center;gap:1.1cqmin;margin-top:2.6cqmin;flex-wrap:wrap;opacity:.75;">' + draft.flat().map(p => miniFace(p.pid)).join('') + '</div>' });
     PAT.forEach((tm, k) => {
@@ -3213,21 +3210,20 @@ function sGroups(tomorrowNight) {
         '<div style="font-weight:900;font-size:var(--t-num);color:' + DCOLORS[tm] + ';">TEAM ' + (tm + 1) + (isCap ? ' · 👑 CAPTAIN' : '') + '</div>' +
         '<div class="revealFx" style="margin:.8cqmin 0;">' + face(pick.pid, true, true) + '</div>' +
         '<h3 style="font-size:var(--t-num);">' + esc(pname(pick.pid)) + (pick.flip ? ' 🪙' : '') + '</h3>' +
-        '<div class="sub">' + [pick.gross != null ? 'Gross ' + pick.gross + ' · Net ' + pick.net : '', pick.flip ? '🪙 settled by a coin flip' : ''].filter(Boolean).join(' · ') + '</div>' +
+        '<div class="sub">' + [pick.gross != null ? 'Gross ' + pick.gross + ' · Net ' + pick.net : '', pick.flip ? '🪙 coin flip' : ''].filter(Boolean).join(' · ') + '</div>' +
         '<div style="display:flex;gap:2cqmin;width:min(120cqmin,94%);margin-top:2.2cqmin;">' + boardNow + '</div>' });
     });
     out.push({ ch: 'Tomorrow · The Extra 9 Draft', html:
       '<div class="kick">Tomorrow · The Extra 9</div><h2>🐍 The Snake Draft</h2>' +
       (saved33
-        ? '<div class="sub">The groups are set — in tee order.</div>'
-        : '<div class="sub">Drafted off tonight’s scores — low gross picks first.</div>') +
+        ? ''
+        : '<div class="sub">Drafted off tonight’s scores.</div>') +
       '<div style="display:flex;gap:2cqmin;width:100%;margin-top:1.6cqmin;">' + draft.map((tm, i) =>
         '<div style="flex:1;background:var(--card);border:2px solid ' + DCOLORS[i] + ';border-radius:2cqmin;padding:1.8cqmin 1.2cqmin;">' +
         '<div style="font-weight:900;font-size:var(--t-lead);color:' + DCOLORS[i] + ';">TEAM ' + (i + 1) + (saved33 ? ' · ' + ['1ST OFF', '2ND OFF', '3RD OFF'][i] : '') + '</div>' +
         '<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:1cqmin;margin-top:1.2cqmin;">' + tm.map((p, ix) =>
           '<div style="text-align:center;">' + miniFace(p.pid) + '<div style="font-size:var(--t-kick);margin-top:.2cqmin;">' + ([ix === 0 ? '👑 captain' : '', p.flip ? '🪙' : ''].filter(Boolean).join(' ') || '&nbsp;') + '</div></div>').join('') + '</div></div>').join('') + '</div>' +
-      teeLine33 +
-      '<div class="sub" style="margin-top:1.6cqmin;">👑 = captain, each team’s first pick.' + (saved33 && saved33.flips.length ? ' 🪙 = settled by a coin flip.' : '') + '</div>' });
+      teeLine33 });
   }
   return out;
 }
@@ -3401,8 +3397,7 @@ function previewDeck(night) {
   if (night === DATA.event.nights) out.push({ ch: 'Final Night', html:
     bgImg(IMG.trophy, .5) +
     '<div style="position:relative;z-index:3;"><div class="kick">Night 7 · The Final</div>' +
-    '<div style="font-weight:900;font-size:var(--t-hero);line-height:1.05;">ONE NIGHT.<br>ONE CUP.</div>' +
-    '<div class="sub" style="margin-top:1.6cqmin;">By tomorrow night, the Dutch Cup has a champion.</div></div>' });
+    '<div style="font-weight:900;font-size:var(--t-hero);line-height:1.05;">ONE NIGHT.<br>ONE CUP.</div></div>' });
   out.push(...sGroups(night));
   // CYCLE 34 — preview decks end with the slideshow too.
   out.push(...sSlideshow34(night));
@@ -3981,8 +3976,7 @@ function sLanding29(night) {
   };
   out.push({ ch: 'The Landing', snd: SND.bed, html:
     p29bg() + '<div class="kick">The Landing · This Morning</div><h2 class="p29serif" style="font-size:var(--t-title);">Where the day began</h2>' +
-    boardRows29(morning, true, oddsMorn) +
-    '<div class="sub" style="margin-top:1.8cqmin;">That was this morning. Tonight’s points are about to land.</div>' });
+    boardRows29(morning, true, oddsMorn) });
   const mTot = {}; morning.forEach(s => { mTot[s.team] = s.total; });
   const landOrder = st.slice().sort((a, b) => (a.tonight - b.tonight) || (a.total - b.total) || a.name.localeCompare(b.name));
   if (final) { const ci = landOrder.findIndex(s => s.team === st[0].team); if (ci >= 0) landOrder.push(landOrder.splice(ci, 1)[0]); } // the champions' total falls last
@@ -3993,7 +3987,7 @@ function sLanding29(night) {
   const g0 = morning[0].total - morning[1].total, g1 = st[0].total - st[1].total;
   const leaderChanged = st[0].team !== morning[0].team;
   let headMain, headSub;
-  if (final) { headMain = '🏆 ' + esc(st[0].name).toUpperCase() + ' WIN THE DUTCH CUP'; headSub = 'By ' + fmt(g1) + ' points from ' + esc(st[1].name) + ' — after seven nights, that is the whole story.'; }
+  if (final) { headMain = '🏆 ' + esc(st[0].name).toUpperCase() + ' WIN THE DUTCH CUP'; headSub = 'By ' + fmt(g1) + ' points from ' + esc(st[1].name) + '.'; }
   else if (leaderChanged) { headMain = 'A NEW NAME ON TOP — ' + esc(st[0].name).toUpperCase(); headSub = esc(morning[0].name) + ' led this morning. Not anymore.'; }
   else if (g1 < g0) { headMain = 'THE LEAD WAS ' + fmt(g0) + '. IT’S ' + fmt(g1) + ' NOW.'; headSub = esc(st[0].name) + ' still lead — but the night belonged to someone else.'; }
   else if (g1 > g0) { headMain = esc(st[0].name).toUpperCase() + ' PULL AWAY'; headSub = 'The lead grows from ' + fmt(g0) + ' to ' + fmt(g1) + '.'; }
@@ -4342,7 +4336,7 @@ function sWinnersFinal29(night) {
     p29bg() + '<div class="kick">Act II · Match Play · Night ' + night + '</div>' +
     '<div style="font-size:var(--t-disp);line-height:1.1;">🏆</div><h2 class="p29serif" style="font-size:var(--t-title);">The Winners Final</h2>' +
     '<div class="faceRow" style="margin-top:1.4cqmin;">' + face(m.s1.pid, true) + '<div class="vsBadge">VS</div>' + face(m.s2.pid, true) + '</div>' +
-    '<div class="sub" style="margin-top:1.6cqmin;">The last two unbeaten men in the bracket. The winner goes straight to the Grand Final.</div>' }];
+    '<div class="sub" style="margin-top:1.6cqmin;">The last two unbeaten men in the bracket.</div>' }];
 }
 function sTomorrow29(night) {
   const tm = night + 1;
@@ -4383,8 +4377,7 @@ function sTomorrow29(night) {
     '<h2 class="p29serif" style="font-size:var(--t-title);">' + esc(r.course) + '</h2>' + gh + '</div>' });
   if (tm === DATA.event.nights) out.push({ ch: 'Tomorrow', dwell: 6000, snd: SND.nail, html:
     bgImg(IMG.trophy, .5) + '<div style="position:relative;z-index:3;"><div class="kick">The Dutch Cup</div>' +
-    '<div class="p29serif" style="font-weight:900;font-size:var(--t-hero);line-height:1.08;">TOMORROW NIGHT.<br>ONE CUP.</div>' +
-    '<div class="sub" style="margin-top:1.8cqmin;">By this time tomorrow, the Dutch Cup has a champion.</div></div>' });
+    '<div class="p29serif" style="font-weight:900;font-size:var(--t-hero);line-height:1.08;">TOMORROW NIGHT.<br>ONE CUP.</div></div>' });
   return out;
 }
 function sFinalBoard29(night) {
@@ -4420,8 +4413,7 @@ function sHolding29(night) {
 function sHandicap31(night) {
   const mv = handicapMoves31(night);
   const head = p29bg() + '<div class="kick">Handicap Moves · After Night ' + night + '</div>' +
-    '<h2 class="p29serif" style="font-size:var(--t-title);">📈 Handicap Moves</h2>' +
-    '<div class="sub" style="margin-top:.4cqmin;">The indexes, recalculated on tonight’s cards.</div>';
+    '<h2 class="p29serif" style="font-size:var(--t-title);">📈 Handicap Moves</h2>';
   if (!mv.length) return [{ ch: 'Handicap Moves', snd: SND.bed, html: head +
     '<div class="sub" style="margin-top:3.2cqmin;font-size:var(--t-lead);">No handicap moves tonight — every index holds.</div>' }];
   const dense = mv.length > 6;
@@ -4772,7 +4764,6 @@ function scorecardSlide30(night, feat, losses) {
     '<div class="sub" style="font-size:var(--t-body);">🏁 Match over on hole ' + (decHole + 1) + ' · ' + (d.halved === 1 ? '1 hole halved' : d.halved + ' holes halved') + (d.note ? ' · ' + esc(d.note) : '') + (elim ? ' · ' + esc(pname(feat.res.loserPid)) + ' is out of the bracket' : '') + '</div></div>' +
     '<div style="opacity:.45;filter:grayscale(1);">' + face(feat.res.loserPid, false) + '</div></div>' +
     '<div style="margin-top:1.6cqmin;">' + grid(rows) + '</div>' +
-    '<div class="sub" style="margin-top:1.4cqmin;font-size:var(--t-body);">The decision hole glows gold · ▲ is the match lead, in the leader’s colours. The card stays up for the room.</div>' +
     '</div>' };
 }
 
@@ -4919,7 +4910,7 @@ function sMatchIntro42(night) {
     '<div class="brk42head"><div class="brk42title">🥊 MATCH PLAY</div>' +
     '<div class="brk42sub">“Let’s get ready to rumble!”</div></div>' +
     bracketTree42(night, night - 1, 'intro') +
-    '<div class="brk42foot">The bracket as the night begins — tonight’s matches ringed in gold, pairings only. Nothing is given away: the races decide everything from here.</div></div>' }];
+    '</div>' }];
 }
 function sMatches30(night) {
   const ms = matchesForNight(night).filter(m => m.res || (m.s1.pid && m.s2.pid));
@@ -4955,10 +4946,9 @@ function sBracketOutro42(night) {
   const out = [{ ch: 'Act II · Match Play', snd: SND.swoosh, bracket42: true, html:
     '<div class="brk42bg"></div><div class="brk42wrap">' +
     '<div class="brk42flag"><i style="background:#ae1c28;"></i><i style="background:#fff;"></i><i style="background:#21468b;"></i></div>' +
-    '<div class="brk42head"><div class="brk42title">🏆 THE BRACKET — AFTER TONIGHT</div>' +
-    '<div class="brk42sub plain">Tonight’s matches glow gold — every ▲ is a man who moved tonight.</div></div>' +
+    '<div class="brk42head"><div class="brk42title">🏆 THE BRACKET — AFTER TONIGHT</div></div>' +
     bracketTree42(night, night, 'outro') +
-    '<div class="brk42foot">The bracket as the night ends — follow the lines: winners advance, losers drop to the Redemption path.</div></div>' }];
+    '</div>' }];
   // the crowning: a man whose win has no destination match is the
   // bracket champion (the grand final, Night 7) — slide preserved
   // from the Cycle 35 progression block.
@@ -5054,7 +5044,7 @@ function sTallyRace30(night, kind) {
   const totalMs = 450 + (frames.length - 1) * stepMs + 1000;
   let finalLine;
   if (finalNight) finalLine = '<div class="p29serif" style="font-weight:900;font-size:var(--t-num);color:var(--gold);">🏆 ' + esc(pname(leader.pid)) + ' — ' + (kind === 'bbb' ? 'B’S CHAMPION OF THE WEEK' : 'PINS CHAMPION OF THE WEEK') + '</div>' +
-    '<div class="sub" style="font-size:var(--t-body);margin-top:.6cqmin;">' + leader.v + ' ' + unit + ' across the week' + (gap > 0 ? ' — ' + gap + ' clear of ' + esc(sname(second.pid)) : ' — level with ' + esc(sname(second.pid)) + ' and crowned on the tie-break of the week') + '.</div>';
+    '<div class="sub" style="font-size:var(--t-body);margin-top:.6cqmin;">' + leader.v + ' ' + unit + ' across the week' + (gap > 0 ? ' — ' + gap + ' clear of ' + esc(sname(second.pid)) : ' — level with ' + esc(sname(second.pid))) + '.</div>';
   else finalLine = '<div style="font-weight:900;font-size:var(--t-sub);">' + (gap > 0 ? esc(sname(leader.pid)) + ' leads by ' + gap + ' ' + (gap === 1 ? (kind === 'bbb' ? 'B' : 'pin') : unit) + ' — ' + esc(sname(second.pid)) + ' is chasing.' : 'Level at the top — ' + esc(sname(leader.pid)) + ' & ' + esc(sname(second.pid)) + ' on ' + leader.v + '.') + '</div>' +
     '<div class="sub" style="font-size:var(--t-body);margin-top:.5cqmin;">' + (DATA.event.nights - night) + ' night' + (DATA.event.nights - night === 1 ? '' : 's') + ' left in this race.</div>';
   let recap = '';
@@ -5119,12 +5109,10 @@ function sLowNet32(night) {
   out.push({ ch: CH, snd: SND.pulse, html:
     p29bg() + 
     '<div style="font-size:var(--t-big);line-height:1.1;">🏅</div>' +
-    '<h2 class="p29serif" style="font-size:var(--t-disp);">Low Net</h2>' +
-    '<div class="sub" style="font-size:var(--t-body);">Twelve men. Twelve nets. We flip through the field to the lowest —<br>and the prize can only be banked once a week.</div>' });
+    '<h2 class="p29serif" style="font-size:var(--t-disp);">Low Net</h2>' });
   out.push({ ch: CH, flip35: { order, stepMs, totalMs, fxCols: [tcolor(real.pid), '#ffd75e'] }, html:
     '<div class="cf35" data-cf35-order="' + order.map(o => o.pid + ':' + o.net).join(',') + '" data-c32-real="' + real.pid + '" data-c32-prize="' + prize.pid + '">' +
     p29bg() + '<div class="kick">' + CH + ' · The Coin Flip</div>' +
-    '<div class="sub" style="font-size:var(--t-body);letter-spacing:.14em;font-weight:800;">THE FIELD’S NETS — WORST TO BEST, ONE FLIP AT A TIME</div>' +
     '<div class="cf35stage"><div class="cf35coin"><div class="cf35face cf35front">' + face(order[0].pid, true, true) + '</div><div class="cf35face cf35back"><div class="cf35net">' + order[0].net + '</div></div></div></div>' +
     '<div class="cf35name">' + esc(pname(order[0].pid)) + '</div>' +
     '<div>' + order.map(() => '<span class="c32dot"></span>').join('') + '</div>' +
@@ -5132,21 +5120,18 @@ function sLowNet32(night) {
       '<div style="margin-top:1.4cqmin;">' + face(real.pid, true) + '</div>' +
       '<div class="p29serif" style="font-weight:900;font-size:var(--t-title);color:var(--gold);margin-top:.6cqmin;">NET ' + real.net + '</div>' +
       '<div style="margin-top:1cqmin;"><span class="pill" style="font-size:var(--t-body);">' + (inel ? 'THE REAL LOW NET OF THE NIGHT' : '🏆 PRIZE WINNER — THE LOW NET OF THE NIGHT') + '</span></div>' +
-      '<div class="sub" style="font-size:var(--t-body);margin-top:1cqmin;">' + (inel ? 'The best number anyone posted tonight. Nobody takes that away from him.' : 'The lowest net of the night — and the prize is his.') + '</div>' +
     '</div></div>' });
   if (inel) {
     const wonNight = lowNetWinNight32(night, real.pid);
     out.push({ ch: CH, fx: 'confetti', fxCols: [tcolor(prize.pid), '#ffd75e'], snd: SND.first, html:
       p29bg() + '<div class="kick">' + CH + ' · The Prize</div>' +
-      '<h2 class="p29serif" style="font-size:var(--t-title);">But the prize moves on</h2>' +
       '<div style="display:flex;align-items:center;justify-content:center;gap:2.4cqmin;margin-top:2.2cqmin;opacity:.55;filter:grayscale(1);">' + face(real.pid, false, true) +
       '<div style="text-align:left;"><div style="font-weight:900;font-size:var(--t-lead);">' + esc(pname(real.pid)) + ' — net ' + real.net + '</div>' +
-      '<div class="sub" style="font-size:var(--t-body);">He took the Low Net prize on Night ' + wonNight + '. It can’t be won twice.</div></div></div>' +
+      '<div class="sub" style="font-size:var(--t-body);">He took the Low Net prize on Night ' + wonNight + '.</div></div></div>' +
       '<div style="font-size:var(--t-num);margin:1cqmin 0;">⬇️</div>' +
       '<div class="verdict38">' + face(prize.pid, true) + '</div>' +
       '<div class="p29serif" style="font-weight:900;font-size:var(--t-title);color:var(--gold);margin-top:.6cqmin;">NET ' + prize.net + '</div>' +
       '<div style="margin-top:1cqmin;"><span class="pill" style="font-size:var(--t-body);">🏆 PRIZE WINNER</span></div>' +
-      '<div class="sub" style="font-size:var(--t-body);margin-top:1cqmin;">The lowest net among the men who haven’t banked it — the prize is ' + esc(sname(prize.pid)) + '’s.</div>' +
       '<span style="display:none;" data-c32-passdown="' + prize.pid + '"></span>' });
   }
   return out;
@@ -5189,8 +5174,7 @@ function sFun30(night, funWon) {
   const out = [{ ch: CH, snd: SND.fairy, html:
     p29bg() + '<div class="kick">Act IV</div>' +
     '<div style="font-size:var(--t-hero);line-height:1.1;">🏆</div>' +
-    '<h1 class="p29serif" style="font-size:var(--t-hero);">The Fun Awards</h1>' +
-    '<div class="sub" style="font-size:var(--t-lead);">Not for points. For glory — and for the room.</div>' }];
+    '<h1 class="p29serif" style="font-size:var(--t-hero);">The Fun Awards</h1>' }];
   // CYCLE 32 — Low Net opens the act with its own countdown reveal
   // (it left the undercard; it lives here and nowhere else).
   out.push(...sLowNet32(night));
@@ -5201,8 +5185,7 @@ function sFun30(night, funWon) {
     out.push({ ch: CH, snd: SND.pulse, html:
       p29bg() + 
       '<div style="font-size:var(--t-big);line-height:1.1;">' + emo + '</div>' +
-      '<h2 class="p29serif" style="font-size:var(--t-disp);">' + ttl + '</h2>' +
-      '<div class="sub" style="font-size:var(--t-body);">Who takes it tonight?</div>' });
+      '<h2 class="p29serif" style="font-size:var(--t-disp);">' + ttl + '</h2>' });
     // CYCLE 35 — SCORES FIRST, THEN THE PLAYER (Ron's review): the
     // evidence that made the award gets its own slide BEFORE the
     // reveal — no face, no name, nothing on it that identifies him.
@@ -5210,7 +5193,6 @@ function sFun30(night, funWon) {
       p29bg() + 
       '<div style="font-size:var(--t-title);line-height:1.1;">' + emo + '</div>' +
       '<h2 class="p29serif" style="font-size:var(--t-title);">' + ttl + '</h2>' +
-      '<div class="sub" style="font-size:var(--t-body);">First — the scores that made it.</div>' +
       '<div style="width:100%;margin-top:2.2cqmin;" data-c35-evidence="' + key + '">' + (opts.ev || awardEvidence29(key, d, round, c)) + '</div>' });
     out.push({ ch: CH, enterSnd: SND.sparkle, snd: snd || SND.fairy, html:
       p29bg() + 
@@ -5334,7 +5316,7 @@ function sHoneyPot34(night) {
   const out = [{ ch: 'Act IV · The Fun Awards', snd: SND.honey, beats: pots.length, html:
     p29bg() + 
     '<h2 class="p29serif" style="font-size:var(--t-title);">🍯 The Honey Pot</h2>' +
-    '<div class="sub" style="font-size:var(--t-body);">All three B’s on a single hole — the full sweep. Every sweep earns a pot. Tonight’s pots:</div>' +
+
     '<div style="width:min(104cqmin,94%);margin:0 auto;" data-hp35-tonight="' + pots.map(p => p.pid + ':' + p.holes.length).join(',') + '" data-hp35-week="' + week.map(w => w.pid + ':' + w.total).join(',') + '">' + rows + '</div>' }];
   // the week board: every holder's running total, biggest first —
   // shown whenever the week is bigger than tonight (Night 1's week
@@ -5353,7 +5335,7 @@ function sHoneyPot34(night) {
     out.push({ ch: 'Act IV · The Fun Awards', snd: SND.honey, beats: week.length, html:
       p29bg() + 
       '<h2 class="p29serif" style="font-size:var(--t-title);">🍯 The Honey Pot — The Week So Far</h2>' +
-      '<div class="sub" style="font-size:var(--t-body);">Every pot banked this week, by the man who swept for it:</div>' +
+
       '<div style="display:grid;grid-template-columns:1fr 1fr;gap:.85cqmin 2.2cqmin;width:min(126cqmin,96%);margin:1.2cqmin auto 0;">' + wrows + '</div>' });
   }
   return out;
@@ -5409,8 +5391,7 @@ function sWeekAwards30(night) {
   const CH = 'Act IV · The Week’s Awards';
   const out = [{ ch: CH, snd: SND.fairy, html:
     p29bg() + '<div class="kick">Act IV</div><div style="font-size:var(--t-hero);line-height:1.1;">🏆</div>' +
-    '<h1 class="p29serif" style="font-size:var(--t-hero);">The Week’s Awards</h1>' +
-    '<div class="sub" style="font-size:var(--t-lead);">Seven nights of evidence. The fun titles of the week.</div>' }];
+    '<h1 class="p29serif" style="font-size:var(--t-hero);">The Week’s Awards</h1>' }];
   const lineFor = (lbl, v) => lbl.indexOf('B’S') >= 0 || lbl.indexOf("B'S") >= 0 ? v + ' B’s across the week'
     : lbl.indexOf('PINS') >= 0 ? v + ' pins across the week'
     : lbl.indexOf('BIRDIES') >= 0 ? v + ' gross birdies across the week'
