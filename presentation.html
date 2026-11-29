@@ -4795,8 +4795,10 @@ function scorecardSlide30(night, feat, losses) {
    (R1–R5 + Final) from the right, and the Grand Final sits where
    they converge. Winner-advance connectors are drawn over the
    laid-out boxes by drawBracket42 (runtime SVG); loser-drop feeds
-   are named on the slot line itself instead of lined across the
-   whole diagram. Names never ellipsize — slot lines wrap. All state
+   are not lined across the whole diagram. (CYCLE 43: unfilled slots
+   render BLANK — the Cycle 42 compromise of naming the feeder on the
+   slot line is retired; no provenance text anywhere on the tree.)
+   Names never ellipsize — slot lines wrap. All state
    comes from the engine (matchResult / resolveSlot at asOf) —
    presentation-time filtering only; no result is invented or hidden
    anywhere else. ── */
@@ -4834,8 +4836,11 @@ function bracketTree42(night, asOf, mode) {
         return { cls: 'b42p' + (isMv ? ' moved42' : ''), html: (isMv ? '<span class="b42mv">▲</span> ' : '') + esc(sname(rs.pid)) };
       }
       if (rs.isBye) return { cls: 'b42p out', html: 'Bye' };
-      const compact = describeSlot(slot).replace('Winner of ', 'W ').replace('Loser of ', 'L ').replace(/Redemption/g, 'Red.').replace(/Winners/g, 'Win.').replace(/ · Match /g, ' M');
-      return { cls: 'b42p wait', html: esc(compact) };
+      // CYCLE 43 — Ron: "Don't show where each unfilled spot comes
+      // from. Just leave it blank." An unfilled slot renders as an
+      // EMPTY line — no feeder/provenance text ("W Win. R1 M1" etc.).
+      // The line itself stays so the box layout is unchanged.
+      return { cls: 'b42p wait', html: '&nbsp;' };
     };
     let L = {};
     if (res && res.detail) {
