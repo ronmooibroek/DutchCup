@@ -1104,6 +1104,54 @@ FUN_AWARDS[7].metric = function (d, round) { // vulture: net birdies on par 5s
   let n = 0; d.nets.forEach((net, hi) => { if (round.pars[hi] === 5 && net - 5 <= -1) n++; }); return n;
 };
 FUN_AWARDS[7].fmt = (d, round) => { let n = 0; d.nets.forEach((net, hi) => { if (round.pars[hi] === 5 && net - 5 <= -1) n++; }); return 'Net birdie' + (n === 1 ? '' : 's') + ' on ' + n + ' of the par 5s'; };
+/* ═══ CYCLE 45 — FUN-AWARD CRITERIA (Ron's sanctioned exception) ═══
+   Ron (Nov 29, 2026): the fun-award intro pages are an EXCEPTION to
+   the Cycle 44 no-explainer rule — each award's intro/title page
+   carries ONE line stating what it takes to win it. Every line below
+   is a plain statement of the award's ACTUAL computation, read from
+   the code named beside it — nothing invented, thresholds included:
+   pool metrics are the FUN_AWARDS entries above (vulture = the
+   FUN_AWARDS[7] override directly above: net birdies on par 5s);
+   swiper/robbed thresholds live in their metrics over
+   swiperRobbed34; comeback/faceplant/jekyllHyde over sides34 (gross
+   nines, ≥7 holes scored per side); par3/par4/par5 are byPars
+   (lowest net-to-par total on that par); playOfDay is playOfDay()
+   (lowest net-to-par on a single hole); honeyPot is honeyPots34
+   (one bbbAwards entry whose bingo = bango = bongo). These lines
+   render ONLY on intro/title pages (sFun30's awardSlide title card
+   and the Honey Pot segment's opening slide) — never on evidence or
+   reveal slides. */
+const CRIT45 = {
+  metronome: 'Most net pars on the card.',
+  iceMan: 'Lowest net total over the last three holes.',
+  fastStart: 'Lowest net score on the front nine.',
+  closer: 'Lowest net score on the back nine.',
+  bigBird: 'Gross birdies and eagles — a birdie counts 2, an eagle 3. The biggest haul wins.',
+  photocopier: 'The same gross score, repeated on the most holes.',
+  rollercoaster: 'The wildest card — the biggest swings between his best and worst holes.',
+  vulture: 'Most net birdies on the par 5s.',
+  streak: 'The longest run of holes at net par or better.',
+  bomber: 'Most par 5s birdied or better, in gross strokes.',
+  bounceBack: 'A blow-up hole answered by a net birdie on the very next hole — the most times wins.',
+  rock: 'The cleanest card — net bogeys and double bogeys cost him the least.',
+  pinMagnet: 'Most closest-to-the-pin wins on the night.',
+  honeyPot: 'Sweep all three B’s — Bingo, Bango and Bongo — on one hole. Every sweep earns a pot.',
+  swiper: 'Most B points collected on holes where his gross was the worst in his group — needs at least 2.',
+  robbed: 'Most holes with the best gross in his group and not a single B for any of them — needs at least 3.',
+  comeback: 'The biggest comeback — a back-nine gross at least 5 shots better than the front.',
+  faceplant: 'Out with one of the three best front nines — then the biggest fall on the back.',
+  jekyllHyde: 'The biggest split between his two nines — front and back at least 5 shots apart.',
+  birdieMachine: 'Most net birdies or better on the card — needs at least 3.',
+  steadyEddie: 'All 18 holes without one net double bogey — and the fewest net bogeys of anyone.',
+  blowUp: 'The biggest single-hole blow-up — the worst gross score against par on one hole, at least 3 over.',
+  ballMagnet: 'Fewest balls left at the end of the round — down to one ball, or none.',
+  groundhog: 'The same gross score, most holes in a row — at least 3 straight.',
+  grind: 'The fewest net bogeys across the whole card.',
+  par3: 'Lowest net total across the par 3s.',
+  par4: 'Lowest net total across the par 4s.',
+  par5: 'Lowest net total across the par 5s.',
+  playOfDay: 'The best single hole of the night — the lowest net score against par.'
+};
 function ledger(uptoNight) {
   // Features ledger: who has been celebrated on earlier nights (headline
   // honours + fun awards), so the show spreads the love deterministically.
@@ -5182,10 +5230,14 @@ function sFun30(night, funWon) {
   const awardSlide = (key, emo, ttl, winnerPid, line, snd, opts) => {
     opts = opts || {};
     const d = c.players[winnerPid]; if (!d) return;
+    // CYCLE 45 — Ron's exception: the intro/title page carries the
+    // award's winning criteria (CRIT45) under the name. The evidence
+    // and reveal slides below stay explainer-free (Cycle 44 stands).
     out.push({ ch: CH, snd: SND.pulse, html:
       p29bg() + 
       '<div style="font-size:var(--t-big);line-height:1.1;">' + emo + '</div>' +
-      '<h2 class="p29serif" style="font-size:var(--t-disp);">' + ttl + '</h2>' });
+      '<h2 class="p29serif" style="font-size:var(--t-disp);">' + ttl + '</h2>' +
+      (CRIT45[key] ? '<div class="sub" data-c45-crit="' + key + '" style="font-size:var(--t-lead);margin-top:1.8cqmin;max-width:112cqmin;">' + CRIT45[key] + '</div>' : '') });
     // CYCLE 35 — SCORES FIRST, THEN THE PLAYER (Ron's review): the
     // evidence that made the award gets its own slide BEFORE the
     // reveal — no face, no name, nothing on it that identifies him.
@@ -5316,7 +5368,10 @@ function sHoneyPot34(night) {
   const out = [{ ch: 'Act IV · The Fun Awards', snd: SND.honey, beats: pots.length, html:
     p29bg() + 
     '<h2 class="p29serif" style="font-size:var(--t-title);">🍯 The Honey Pot</h2>' +
-
+    // CYCLE 45 — this opening slide carries the segment's title, so
+    // Ron's fun-award exception puts the criteria line here (the
+    // week board below stays explainer-free).
+    '<div class="sub" data-c45-crit="honeyPot" style="font-size:var(--t-body);text-align:center;margin:.6cqmin auto 1.4cqmin;max-width:112cqmin;">' + CRIT45.honeyPot + '</div>' +
     '<div style="width:min(104cqmin,94%);margin:0 auto;" data-hp35-tonight="' + pots.map(p => p.pid + ':' + p.holes.length).join(',') + '" data-hp35-week="' + week.map(w => w.pid + ':' + w.total).join(',') + '">' + rows + '</div>' }];
   // the week board: every holder's running total, biggest first —
   // shown whenever the week is bigger than tonight (Night 1's week
