@@ -482,10 +482,11 @@
       <li>That's it — two taps per rock. The dots show rocks thrown this end, and the
           pulsing dot marks the next rock to be delivered.</li>
       <li><b>Starting an end — first rock is free.</b> No clock runs for the first
-          stone of an end. Tap <span class="kbd">START END</span> when the ice is ready;
-          the first team has <b>one minute</b> to deliver (the button counts it down —
-          if it runs out, their clock starts). Tap on release as usual, and the first
-          clock to actually run is the <b>other</b> team's, once the house is clear.</li>
+          stone of an end, and there's no start tap: as soon as the score is confirmed
+          (or the break ends), the <b>one-minute</b> countdown to deliver the first rock
+          begins automatically — on the phone button and on the ice monitor. If it runs
+          out, that team's clock starts. Tap on release as usual, and the first clock
+          to actually run is the <b>other</b> team's, once the house is clear.</li>
     </ul>
     <h2>Timeouts</h2>
     <ul class="helpList">
@@ -898,15 +899,12 @@ function newGame(cfg){
   S = defaultState();
   Object.assign(S, cfg);
   S.remaining = {black:S.thinkMs, yellow:S.thinkMs};
-  S.turn = S.firstTeam;
-  S.phase = "ready";
   snapshots = [];
-  hideAllOverlays();
   keepAwake();
-  render(); save();
+  beginEnd();
 }
-function startEnd(){
-  snapshot();
+/* straight into the 1-minute first-rock countdown — no START tap */
+function beginEnd(){
   S.rocks = {black:0, yellow:0};
   S.turn = S.firstTeam;
   S.phase = "thinking";
@@ -959,11 +957,10 @@ function confirmEnd(){
   S.firstTeam = S.nextFirst;
   if (halfway){
     startCountdown("break", null, S.breakMs);
+    render(); save();
   }else{
-    S.phase = "ready";
-    hideAllOverlays();
+    beginEnd();
   }
-  render(); save();
 }
 function startExtraEnd(){
   snapshot();
@@ -974,9 +971,7 @@ function startExtraEnd(){
   S.remaining = {black:S.extraMs, yellow:S.extraMs};
   S.timeoutsLeft = {black:1, yellow:1};
   S.firstTeam = S.nextFirst;
-  S.phase = "ready";
-  hideAllOverlays();
-  render(); save();
+  beginEnd();
 }
 function finishGame(){
   snapshot();
@@ -1021,8 +1016,9 @@ function finishCountdown(){
       S.runningTeam = null; S.runStartedAt = null;
       S.firstRockEndsAt = Date.now() + 60000;
     }else startClock(team);
-  }else{ // break over -> ready for next end
-    S.phase = "ready";
+  }else{ // break over -> straight into next end's countdown
+    beginEnd();
+    return;
   }
   render(); save();
 }
@@ -1119,7 +1115,7 @@ function render(){
       btn.innerHTML = "▶ START END " + (S.extraEnd ? "(EXTRA)" : S.end) +
         '<span class="sub">' + S.names[S.firstTeam] + ' throws first · first rock is free, no clock running</span>';
       btn.classList.add(S.firstTeam);
-      btn.onclick = startEnd;
+      btn.onclick = beginEnd;
       break;
     case "thinking":
       prompt.innerHTML = turnName + " — clock RUNNING";
@@ -1199,6 +1195,7 @@ function render(){
   /* ice monitor: mirror timeout/break countdown, otherwise just the clocks */
   if (sync.role === "display" && sync.gotState){
     if (S.phase === "timeout" || S.phase === "break") showCountScreen();
+    else if (S.phase === "thinking" && S.firstRockEndsAt) showFirstRockScreen();
     else hideAllOverlays();
   }
 }
@@ -1213,6 +1210,7 @@ setInterval(()=>{
       startClock(S.turn);
       render(); save();
     }else{
+      if (sync.role === "display") $("countBig").textContent = fmt(Math.max(0,left));
       const sub = document.getElementById("btnSub");
       if (sub) sub.textContent = "first rock is free · " + fmt(left) + " to deliver, then " +
         S.names[S.turn] + "'s clock starts";
@@ -1275,6 +1273,18 @@ function bumpScore(team, delta){
   S.endScore[team] = Math.min(8, Math.max(0, S.endScore[team] + delta));
   if (S.endScore[team] > 0) S.endScore[other(team)] = 0;
   updateEndScreen();
+}
+
+/* first-rock countdown on the ice monitor */
+function showFirstRockScreen(){
+  $("countTitle").textContent = (S.extraEnd ? "Extra end" : "End " + S.end) +
+    " — " + S.names[S.turn] + " to deliver";
+  $("countSub").textContent = "First rock is free — no clock running.";
+  $("countNote").textContent = "If the minute runs out, " + S.names[S.turn] +
+    "'s clock starts. Otherwise the first clock to run is " +
+    S.names[other(S.turn)] + "'s, once the house is clear.";
+  $("countBig").textContent = fmt(Math.max(0, S.firstRockEndsAt - now()));
+  showOverlay("countScreen");
 }
 
 /* ================= countdown screen ================= */
@@ -1434,8 +1444,8 @@ $("oneMoreEndBtn").onclick = ()=>{
   snapshot();
   S.score.black += S.endScore.black;
   S.score.yellow += S.endScore.yellow;
-  S.end++; S.firstTeam = S.nextFirst; S.phase = "ready";
-  hideAllOverlays(); render(); save();
+  S.end++; S.firstTeam = S.nextFirst;
+  beginEnd();
 };
 $("endUndoBtn").onclick = undo;
 
