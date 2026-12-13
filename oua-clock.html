@@ -95,10 +95,32 @@
   .rock.next{box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--ink);animation:pulse 1s infinite alternate;}
   @keyframes pulse{from{transform:scale(1)}to{transform:scale(1.18)}}
   .clockPanel .toInfo{margin-top:8px;font-size:clamp(13px,2.4vw,18px);font-weight:700;color:var(--muted);}
+  /* running clock must be unmistakable from across the ice:
+     the whole panel pulses, the waiting panel dims, and the
+     screen gets a pulsing red outline */
   .clockPanel.running-black{border-color:var(--gold);background:#000;
-    box-shadow:0 0 0 3px #000,0 0 36px rgba(255,214,10,.6);}
+    animation:panelPulseBlack .9s ease-in-out infinite alternate;}
   .clockPanel.running-yellow{border-color:#000;background:#ffd60a;
-    box-shadow:0 0 0 3px var(--gold),0 0 36px rgba(255,214,10,.7);}
+    animation:panelPulseYellow .9s ease-in-out infinite alternate;}
+  @keyframes panelPulseBlack{
+    from{box-shadow:0 0 0 3px #000,0 0 18px rgba(255,214,10,.35);filter:brightness(.92);}
+    to  {box-shadow:0 0 0 6px var(--gold),0 0 64px rgba(255,214,10,.95);filter:brightness(1.25);}}
+  @keyframes panelPulseYellow{
+    from{box-shadow:0 0 0 3px var(--gold),0 0 18px rgba(255,214,10,.4);filter:brightness(.88);}
+    to  {box-shadow:0 0 0 6px #000,0 0 64px rgba(255,214,10,1);filter:brightness(1.18);}}
+  body.clockRunning .clockPanel:not(.running-black):not(.running-yellow){
+    filter:saturate(.45) brightness(.72);}
+  body.clockRunning::after{content:"";position:fixed;inset:0;z-index:40;
+    pointer-events:none;border:12px solid #e63946;border-radius:6px;
+    box-shadow:inset 0 0 42px rgba(230,57,70,.55);
+    animation:outlinePulse .9s ease-in-out infinite alternate;}
+  @keyframes outlinePulse{
+    from{border-color:rgba(230,57,70,.45);box-shadow:inset 0 0 18px rgba(230,57,70,.25);}
+    to  {border-color:#ff2233;box-shadow:inset 0 0 54px rgba(230,57,70,.75);}}
+  @media (prefers-reduced-motion:reduce){
+    .clockPanel.running-black,.clockPanel.running-yellow,
+    body.clockRunning::after{animation-duration:2.4s;}
+  }
   .clockState{margin-top:6px;font-size:clamp(13px,2.6vw,19px);font-weight:900;letter-spacing:2px;
     padding:4px 14px;border-radius:999px;border:2px solid var(--line);color:var(--muted);}
   .clockState.run{border-color:var(--green);color:#06280f;background:var(--green);}
@@ -1056,6 +1078,7 @@ function timeExpired(team){
 function teamLabel(t){ return (t==="black"?"⚫ ":"🟡 ") + S.names[t]; }
 function render(){
   if (!S) return;
+  document.body.classList.toggle("clockRunning", !!S.runningTeam);
   // header
   $("endBadge").textContent = S.extraEnd
     ? "Extra End" + (S.end > S.endsTotal+1 ? " " + (S.end - S.endsTotal) : "")
