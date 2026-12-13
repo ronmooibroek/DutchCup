@@ -615,6 +615,53 @@ function mqPacket(type, flags, body){
 function mqSend(bytes){
   if (sync.ws && sync.ws.readyState === 1) sync.ws.send(bytes);
 }
+/* --- Firebase relay (primary): Ron's DutchCup project, Firestore
+   doc ouaClock/<code>-sheet<N>. Falls back to MQTT if the SDK can't
+   load or rules deny access. --- */
+const FB_CONFIG = { apiKey:"AIzaSyBNc104mTZIwHbg4tYUhYNv3n2GS6Z1Ijo", authDomain:"dutchcup.firebaseapp.com",
+  projectId:"dutchcup", storageBucket:"dutchcup.firebasestorage.app",
+  messagingSenderId:"643789311462",
+  appId:"1:643789311462:web:cfd7fc01ccf4a0171b9a27" };
+function fbDocId(){
+  const code = String(sync.code||"").toLowerCase().replace(/[^a-z0-9-]/g,"");
+  return code + "-sheet" + sync.sheet;
+}
+function loadScript(src){
+  return new Promise((res, rej)=>{
+    const el = document.createElement("script");
+    el.src = src; el.onload = res; el.onerror = rej;
+    document.head.appendChild(el);
+  });
+}
+async function startSync(){
+  try{
+    if (!window.firebase){
+      await loadScript("https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js");
+      await loadScript("https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js");
+    }
+    if (!firebase.apps.length) firebase.initializeApp(FB_CONFIG);
+    sync.fbDoc = firebase.firestore().collection("ouaClock").doc(fbDocId());
+    sync.transport = "firebase";
+    if (sync.role === "display"){
+      sync.fbUnsub = sync.fbDoc.onSnapshot(doc=>{
+        const d = doc.data();
+        if (d && d.payload){
+          try{ applyRemoteState(JSON.parse(d.payload)); }catch(e){}
+        }
+      }, err=>{ fallbackToMqtt("display listen denied"); });
+    }else{
+      publishState(true);
+    }
+  }catch(e){
+    fallbackToMqtt("firebase unavailable");
+  }
+}
+function fallbackToMqtt(why){
+  if (sync.transport === "mqtt") return;
+  sync.transport = "mqtt";
+  setSyncBadge("● Backup relay…", true);
+  mqttConnect();
+}
 const MQTT_BROKERS = ["wss://broker.emqx.io:8084/mqtt",
                       "wss://broker.hivemq.com:8884/mqtt"];
 function mqttConnect(){
@@ -710,6 +757,23 @@ function publishState(force){
     sync.pubTimer = setTimeout(()=>{ sync.pendingPub = false; publishState(true); }, 160);
     return;
   }
+  if (sync.transport === "firebase" && sync.fbDoc){
+    sync.lastPub = t;
+    const copy = JSON.parse(JSON.stringify(S));
+    copy.remaining = {black:remainingNow("black"), yellow:remainingNow("yellow")};
+    if (S.runningTeam) copy.runStartedAt = t;
+    const payload = JSON.stringify(
+      {v:2, session:sync.session, seq:++sync.seq, sentAt:t, state:copy});
+    sync.pubSentAt = Date.now();
+    sync.fbDoc.set({payload:payload, sentAt:t}).then(()=>{
+      sync.lastAck = Date.now();
+      const rtt = sync.lastAck - sync.pubSentAt;
+      setSyncBadge(rtt > 1200 ? "● Display live · relay " + (rtt/1000).toFixed(1) + "s"
+                              : "● Display live", rtt > 2500);
+      if (sync.pendingPub){ sync.pendingPub = false; publishState(true); }
+    }).catch(()=>fallbackToMqtt("publish denied"));
+    return;
+  }
   if (!sync.connected){
     sync.pendingPub = true;
     setSyncBadge("● Display offline — will resync", true);
@@ -767,7 +831,7 @@ function enterDisplay(sheet, code){
   setSyncBadge("● Waiting…", true);
   hideAllOverlays();
   keepAwake();
-  mqttConnect();
+  startSync();
   render();
 }
 function startController(sheet, code){
@@ -780,7 +844,7 @@ function startController(sheet, code){
     localStorage.setItem("oua-clock-sync",
       JSON.stringify({sheet:sheet, code:code, on:true}));
   }catch(e){}
-  mqttConnect();
+  startSync();
 }
 /* heartbeat: re-assert full state; display staleness watchdog */
 setInterval(()=>{
