@@ -587,7 +587,8 @@ const sync = { role:null, sheet:1, code:"", offset:0, ws:null,
                connected:false, seq:0, lastSeq:-1, session:"",
                lastPub:0, lastAck:0, lastMsg:0, gotState:false,
                pendingPub:false, pubTimer:null, ackTimer:null,
-               pingTimer:null, reconnectMs:1000, packetId:1, brokerIdx:0, rxBuf:new Uint8Array(0) };
+               pingTimer:null, reconnectMs:1000, packetId:1, brokerIdx:0,
+               offsetSamples:[], pubSentAt:0, slowAcks:0, rxBuf:new Uint8Array(0) };
 sync.session = Math.random().toString(36).slice(2,10);
 function now(){ return Date.now() + sync.offset; }
 function syncTopic(){
@@ -687,7 +688,16 @@ function handleMqtt(type, flags, body){
   }else if (type === 4){                        // PUBACK — broker has it
     sync.lastAck = Date.now();
     clearTimeout(sync.ackTimer);
-    setSyncBadge("● Display live", false);
+    const rtt = sync.pubSentAt ? sync.lastAck - sync.pubSentAt : 0;
+    sync.slowAcks = rtt > 2500 ? sync.slowAcks + 1 : 0;
+    if (sync.slowAcks >= 3){
+      sync.slowAcks = 0; sync.brokerIdx++;
+      setSyncBadge("● Relay slow — switching…", true);
+      if (sync.ws) try{ sync.ws.close(); }catch(e){}
+      return;
+    }
+    setSyncBadge(rtt > 1200 ? "● Display live · relay " + (rtt/1000).toFixed(1) + "s"
+                            : "● Display live", rtt > 2500);
     if (sync.pendingPub){ sync.pendingPub = false; publishState(true); }
   }
 }
@@ -712,6 +722,7 @@ function publishState(force){
   const payload = new TextEncoder().encode(JSON.stringify(
     {v:2, session:sync.session, seq:++sync.seq, sentAt:t, state:copy}));
   const pid = sync.packetId = (sync.packetId % 65535) + 1;
+  sync.pubSentAt = Date.now();
   mqSend(mqPacket(3, 0x03,                      // PUBLISH QoS1 + retained
     [...mqStr(syncTopic()), pid>>8, pid&255, ...payload]));
   clearTimeout(sync.ackTimer);
@@ -728,7 +739,15 @@ function applyRemoteState(msg){
   if (msg.session === sync.remoteSession && msg.seq <= sync.lastSeq) return;
   sync.remoteSession = msg.session;
   sync.lastSeq = msg.seq;
-  sync.offset = Math.max(-300000, Math.min(300000, msg.sentAt - Date.now()));
+  /* clock offset: the least-delayed message gives the truest offset;
+     slew toward it so the display clock never visibly jumps */
+  const sample = msg.sentAt - Date.now();
+  sync.offsetSamples.push(sample);
+  if (sync.offsetSamples.length > 20) sync.offsetSamples.shift();
+  const target = Math.max(-300000, Math.min(300000, Math.max(...sync.offsetSamples)));
+  const diff = target - sync.offset;
+  sync.offset += (sync.offsetSamples.length === 1 || Math.abs(diff) > 2000) ? diff
+               : Math.max(-150, Math.min(150, diff));
   S = msg.state;
   sync.lastMsg = Date.now();
   if (!sync.gotState){
@@ -768,12 +787,14 @@ setInterval(()=>{
   if (sync.role === "controller") publishState();
   if (sync.role === "display" && sync.gotState){
     const age = Date.now() - sync.lastMsg;
-    if (age > 45000)
+    if (age > 20000)
       setSyncBadge("● STALE — no update for " + Math.round(age/1000) + "s", true);
+    else if (age > 8000)
+      setSyncBadge("● Live · updated " + Math.round(age/1000) + "s ago", true);
     else if (sync.connected)
       setSyncBadge("● Live", false);
   }
-}, 15000);
+}, 5000);
 
 function defaultState(){
   return {
