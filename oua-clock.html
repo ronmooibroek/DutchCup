@@ -478,10 +478,10 @@
     <ul class="helpList">
       <li>The <span class="kbd">big button</span> always says what to tap and when.
           The glowing panel is the team whose clock is running.</li>
-      <li><b>TAP 1 — rock released.</b> When a team's clock is running (their panel glows
-          and says CLOCK RUNNING), tap the big button <b>the instant they release the rock</b>.
-          Their clock stops. <i>(If the chief umpire directs timing to the tee line,
-          tap as the rock crosses it instead — same button.)</i></li>
+      <li><b>TAP 1 — rock crosses the tee line.</b> When a team's clock is running
+          (their panel pulses and the screen has a red outline), tap the big button
+          <b>when the delivered rock reaches the near tee line</b> at the delivery end —
+          not on release. That's when their clock stops under Curling Canada rules.</li>
       <li><b>TAP 2 — house clear.</b> While the rock is travelling, both clocks are stopped.
           Tap the big button <b>once the delivering team has relinquished control of the house</b> —
           they have left the house and are all behind the back line.
@@ -507,7 +507,7 @@
           stone of an end, and there's no start tap: as soon as the score is confirmed
           (or the break ends), the <b>one-minute</b> countdown to deliver the first rock
           begins automatically — on the phone button and on the ice monitor. If it runs
-          out, that team's clock starts. Tap on release as usual, and the first clock
+          out, that team's clock starts. Tap when it crosses the tee line, and the first clock
           to actually run is the <b>other</b> team's, once the house is clear.</li>
     </ul>
     <h2>Timeouts</h2>
@@ -1143,10 +1143,10 @@ function render(){
     case "thinking":
       prompt.innerHTML = turnName + " — clock RUNNING";
       prompt.classList.add(S.turn);
-      btn.innerHTML = "👆 TAP — " + S.names[S.turn].toUpperCase() + " RELEASED THE ROCK" +
+      btn.innerHTML = "👆 TAP — ROCK CROSSES THE TEE LINE" +
         (S.firstRockEndsAt
-          ? '<span class="sub" id="btnSub">first rock is free · 1:00 to deliver, then ' + S.names[S.turn] + "'s clock starts</span>"
-          : '<span class="sub">the instant it leaves the hand · rock ' + (S.rocks[S.turn]+1) + " of 8</span>");
+          ? '<span class="sub" id="btnSub">first rock is free · 1:00 for it to cross, then ' + S.names[S.turn] + "'s clock starts</span>"
+          : '<span class="sub">' + S.names[S.turn] + "'s rock reaches the near tee line · rock " + (S.rocks[S.turn]+1) + " of 8 · stops their clock</span>");
       btn.classList.add(S.turn);
       btn.onclick = rockReleased;
       break;
@@ -1235,7 +1235,7 @@ setInterval(()=>{
     }else{
       if (sync.role === "display") $("countBig").textContent = fmt(Math.max(0,left));
       const sub = document.getElementById("btnSub");
-      if (sub) sub.textContent = "first rock is free · " + fmt(left) + " to deliver, then " +
+      if (sub) sub.textContent = "first rock is free · " + fmt(left) + " for it to cross, then " +
         S.names[S.turn] + "'s clock starts";
     }
   }
