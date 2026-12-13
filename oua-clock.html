@@ -551,38 +551,160 @@ let snapshots = [];    // undo stack (JSON strings)
 let soundOn = true;
 let wakeLock = null;
 /* synced display: phone = controller, ice monitor = display.
-   State is relayed through ntfy.sh (free pub/sub, no account).
-   The display runs the clock locally from timestamps, so a brief
-   network drop never loses time — it resyncs on the next message. */
-const sync = { role:null, sheet:1, code:"", es:null, offset:0,
-               lastPub:0, lastMsg:0, gotState:false };
+   State is relayed over MQTT (public broker, secure WebSocket;
+   EMQX primary, HiveMQ fallback)
+   as a retained message, QoS 1 — the controller only shows "live"
+   after the broker acknowledges, republishes on reconnect, and
+   re-asserts the full state every 15 s, so a missed update can
+   never leave the display running a stopped clock. The display
+   flags itself STALE if updates stop arriving.
+   (Previously ntfy.sh: its free tier caps at 250 messages/day per
+   IP — one game is ~256 taps — and failures were silent.) */
+const sync = { role:null, sheet:1, code:"", offset:0, ws:null,
+               connected:false, seq:0, lastSeq:-1, session:"",
+               lastPub:0, lastAck:0, lastMsg:0, gotState:false,
+               pendingPub:false, pubTimer:null, ackTimer:null,
+               pingTimer:null, reconnectMs:1000, packetId:1, brokerIdx:0, rxBuf:new Uint8Array(0) };
+sync.session = Math.random().toString(36).slice(2,10);
 function now(){ return Date.now() + sync.offset; }
 function syncTopic(){
   const code = String(sync.code||"").toLowerCase().replace(/[^a-z0-9-]/g,"");
-  return "kwg-oua-" + code + "-sheet" + sync.sheet;
+  return "kwg-oua/" + code + "/sheet" + sync.sheet;
 }
 function setSyncBadge(text, bad){
   const b = $("syncBadge");
   b.textContent = text;
   b.classList.toggle("bad", !!bad);
 }
-function publishState(){
+/* --- minimal MQTT 3.1.1 over WebSocket --- */
+function mqStr(str){
+  const b = new TextEncoder().encode(str);
+  return [b.length>>8, b.length&255, ...b];
+}
+function mqPacket(type, flags, body){
+  const out = [(type<<4)|flags];
+  let len = body.length;
+  do{ let d = len % 128; len = Math.floor(len/128);
+      if (len > 0) d |= 128; out.push(d); }while(len > 0);
+  return new Uint8Array([...out, ...body]);
+}
+function mqSend(bytes){
+  if (sync.ws && sync.ws.readyState === 1) sync.ws.send(bytes);
+}
+const MQTT_BROKERS = ["wss://broker.emqx.io:8084/mqtt",
+                      "wss://broker.hivemq.com:8884/mqtt"];
+function mqttConnect(){
+  if (sync.ws){ try{ sync.ws.close(); }catch(e){} }
+  let ws;
+  try{ ws = new WebSocket(MQTT_BROKERS[sync.brokerIdx % MQTT_BROKERS.length], "mqtt"); }
+  catch(e){ sync.brokerIdx++; scheduleReconnect(); return; }
+  sync.ws = ws;
+  ws.binaryType = "arraybuffer";
+  ws.onopen = ()=>{
+    const cid = "kwg-" + sync.role + "-" + Math.random().toString(36).slice(2,12);
+    mqSend(mqPacket(1, 0, [...mqStr("MQTT"), 4, 0x02, 0, 30, ...mqStr(cid)]));
+  };
+  ws.onmessage = e=>{
+    const chunk = new Uint8Array(e.data);
+    const buf = new Uint8Array(sync.rxBuf.length + chunk.length);
+    buf.set(sync.rxBuf); buf.set(chunk, sync.rxBuf.length);
+    sync.rxBuf = buf;
+    parseMqtt();
+  };
+  ws.onclose = ws.onerror = ()=>{
+    if (sync.ws !== ws) return;
+    if (!sync.connected) sync.brokerIdx++;   // try the other broker next
+    sync.connected = false;
+    clearInterval(sync.pingTimer);
+    setSyncBadge(sync.role === "display" ? "● Reconnecting…" : "● Display offline", true);
+    scheduleReconnect();
+  };
+}
+function scheduleReconnect(){
+  setTimeout(mqttConnect, sync.reconnectMs);
+  sync.reconnectMs = Math.min(10000, sync.reconnectMs * 2);
+}
+function parseMqtt(){
+  let buf = sync.rxBuf;
+  while (buf.length >= 2){
+    let len = 0, mult = 1, i = 1;
+    while (i < buf.length && i < 5){
+      len += (buf[i] & 127) * mult; mult *= 128;
+      if (!(buf[i] & 128)) { i++; break; }
+      i++;
+    }
+    if (buf.length < i + len) break;           // incomplete packet
+    const type = buf[0] >> 4, flags = buf[0] & 15;
+    const body = buf.slice(i, i + len);
+    buf = buf.slice(i + len);
+    handleMqtt(type, flags, body);
+  }
+  sync.rxBuf = buf;
+}
+function handleMqtt(type, flags, body){
+  if (type === 2){                              // CONNACK
+    sync.connected = true;
+    sync.reconnectMs = 1000;
+    clearInterval(sync.pingTimer);
+    sync.pingTimer = setInterval(()=>mqSend(mqPacket(12,0,[])), 20000);
+    if (sync.role === "display"){
+      const pid = sync.packetId = (sync.packetId % 65535) + 1;
+      mqSend(mqPacket(8, 2, [pid>>8, pid&255, ...mqStr(syncTopic()), 0]));
+      setSyncBadge(sync.gotState ? "● Live" : "● Waiting…", !sync.gotState);
+    }else{
+      publishState(true);
+    }
+  }else if (type === 3){                        // PUBLISH from broker
+    const tlen = (body[0]<<8) | body[1];
+    let off = 2 + tlen;
+    if (((flags >> 1) & 3) > 0) off += 2;       // packet id (QoS>0)
+    try{
+      applyRemoteState(JSON.parse(new TextDecoder().decode(body.slice(off))));
+    }catch(e){}
+  }else if (type === 4){                        // PUBACK — broker has it
+    sync.lastAck = Date.now();
+    clearTimeout(sync.ackTimer);
+    setSyncBadge("● Display live", false);
+    if (sync.pendingPub){ sync.pendingPub = false; publishState(true); }
+  }
+}
+function publishState(force){
   if (sync.role !== "controller" || !S || S.phase === "setup") return;
   const t = Date.now();
-  if (t - sync.lastPub < 200) return;
+  if (!force && t - sync.lastPub < 150){
+    sync.pendingPub = true;                     // trailing publish, never dropped
+    clearTimeout(sync.pubTimer);
+    sync.pubTimer = setTimeout(()=>{ sync.pendingPub = false; publishState(true); }, 160);
+    return;
+  }
+  if (!sync.connected){
+    sync.pendingPub = true;
+    setSyncBadge("● Display offline — will resync", true);
+    return;
+  }
   sync.lastPub = t;
   const copy = JSON.parse(JSON.stringify(S));
   copy.remaining = {black:remainingNow("black"), yellow:remainingNow("yellow")};
   if (S.runningTeam) copy.runStartedAt = t;
-  const body = JSON.stringify({v:1, sentAt:t, state:copy});
-  try{
-    fetch("https://ntfy.sh/" + syncTopic(), {method:"POST", body:body, keepalive:true})
-      .then(()=>setSyncBadge("● Display live", false))
-      .catch(()=>setSyncBadge("● Display offline", true));
-  }catch(e){ setSyncBadge("● Display offline", true); }
+  const payload = new TextEncoder().encode(JSON.stringify(
+    {v:2, session:sync.session, seq:++sync.seq, sentAt:t, state:copy}));
+  const pid = sync.packetId = (sync.packetId % 65535) + 1;
+  mqSend(mqPacket(3, 0x03,                      // PUBLISH QoS1 + retained
+    [...mqStr(syncTopic()), pid>>8, pid&255, ...payload]));
+  clearTimeout(sync.ackTimer);
+  sync.ackTimer = setTimeout(()=>{
+    if (Date.now() - sync.lastAck > 4000){
+      setSyncBadge("● Display not confirming — reconnecting", true);
+      if (sync.ws) try{ sync.ws.close(); }catch(e){}   // triggers reconnect + republish
+    }
+  }, 4500);
 }
 function applyRemoteState(msg){
   if (!msg || !msg.state) return;
+  if (msg.session === sync.session) return;     // our own echo (shouldn't happen)
+  if (msg.session === sync.remoteSession && msg.seq <= sync.lastSeq) return;
+  sync.remoteSession = msg.session;
+  sync.lastSeq = msg.seq;
   sync.offset = Math.max(-300000, Math.min(300000, msg.sentAt - Date.now()));
   S = msg.state;
   sync.lastMsg = Date.now();
@@ -592,37 +714,6 @@ function applyRemoteState(msg){
   }
   setSyncBadge("● Live", false);
   render();
-}
-function connectDisplay(){
-  const topic = syncTopic();
-  /* grab the most recent state first, so joining mid-game syncs instantly */
-  try{
-    fetch("https://ntfy.sh/" + topic + "/json?poll=1&since=30m")
-      .then(r=>r.text())
-      .then(txt=>{
-        const lines = txt.trim().split("\n").filter(Boolean);
-        for (let i=lines.length-1;i>=0;i--){
-          try{
-            const ev = JSON.parse(lines[i]);
-            if (ev.event === "message" && ev.message){
-              applyRemoteState(JSON.parse(ev.message));
-              break;
-            }
-          }catch(e){}
-        }
-      }).catch(()=>{});
-  }catch(e){}
-  try{
-    sync.es = new EventSource("https://ntfy.sh/" + topic + "/sse");
-    sync.es.onmessage = e=>{
-      try{
-        const ev = JSON.parse(e.data);
-        if (ev.event === "message" && ev.message)
-          applyRemoteState(JSON.parse(ev.message));
-      }catch(err){}
-    };
-    sync.es.onerror = ()=>setSyncBadge("● Reconnecting…", true);
-  }catch(e){ setSyncBadge("● No connection", true); }
 }
 function enterDisplay(sheet, code){
   sync.role = "display"; sync.sheet = sheet; sync.code = code;
@@ -634,7 +725,7 @@ function enterDisplay(sheet, code){
   setSyncBadge("● Waiting…", true);
   hideAllOverlays();
   keepAwake();
-  connectDisplay();
+  mqttConnect();
   render();
 }
 function startController(sheet, code){
@@ -647,9 +738,19 @@ function startController(sheet, code){
     localStorage.setItem("oua-clock-sync",
       JSON.stringify({sheet:sheet, code:code, on:true}));
   }catch(e){}
-  publishState();
+  mqttConnect();
 }
-setInterval(()=>{ if (sync.role === "controller") publishState(); }, 20000);
+/* heartbeat: re-assert full state; display staleness watchdog */
+setInterval(()=>{
+  if (sync.role === "controller") publishState();
+  if (sync.role === "display" && sync.gotState){
+    const age = Date.now() - sync.lastMsg;
+    if (age > 45000)
+      setSyncBadge("● STALE — no update for " + Math.round(age/1000) + "s", true);
+    else if (sync.connected)
+      setSyncBadge("● Live", false);
+  }
+}, 15000);
 
 function defaultState(){
   return {
