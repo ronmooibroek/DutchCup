@@ -71,7 +71,7 @@
   .clockPanel .logoBadge,.clockPanel .teamName,.clockPanel .hammer,
   .clockPanel .clockState,.clockPanel .toInfo,.clockPanel .teamTag{display:none;}
   .clockPanel{flex-direction:row;justify-content:space-between;padding:8px 16px;}
-  .clockPanel .rocks{display:grid;grid-template-columns:repeat(2,auto);gap:5px;margin:0;}
+  body:not(.display) .clockPanel .rocks{display:grid;grid-template-columns:repeat(4,auto);gap:5px;margin:0;}
   body.display .logoBadge{padding:3px 7px;border-radius:10px;}
   body.display .logoBadge img{max-height:clamp(34px,8vh,72px);}
   .clockPanel .teamName{font-size:clamp(20px,4.5vw,38px);font-weight:900;letter-spacing:1px;
@@ -200,7 +200,7 @@
   body.display #clocks{flex:1;}
   body.display .clockPanel{padding:4px;border-radius:14px;flex-direction:column;justify-content:center;}
   body.display .clockPanel .teamTag{display:block;}
-  body.display .clockPanel .rocks{display:flex;}
+  body.display .clockPanel .rocks{display:flex;flex-wrap:wrap;justify-content:center;}
   body.display .clockPanel .logoBadge{display:flex;}
   body.display .clockPanel .logoBadge.empty{display:none;}
   body.display .clockPanel .teamName{display:block;font-size:clamp(22px,5vmin,52px);}
@@ -454,9 +454,8 @@
        A team that runs out of time loses the game.</p>
     <h2>Your job — two taps per rock</h2>
     <ul class="helpList">
-      <li>The banner at the top always tells you what happens next, the
-          <span class="kbd">TAP 1 / TAP 2</span> strip shows which tap you're waiting for,
-          and the <span class="kbd">big button</span> always says what to tap.</li>
+      <li>The <span class="kbd">big button</span> always says what to tap and when.
+          The glowing panel is the team whose clock is running.</li>
       <li><b>TAP 1 — rock released.</b> When a team's clock is running (their panel glows
           and says CLOCK RUNNING), tap the big button <b>the instant they release the rock</b>.
           Their clock stops. <i>(If the chief umpire directs timing to the tee line,
@@ -482,9 +481,11 @@
           doesn't lose time; it resyncs automatically.</li>
       <li>That's it — two taps per rock. The dots show rocks thrown this end, and the
           pulsing dot marks the next rock to be delivered.</li>
-      <li><b>Starting an end:</b> clocks stay stopped between ends. Tap
-          <span class="kbd">START END</span> the moment the ice is ready and the first
-          team can begin — that starts their clock.</li>
+      <li><b>Starting an end — first rock is free.</b> No clock runs for the first
+          stone of an end. Tap <span class="kbd">START END</span> when the ice is ready;
+          the first team has <b>one minute</b> to deliver (the button counts it down —
+          if it runs out, their clock starts). Tap on release as usual, and the first
+          clock to actually run is the <b>other</b> team's, once the house is clear.</li>
     </ul>
     <h2>Timeouts</h2>
     <ul class="helpList">
@@ -665,7 +666,7 @@ function defaultState(){
     score:{black:0,yellow:0}, scoreTracked:true,
     countEndsAt:null, countKind:null, countTeam:null, countWarned:false,
     endScore:{black:0,yellow:0}, nextFirst:"black",
-    extraEnd:false, outTeam:null
+    extraEnd:false, outTeam:null, firstRockEndsAt:null, firstRockLeft:null
   };
 }
 
@@ -808,13 +809,17 @@ function startEnd(){
   S.rocks = {black:0, yellow:0};
   S.turn = S.firstTeam;
   S.phase = "thinking";
-  startClock(S.turn);
+  /* first stone of an end is free — no clock runs; team has 1 minute
+     to deliver it before their clock starts (Curling Canada) */
+  S.runningTeam = null; S.runStartedAt = null;
+  S.firstRockEndsAt = Date.now() + 60000;
   hideAllOverlays();
   render(); save();
 }
 function rockReleased(){
   snapshot();
   freezeClocks();
+  S.firstRockEndsAt = null;
   S.rocks[S.turn]++;
   S.phase = "inplay";
   render(); save();
@@ -908,9 +913,13 @@ function finishCountdown(){
   hideAllOverlays();
   if (kind === "timeout"){
     // resume: the team that called it is to deliver — their clock runs
+    // (unless it's still the free first rock of the end)
     S.turn = team;
     S.phase = "thinking";
-    startClock(team);
+    if (S.rocks.black + S.rocks.yellow === 0){
+      S.runningTeam = null; S.runStartedAt = null;
+      S.firstRockEndsAt = Date.now() + 60000;
+    }else startClock(team);
   }else{ // break over -> ready for next end
     S.phase = "ready";
   }
@@ -920,11 +929,18 @@ function togglePause(){
   if (S.phase === "paused"){
     const back = S.prevPhase || "thinking";
     S.phase = back;
-    if (back === "thinking") startClock(S.turn);
+    if (back === "thinking" && S.firstRockLeft != null){
+      S.firstRockEndsAt = Date.now() + S.firstRockLeft;
+      S.firstRockLeft = null;
+    }else if (back === "thinking") startClock(S.turn);
   }else if (["thinking","inplay","ready"].includes(S.phase)){
     snapshot();
     S.prevPhase = S.phase;
     freezeClocks();
+    if (S.firstRockEndsAt){
+      S.firstRockLeft = Math.max(0, S.firstRockEndsAt - Date.now());
+      S.firstRockEndsAt = null;
+    }
     S.phase = "paused";
   }else return;
   render(); save();
@@ -1000,7 +1016,7 @@ function render(){
       prompt.innerHTML = "End " + (S.extraEnd ? "— extra end" : S.end) + ": " + teamLabel(S.firstTeam) + " delivers first";
       prompt.classList.add(S.firstTeam);
       btn.innerHTML = "▶ START END " + (S.extraEnd ? "(EXTRA)" : S.end) +
-        '<span class="sub">tap when the ice is ready · starts ' + S.names[S.firstTeam] + "'s clock</span>";
+        '<span class="sub">' + S.names[S.firstTeam] + ' throws first · first rock is free, no clock running</span>';
       btn.classList.add(S.firstTeam);
       btn.onclick = startEnd;
       break;
@@ -1008,7 +1024,9 @@ function render(){
       prompt.innerHTML = turnName + " — clock RUNNING";
       prompt.classList.add(S.turn);
       btn.innerHTML = "👆 TAP — " + S.names[S.turn].toUpperCase() + " RELEASED THE ROCK" +
-        '<span class="sub">the instant it leaves the hand · rock ' + (S.rocks[S.turn]+1) + " of 8</span>";
+        (S.firstRockEndsAt
+          ? '<span class="sub" id="btnSub">first rock is free · 1:00 to deliver, then ' + S.names[S.turn] + "'s clock starts</span>"
+          : '<span class="sub">the instant it leaves the hand · rock ' + (S.rocks[S.turn]+1) + " of 8</span>");
       btn.classList.add(S.turn);
       btn.onclick = rockReleased;
       break;
@@ -1087,6 +1105,18 @@ function render(){
 /* tick */
 setInterval(()=>{
   if (!S) return;
+  if (S.phase === "thinking" && !S.runningTeam && S.firstRockEndsAt){
+    const left = S.firstRockEndsAt - now();
+    if (left <= 0){
+      S.firstRockEndsAt = null;
+      startClock(S.turn);
+      render(); save();
+    }else{
+      const sub = document.getElementById("btnSub");
+      if (sub) sub.textContent = "first rock is free · " + fmt(left) + " to deliver, then " +
+        S.names[S.turn] + "'s clock starts";
+    }
+  }
   if (S.runningTeam){
     const ms = remainingNow(S.runningTeam);
     $("time-"+S.runningTeam).innerHTML = fmtClock(ms);
