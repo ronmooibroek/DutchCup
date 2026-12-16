@@ -4,6 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Curling Time Clock — OUA Championships</title>
+<link rel="manifest" href="./oua-clock-manifest.webmanifest">
+<meta name="theme-color" content="#0a0a0a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="OUA Clock">
+<link rel="apple-touch-icon" href="./oua-clock-apple-touch-icon.png">
+<link rel="icon" type="image/png" href="./oua-clock-icon-192.png">
 <style>
   :root{
     /* K-W Granite club colours: black & yellow */
@@ -381,6 +389,8 @@
       Both need internet.</p>
     <button class="ghostBtn" id="displayBtn">🖥 This device IS the ice monitor — show display</button>
 
+    <button class="ghostBtn" id="installBtn" style="display:none">📲 Install the controller app on this phone</button>
+    <p id="installNote" style="display:none;color:var(--muted);font-size:15px;margin-top:2px"></p>
     <button class="primaryBtn" id="startGameBtn">▶ Start Game</button>
     <button class="ghostBtn" id="setupHelpBtn">How timing works — read me first</button>
   </div>
@@ -1633,6 +1643,60 @@ document.addEventListener("click", ()=>{
     document.documentElement.requestFullscreen().catch(()=>{});
   }
 });
+</script>
+
+<script>
+/* ================= installable controller app (PWA) =================
+   Controller only: the ice-monitor display (?display=1) stays a plain
+   bookmarked page. Installing puts an "OUA Clock" icon on the phone's
+   home screen and runs fullscreen, no browser chrome. */
+(function(){
+  var params = new URLSearchParams(location.search);
+  if (params.get("display")) return;
+  if ("serviceWorker" in navigator){
+    navigator.serviceWorker.register("./oua-clock-sw.js", {scope: "./oua-clock.html"})
+      .catch(function(){});
+  }
+  var btn = document.getElementById("installBtn");
+  var note = document.getElementById("installNote");
+  if (!btn) return;
+  var standalone = window.matchMedia("(display-mode: standalone)").matches ||
+                   window.navigator.standalone === true;
+  if (standalone) return; // already running as the installed app
+  var deferred = null;
+  window.addEventListener("beforeinstallprompt", function(e){
+    e.preventDefault();
+    deferred = e;
+    btn.style.display = "";
+  });
+  var ua = navigator.userAgent || "";
+  var isIOS = /iPhone|iPad|iPod/.test(ua) ||
+              (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  if (isIOS){
+    btn.style.display = "";
+    btn.onclick = function(){
+      note.style.display = "";
+      note.innerHTML = "In Safari: tap the <b>Share</b> button, then <b>Add to Home Screen</b>. " +
+        "You'll get an <b>OUA Clock</b> icon that opens fullscreen like an app. " +
+        "First launch, re-enter your sheet number and the event code — the app keeps them after that.";
+    };
+  } else {
+    btn.onclick = function(){
+      if (deferred){
+        deferred.prompt();
+        deferred.userChoice.then(function(){ deferred = null; btn.style.display = "none"; });
+      } else {
+        note.style.display = "";
+        note.innerHTML = "Open your browser menu (<b>\u22ee</b>) and tap <b>Install app</b> " +
+          "(or <b>Add to Home screen</b>). You'll get an <b>OUA Clock</b> icon that opens " +
+          "fullscreen like an app.";
+      }
+    };
+    /* Android Chrome fires beforeinstallprompt on its own; if it hasn't
+       within a few seconds, still offer the manual route. */
+    setTimeout(function(){ if (!deferred) btn.style.display = ""; }, 3000);
+  }
+})();
 </script>
 </body>
 </html>
