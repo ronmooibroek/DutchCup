@@ -325,8 +325,13 @@
     <h2>Game format</h2>
     <div class="choiceRow" id="presetRow">
       <button class="choice sel" data-preset="oua8">OUA · 8 ends<small>30:00 thinking time</small></button>
-      <button class="choice" data-preset="continuous">Continuous<small>30:00 each · one tap toggles the clock</small></button>
+      <button class="choice" data-preset="continuous">Continuous<small id="contPresetSub">30:00 each · one tap toggles the clock</small></button>
       <button class="choice" data-preset="custom">Custom<small>set it yourself</small></button>
+    </div>
+
+    <div id="continuousBox" style="display:none">
+      <label class="field">Continuous time per team (minutes)
+        <input id="inContMinutes" type="number" min="1" max="180" step="1" value="30" inputmode="numeric"></label>
     </div>
 
     <h2>Teams</h2>
@@ -359,7 +364,7 @@
 
     <h2>Continuous timer</h2>
     <ul class="helpList">
-      <li>Pick <b>Continuous</b> at setup for the simple version: 30:00 per team,
+      <li>Pick <b>Continuous</b> at setup for the simple version: set the minutes per team,
           no rock counting, no free first rock. The big button does one thing —
           <b>each tap stops the running colour and starts the other</b>, like a chess clock.</li>
       <li>At setup you choose <b>which colour starts End 1</b>. At the end of an end,
@@ -1521,11 +1526,22 @@ function showSetup(){
   }
   showOverlay("setupScreen");
 }
+function continuousThinkMs(v){
+  const m = parseInt(v);
+  return (isNaN(m) ? 30 : Math.min(180, Math.max(1, m))) * 60000;
+}
+function syncContinuousBox(){
+  $("continuousBox").style.display = setupPreset === "continuous" ? "block" : "none";
+  $("contPresetSub").textContent = fmt(continuousThinkMs($("inContMinutes").value)) +
+    " each · one tap toggles the clock";
+}
+$("inContMinutes").addEventListener("input", syncContinuousBox);
 document.querySelectorAll("#presetRow .choice").forEach(b=>{
   b.onclick = ()=>{
     setupPreset = b.dataset.preset;
     document.querySelectorAll("#presetRow .choice").forEach(x=>x.classList.toggle("sel", x===b));
     $("customBox").style.display = setupPreset === "custom" ? "block" : "none";
+    syncContinuousBox();
     $("hammerLabel").innerHTML = setupPreset === "continuous"
       ? 'Which colour starts End 1? <span style="color:var(--muted);font-weight:600">(their clock runs first)</span>'
       : 'Who has hammer in End 1? <span style="color:var(--muted);font-weight:600">(delivers last rock)</span>';
@@ -1547,7 +1563,10 @@ function parseClock(str, fallbackMs){
 $("startGameBtn").onclick = ()=>{
   let endsTotal, thinkMs, extraMs = 4.5*60000, breakMs = 5*60000;
   if (setupPreset === "oua8"){ endsTotal = 8; thinkMs = 30*60000; }
-  else if (setupPreset === "continuous"){ endsTotal = 8; thinkMs = 30*60000; }
+  else if (setupPreset === "continuous"){
+    endsTotal = 8; thinkMs = continuousThinkMs($("inContMinutes").value);
+    try{ localStorage.setItem("oua-clock-continuous-minutes", String(thinkMs/60000)); }catch(e){}
+  }
   else{
     endsTotal = parseInt($("inEnds").value);
     thinkMs = Math.max(1, parseInt($("inThink").value)||30) * 60000;
@@ -1709,6 +1728,11 @@ if (!$("inEventCode").value){
   for (let i=0;i<8;i++) code += chars[Math.floor(Math.random()*chars.length)];
   $("inEventCode").value = code;
 }
+try{
+  const cm = localStorage.getItem("oua-clock-continuous-minutes");
+  if (cm) $("inContMinutes").value = cm;
+}catch(e){}
+syncContinuousBox();
 /* ice monitor bookmark: ?display=1&sheet=3&code=YOURCODE */
 const params = new URLSearchParams(location.search);
 if (params.get("display")){
