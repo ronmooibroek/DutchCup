@@ -336,12 +336,8 @@
 
     <h2>Teams</h2>
     <div class="row2">
-      <label class="field">⚫ Black stones — university<select id="inSchoolBlack"></select></label>
-      <label class="field">🟡 Yellow stones — university<select id="inSchoolYellow"></select></label>
-    </div>
-    <div class="row2">
-      <label class="field">⚫ Black team name<input id="inNameBlack" value="Laurier" maxlength="24"></label>
-      <label class="field">🟡 Yellow team name<input id="inNameYellow" value="Western" maxlength="24"></label>
+      <label class="field">⚫ Black team name<input id="inNameBlack" placeholder="e.g. Laurier" maxlength="24"></label>
+      <label class="field">🟡 Yellow team name<input id="inNameYellow" placeholder="e.g. Western" maxlength="24"></label>
     </div>
     <label class="field" id="hammerLabel" style="margin-bottom:2px">Who has hammer in End 1? <span style="color:var(--muted);font-weight:600">(delivers last rock)</span></label>
     <div class="choiceRow" id="hammerRow">
@@ -1578,7 +1574,8 @@ $("startGameBtn").onclick = ()=>{
   newGame({
     names:{ black: $("inNameBlack").value.trim() || "Black",
             yellow: $("inNameYellow").value.trim() || "Yellow" },
-    schools:{ black: $("inSchoolBlack").value, yellow: $("inSchoolYellow").value },
+    schools:{ black: schoolForName($("inNameBlack").value),
+              yellow: schoolForName($("inNameYellow").value) },
     endsTotal, thinkMs, extraMs, breakMs,
     timeoutBase, travel, timeoutMs:(timeoutBase+travel)*1000,
     mode: setupPreset === "continuous" ? "continuous" : "thinking",
@@ -1689,26 +1686,23 @@ $("bigBtn").addEventListener("touchend", e=>{
   lastTap = now;
 }, {passive:false});
 
-/* ================= university picker ================= */
+/* ================= team-name -> school logo =================
+   No university dropdown: just type the team name. If it matches an
+   OUA school (short or full name), its logo shows on the ice monitor. */
 S = defaultState();
 const SHORT = {algoma:"Algoma",brock:"Brock",carleton:"Carleton",guelph:"Guelph",
   laurentian:"Laurentian",laurier:"Laurier",mcmaster:"McMaster",ontariotech:"Ontario Tech",
   queens:"Queen's",tmu:"TMU",toronto:"Toronto",trent:"Trent",waterloo:"Waterloo",
   western:"Western",windsor:"Windsor",york:"York"};
-for (const t of TEAMS){
-  const sel = $("inSchool"+(t==="black"?"Black":"Yellow"));
+function schoolForName(name){
+  const norm = s => String(s||"").toLowerCase().replace(/[^a-z0-9 ]/g,"").replace(/\s+/g," ").trim();
+  const n = norm(name);
+  if (!n) return "";
   for (const s of SCHOOLS){
-    const o = document.createElement("option");
-    o.value = s.id; o.textContent = s.name;
-    sel.appendChild(o);
+    const short = norm(SHORT[s.id]), full = norm(s.name);
+    if (n === short || n === full || n.startsWith(short + " ")) return s.id;
   }
-  const none = document.createElement("option");
-  none.value = ""; none.textContent = "No logo — custom team";
-  sel.appendChild(none);
-  sel.value = S.schools[t];
-  sel.onchange = ()=>{
-    if (sel.value) $("inName"+(t==="black"?"Black":"Yellow")).value = SHORT[sel.value];
-  };
+  return "";
 }
 
 /* ================= boot ================= */
