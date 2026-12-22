@@ -363,7 +363,10 @@
       <li>Pick <b>Continuous</b> at setup for the simple version: set the minutes per team,
           no rock counting, no free first rock. The big button does one thing —
           <b>each tap stops the running colour and starts the other</b>, like a chess clock.</li>
-      <li>At setup you choose <b>which colour starts End 1</b>. At the end of an end,
+      <li>At setup you choose <b>which colour starts End 1</b>. After you tap
+          <span class="kbd">Start Game</span> there's a <b>30-second countdown</b>
+          before that clock starts (tap <span class="kbd">Start now</span> to skip it).</li>
+      <li> At the end of an end,
           tap <span class="kbd">⏭ End end</span> — both clocks stop and keep their
           remaining time — then choose <b>which colour starts the next end</b> and tap
           <span class="kbd">▶ Start next end</span>.</li>
@@ -876,7 +879,7 @@ let hbTick = 0;
 setInterval(()=>{
   hbTick++;
   if (sync.role === "controller"){
-    const active = S && ["thinking","inplay","timeout","break"].includes(S.phase);
+    const active = S && ["thinking","inplay","timeout","break","prestart"].includes(S.phase);
     if (active || hbTick % 5 === 0) publishState();
   }
   if (sync.role === "display" && sync.gotState){
@@ -998,7 +1001,7 @@ function undo(){
   S = g;
   S.runningTeam = null; S.runStartedAt = null;
   if (wasRunning && S.phase === "thinking") startClock(wasRunning);
-  if ((S.phase === "timeout" || S.phase === "break") && S.countEndsAt){
+  if ((S.phase === "timeout" || S.phase === "break" || S.phase === "prestart") && S.countEndsAt){
     // give the operator a moment before an already-expired countdown re-fires
     if (S.countEndsAt < Date.now() + 10000) S.countEndsAt = Date.now() + 10000;
     showCountScreen();
@@ -1047,6 +1050,7 @@ function showOverlay(id){ hideAllOverlays(); $(id).classList.add("show"); }
 function newGame(cfg){
   S = defaultState();
   Object.assign(S, cfg);
+  S.prestartPending = S.mode === "continuous";
   S.remaining = {black:S.thinkMs, yellow:S.thinkMs};
   snapshots = [];
   keepAwake();
@@ -1058,8 +1062,16 @@ function beginEnd(){
   S.turn = S.firstTeam;
   S.phase = "thinking";
   if (S.mode === "continuous"){
-    /* continuous: the colour chosen for this end starts right away */
     S.firstRockEndsAt = null;
+    if (S.prestartPending){
+      /* 30 seconds after Start Game before the first clock runs —
+         time to get set; tap Done on the countdown to start sooner */
+      S.prestartPending = false;
+      startCountdown("prestart", S.turn, 30000);
+      render(); save();
+      return;
+    }
+    /* later ends: the colour chosen for this end starts right away */
     startClock(S.turn);
     hideAllOverlays();
     render(); save();
@@ -1181,7 +1193,11 @@ function finishCountdown(){
   const kind = S.countKind, team = S.countTeam;
   S.countEndsAt = null; S.countKind = null; S.countTeam = null;
   hideAllOverlays();
-  if (kind === "timeout"){
+  if (kind === "prestart"){
+    S.turn = team;
+    S.phase = "thinking";
+    startClock(team);
+  }else if (kind === "timeout"){
     // resume: the team that called it is to deliver — their clock runs
     // (unless it's still the free first rock of the end)
     S.turn = team;
@@ -1332,6 +1348,12 @@ function render(){
       btn.innerHTML = "▶ RESUME";
       btn.onclick = togglePause;
       break;
+    case "prestart":
+      prompt.innerHTML = "▶ Clock starts in 30 seconds — " + teamLabel(S.countTeam) + " first";
+      prompt.classList.add(S.countTeam);
+      btn.innerHTML = "…";
+      btn.disabled = true;
+      break;
     case "timeout":
     case "break":
       prompt.innerHTML = S.phase === "timeout"
@@ -1384,7 +1406,7 @@ function render(){
 
   /* ice monitor: mirror timeout/break countdown, otherwise just the clocks */
   if (sync.role === "display" && sync.gotState){
-    if (S.phase === "timeout" || S.phase === "break") showCountScreen();
+    if (S.phase === "timeout" || S.phase === "break" || S.phase === "prestart") showCountScreen();
     else if (S.phase === "thinking" && S.firstRockEndsAt) showFirstRockScreen();
     else hideAllOverlays();
   }
@@ -1415,7 +1437,7 @@ setInterval(()=>{
     if (ms <= 0){ timeExpired(S.runningTeam); return; }
     if (Math.floor(ms/1000) % 5 === 0) save();
   }
-  if ((S.phase === "timeout" || S.phase === "break") && S.countEndsAt){
+  if ((S.phase === "timeout" || S.phase === "break" || S.phase === "prestart") && S.countEndsAt){
     const left = S.countEndsAt - now();
     $("countBig").textContent = fmt(Math.max(0,left));
     if (left <= 10000 && left > 0 && !S.countWarned){ S.countWarned = true; beep(880,.2,0); }
@@ -1494,7 +1516,13 @@ function showFirstRockScreen(){
 
 /* ================= countdown screen ================= */
 function showCountScreen(){
-  if (S.countKind === "timeout"){
+  if (S.countKind === "prestart"){
+    $("countTitle").textContent = "▶ " + S.names[S.countTeam] + "'s clock starts in…";
+    $("countSub").textContent = "30 seconds to get set — no clock is running yet.";
+    $("countNote").textContent = "When the countdown ends, " + S.names[S.countTeam] +
+      "'s clock starts. Tap below to start it right now.";
+    $("countDoneBtn").textContent = "▶ Start " + S.names[S.countTeam] + "'s clock now";
+  }else if (S.countKind === "timeout"){
     $("countTitle").textContent = "⏱ Timeout — " + S.names[S.countTeam];
     $("countSub").textContent = "The coach may come to the sheet.";
     $("countNote").textContent = S.timeoutBase + " seconds" +
@@ -1599,7 +1627,7 @@ $("resumeBtn").onclick = ()=>{
   S = saved; snapshots = [];
   hideAllOverlays(); keepAwake();
   if (S.phase === "endcomplete") showEndScreen();
-  if (S.phase === "timeout" || S.phase === "break") showCountScreen();
+  if (S.phase === "timeout" || S.phase === "break" || S.phase === "prestart") showCountScreen();
   try{
     const sy = JSON.parse(localStorage.getItem("oua-clock-sync") || "null");
     if (sy && sy.on) startController(sy.sheet, sy.code);
