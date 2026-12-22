@@ -170,7 +170,6 @@
   .ctl.paused small{color:#5c4a00;}
   #endEndBtn{display:none;order:5;grid-column:1 / -1;border-color:var(--gold);color:var(--gold);}
   body.continuous #endEndBtn{display:block;}
-  body.continuous .rocks{display:none !important;}
 
   /* ---------- overlays / screens ---------- */
   .overlay{position:fixed;inset:0;background:rgba(6,10,22,.94);display:none;overflow-y:auto;z-index:50;padding:18px;}
@@ -297,7 +296,7 @@
     <button class="ctl toBlack" id="toBtn-black">⏱ Timeout<small>BLACK</small></button>
     <button class="ctl" id="undoBtn">↩ Undo<small>fix a tap</small></button>
     <button class="ctl" id="pauseBtn">⏸ Pause<small>official stoppage</small></button>
-    <button class="ctl" id="endEndBtn">⏭ End end<small>stop both clocks · choose who starts next</small></button>
+    <button class="ctl" id="endEndBtn">⏭ End end<small>early end · stop both clocks</small></button>
     <button class="ctl toYellow" id="toBtn-yellow">⏱ Timeout<small>YELLOW</small></button>
   </div>
 </div>
@@ -361,15 +360,18 @@
     <h2>Continuous timer</h2>
     <ul class="helpList">
       <li>Pick <b>Continuous</b> at setup for the simple version: set the minutes per team,
-          no rock counting, no free first rock. The big button does one thing —
-          <b>each tap stops the running colour and starts the other</b>, like a chess clock.</li>
-      <li>At setup you choose <b>which colour starts End 1</b>. After you tap
+          no free first rock. The big button does one thing —
+          <b>each tap stops the running colour and starts the other</b>, like a chess clock.
+          Each tap also counts a rock: <b>8 per team</b>, dots on the panels, and the
+          16th tap ends the end automatically.</li>
+      <li>At setup you choose <b>who throws first in End 1</b>. After you tap
           <span class="kbd">Start Game</span> there's a <b>30-second countdown</b>
           before that clock starts (tap <span class="kbd">Start now</span> to skip it).</li>
-      <li> At the end of an end,
-          tap <span class="kbd">⏭ End end</span> — both clocks stop and keep their
-          remaining time — then choose <b>which colour starts the next end</b> and tap
-          <span class="kbd">▶ Start next end</span>.</li>
+      <li>Between ends, both clocks stop and keep their remaining time. Choose
+          <b>who throws first in the next end</b>, tap
+          <span class="kbd">▶ Start 30-second countdown</span>, and their clock
+          starts when it runs out. <span class="kbd">⏭ End end</span> ends an end
+          early (conceded or shortened).</li>
     </ul>
     <h2>Timeouts</h2>
     <div class="row2">
@@ -1105,12 +1107,18 @@ function rockStopped(){
   render(); save();
 }
 /* continuous mode: the one big button simply toggles the clock —
-   stops the running colour, starts the other */
+   stops the running colour, starts the other. Each tap is also a
+   delivered rock: 8 per team, and the 16th tap ends the end. */
 function toggleClock(){
   if (S.mode !== "continuous" || S.phase !== "thinking") return;
   snapshot();
-  S.turn = other(S.turn);
-  startClock(S.turn);
+  S.rocks[S.turn]++;
+  if (S.rocks.black + S.rocks.yellow >= 16){
+    endOfEnd();
+  }else{
+    S.turn = other(S.turn);
+    startClock(S.turn);
+  }
   render(); save();
 }
 function endOfEnd(){
@@ -1124,10 +1132,11 @@ function endOfEnd(){
 function confirmEnd(){
   snapshot();
   if (S.mode === "continuous"){
-    /* clocks keep their remaining time across ends; the colour the
-       operator picked on the end screen starts the next end */
+    /* clocks keep their remaining time across ends; the team picked
+       to throw first gets the 30-second countdown, then their clock */
     S.end++;
     S.firstTeam = S.nextFirst;
+    S.prestartPending = true;
     beginEnd();
     return;
   }
@@ -1317,11 +1326,18 @@ function render(){
       prompt.innerHTML = turnName + " — clock RUNNING";
       prompt.classList.add(S.turn);
       if (S.mode === "continuous"){
-        btn.innerHTML = "👆 TAP — SWITCH TO " + (other(S.turn)==="black" ? "⚫ " : "🟡 ") +
-          S.names[other(S.turn)].toUpperCase() +
-          '<span class="sub">stops ' + S.names[S.turn] + "'s clock, starts " +
-          S.names[other(S.turn)] + "'s</span>";
-        btn.classList.add(other(S.turn));
+        const thrown = S.rocks.black + S.rocks.yellow;
+        if (thrown >= 15){
+          btn.innerHTML = "👆 TAP — LAST ROCK · END OF END" +
+            '<span class="sub">' + S.names[S.turn] + " rock 8 of 8 · stops both clocks</span>";
+          btn.classList.add("blue");
+        }else{
+          btn.innerHTML = "👆 TAP — SWITCH TO " + (other(S.turn)==="black" ? "⚫ " : "🟡 ") +
+            S.names[other(S.turn)].toUpperCase() +
+            '<span class="sub">' + S.names[S.turn] + " rock " + (S.rocks[S.turn]+1) +
+            " of 8 · stops their clock, starts " + S.names[other(S.turn)] + "'s</span>";
+          btn.classList.add(other(S.turn));
+        }
         btn.onclick = toggleClock;
         break;
       }
@@ -1450,12 +1466,12 @@ function showEndScreen(){
   const cont = S.mode === "continuous";
   const isFinal = !cont && !S.extraEnd && S.end >= S.endsTotal;
   $("endSub").textContent = cont
-    ? "Both clocks are stopped and keep their remaining time. Choose which colour starts the next end."
+    ? "Both clocks are stopped and keep their remaining time. Choose who throws first in the next end — they get a 30-second countdown before their clock starts."
     : "Enter the score for the end (optional, but it sets the hammer for you).";
   $("scorePad").style.display = cont ? "none" : "";
   $("runningScore").style.display = cont ? "none" : "";
-  $("nextEndTitle").textContent = cont ? "Who starts the next end?" : "Who delivers first next end?";
-  $("nextEndBtn").textContent = cont ? "▶ Start next end" : "Start next end";
+  $("nextEndTitle").textContent = cont ? "Who throws first next end?" : "Who delivers first next end?";
+  $("nextEndBtn").textContent = cont ? "▶ Start 30-second countdown" : "Start next end";
   $("endTitle").textContent = (S.extraEnd ? "Extra end" : "End " + S.end) + " complete";
   $("scoreNameBlack").textContent = S.names.black;
   $("scoreNameYellow").textContent = S.names.yellow;
@@ -1488,7 +1504,7 @@ function updateEndScreen(){
   document.querySelectorAll("#firstRow .choice").forEach(b=>{
     b.className = "choice" + (b.dataset.first === S.nextFirst ? " sel-"+b.dataset.first : "");
     b.innerHTML = (b.dataset.first==="black"?"⚫ ":"🟡 ") + S.names[b.dataset.first] +
-      (S.mode === "continuous" ? " starts" : " first");
+      (S.mode === "continuous" ? " throws first" : " first");
   });
   const isFinal = S.mode !== "continuous" && !S.extraEnd && S.end >= S.endsTotal;
   if (isFinal || S.extraEnd){
@@ -1567,7 +1583,7 @@ document.querySelectorAll("#presetRow .choice").forEach(b=>{
     $("customBox").style.display = setupPreset === "custom" ? "block" : "none";
     syncContinuousBox();
     $("hammerLabel").innerHTML = setupPreset === "continuous"
-      ? 'Which colour starts End 1? <span style="color:var(--muted);font-weight:600">(their clock runs first)</span>'
+      ? 'Who throws first in End 1? <span style="color:var(--muted);font-weight:600">(30-second countdown, then their clock)</span>'
       : 'Who has hammer in End 1? <span style="color:var(--muted);font-weight:600">(delivers last rock)</span>';
   };
 });
