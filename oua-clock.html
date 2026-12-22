@@ -168,6 +168,9 @@
   .ctl.toYellow{border-color:var(--yellow);}
   .ctl.paused{background:var(--amber);color:#26200a;border-color:var(--amber);}
   .ctl.paused small{color:#5c4a00;}
+  #endEndBtn{display:none;order:5;grid-column:1 / -1;border-color:var(--gold);color:var(--gold);}
+  body.continuous #endEndBtn{display:block;}
+  body.continuous .rocks{display:none !important;}
 
   /* ---------- overlays / screens ---------- */
   .overlay{position:fixed;inset:0;background:rgba(6,10,22,.94);display:none;overflow-y:auto;z-index:50;padding:18px;}
@@ -294,6 +297,7 @@
     <button class="ctl toBlack" id="toBtn-black">⏱ Timeout<small>BLACK</small></button>
     <button class="ctl" id="undoBtn">↩ Undo<small>fix a tap</small></button>
     <button class="ctl" id="pauseBtn">⏸ Pause<small>official stoppage</small></button>
+    <button class="ctl" id="endEndBtn">⏭ End end<small>stop both clocks · choose who starts next</small></button>
     <button class="ctl toYellow" id="toBtn-yellow">⏱ Timeout<small>YELLOW</small></button>
   </div>
 </div>
@@ -321,7 +325,7 @@
     <h2>Game format</h2>
     <div class="choiceRow" id="presetRow">
       <button class="choice sel" data-preset="oua8">OUA · 8 ends<small>30:00 thinking time</small></button>
-      <button class="choice" data-preset="cc10">10 ends<small>38:00 thinking time</small></button>
+      <button class="choice" data-preset="continuous">Continuous<small>30:00 each · one tap toggles the clock</small></button>
       <button class="choice" data-preset="custom">Custom<small>set it yourself</small></button>
     </div>
 
@@ -334,7 +338,7 @@
       <label class="field">⚫ Black team name<input id="inNameBlack" value="Laurier" maxlength="24"></label>
       <label class="field">🟡 Yellow team name<input id="inNameYellow" value="Western" maxlength="24"></label>
     </div>
-    <label class="field" style="margin-bottom:2px">Who has hammer in End 1? <span style="color:var(--muted);font-weight:600">(delivers last rock)</span></label>
+    <label class="field" id="hammerLabel" style="margin-bottom:2px">Who has hammer in End 1? <span style="color:var(--muted);font-weight:600">(delivers last rock)</span></label>
     <div class="choiceRow" id="hammerRow">
       <button class="choice sel-black" data-hammer="black">⚫ Black</button>
       <button class="choice" data-hammer="yellow">🟡 Yellow</button>
@@ -353,6 +357,16 @@
       </div>
     </div>
 
+    <h2>Continuous timer</h2>
+    <ul class="helpList">
+      <li>Pick <b>Continuous</b> at setup for the simple version: 30:00 per team,
+          no rock counting, no free first rock. The big button does one thing —
+          <b>each tap stops the running colour and starts the other</b>, like a chess clock.</li>
+      <li>At setup you choose <b>which colour starts End 1</b>. At the end of an end,
+          tap <span class="kbd">⏭ End end</span> — both clocks stop and keep their
+          remaining time — then choose <b>which colour starts the next end</b> and tap
+          <span class="kbd">▶ Start next end</span>.</li>
+    </ul>
     <h2>Timeouts</h2>
     <div class="row2">
       <label class="field">Timeout length<select id="inTimeout">
@@ -401,7 +415,7 @@
   <div class="card">
     <h1 id="endTitle">End 1 complete</h1>
     <p class="centre" id="endSub">Enter the score for the end (optional, but it sets the hammer for you).</p>
-    <div class="scorePad">
+    <div class="scorePad" id="scorePad">
       <div class="scoreBox black">
         <div class="nm" id="scoreNameBlack">Black</div>
         <div class="val" id="scoreValBlack">0</div>
@@ -415,7 +429,7 @@
     </div>
     <p class="centre" id="runningScore"></p>
     <div id="nextEndBox">
-      <h2>Who delivers first next end?</h2>
+      <h2 id="nextEndTitle">Who delivers first next end?</h2>
       <div class="choiceRow" id="firstRow">
         <button class="choice" data-first="black">⚫ Black first</button>
         <button class="choice" data-first="yellow">🟡 Yellow first</button>
@@ -878,6 +892,7 @@ setInterval(()=>{
 function defaultState(){
   return {
     phase:"setup",            // setup | ready | thinking | inplay | paused | timeout | break | endcomplete | over
+    mode:"thinking",          // "thinking" (Curling Canada) | "continuous" (one tap toggles black/yellow)
     prevPhase:null,           // phase to return to from pause/timeout
     names:{black:"Laurier", yellow:"Western"},
     schools:{black:"laurier", yellow:"western"},
@@ -988,6 +1003,7 @@ function undo(){
     showCountScreen();
   }
   hideAllOverlays();
+  if (S.phase === "endcomplete") showEndScreen();
   render(); save();
 }
 
@@ -1040,6 +1056,14 @@ function beginEnd(){
   S.rocks = {black:0, yellow:0};
   S.turn = S.firstTeam;
   S.phase = "thinking";
+  if (S.mode === "continuous"){
+    /* continuous: the colour chosen for this end starts right away */
+    S.firstRockEndsAt = null;
+    startClock(S.turn);
+    hideAllOverlays();
+    render(); save();
+    return;
+  }
   /* first stone of an end is free — no clock runs; team has 1 minute
      to deliver it before their clock starts (Curling Canada) */
   S.runningTeam = null; S.runStartedAt = null;
@@ -1067,16 +1091,33 @@ function rockStopped(){
   }
   render(); save();
 }
+/* continuous mode: the one big button simply toggles the clock —
+   stops the running colour, starts the other */
+function toggleClock(){
+  if (S.mode !== "continuous" || S.phase !== "thinking") return;
+  snapshot();
+  S.turn = other(S.turn);
+  startClock(S.turn);
+  render(); save();
+}
 function endOfEnd(){
   freezeClocks();
   S.phase = "endcomplete";
   S.endScore = {black:0, yellow:0};
   // suggest who delivers first next end: scoring team first; blank -> same first team
-  S.nextFirst = S.firstTeam;
+  S.nextFirst = S.mode === "continuous" ? other(S.firstTeam) : S.firstTeam;
   showEndScreen();
 }
 function confirmEnd(){
   snapshot();
+  if (S.mode === "continuous"){
+    /* clocks keep their remaining time across ends; the colour the
+       operator picked on the end screen starts the next end */
+    S.end++;
+    S.firstTeam = S.nextFirst;
+    beginEnd();
+    return;
+  }
   S.score.black += S.endScore.black;
   S.score.yellow += S.endScore.yellow;
   const isFinal = !S.extraEnd && S.end >= S.endsTotal;
@@ -1144,7 +1185,9 @@ function finishCountdown(){
     // (unless it's still the free first rock of the end)
     S.turn = team;
     S.phase = "thinking";
-    if (S.rocks.black + S.rocks.yellow === 0){
+    if (S.mode === "continuous"){
+      startClock(team);
+    }else if (S.rocks.black + S.rocks.yellow === 0){
       S.runningTeam = null; S.runStartedAt = null;
       S.firstRockEndsAt = Date.now() + 60000;
     }else startClock(team);
@@ -1189,8 +1232,11 @@ function teamLabel(t){ return (t==="black"?"⚫ ":"🟡 ") + S.names[t]; }
 function render(){
   if (!S) return;
   document.body.classList.toggle("clockRunning", !!S.runningTeam);
+  document.body.classList.toggle("continuous", S.mode === "continuous");
   // header
-  $("endBadge").textContent = S.extraEnd
+  $("endBadge").textContent = S.mode === "continuous"
+    ? "End " + S.end + " · Continuous"
+    : S.extraEnd
     ? "Extra End" + (S.end > S.endsTotal+1 ? " " + (S.end - S.endsTotal) : "")
     : "End " + Math.min(S.end, S.endsTotal) + " of " + S.endsTotal;
   $("scoreBadge").textContent = S.scoreTracked
@@ -1207,7 +1253,7 @@ function render(){
       badge.classList.remove("empty");
     } else badge.classList.add("empty");
     const hammerTeam = other(S.firstTeam);
-    $("hammer-"+t).textContent = (hammerTeam === t && S.phase !== "over") ? "🔨 HAMMER" : "";
+    $("hammer-"+t).textContent = (S.mode !== "continuous" && hammerTeam === t && S.phase !== "over") ? "🔨 HAMMER" : "";
     $("to-"+t).textContent = "Timeouts left: " + S.timeoutsLeft[t];
     // rocks
     const rocksEl = $("rocks-"+t);
@@ -1253,6 +1299,15 @@ function render(){
     case "thinking":
       prompt.innerHTML = turnName + " — clock RUNNING";
       prompt.classList.add(S.turn);
+      if (S.mode === "continuous"){
+        btn.innerHTML = "👆 TAP — SWITCH TO " + (other(S.turn)==="black" ? "⚫ " : "🟡 ") +
+          S.names[other(S.turn)].toUpperCase() +
+          '<span class="sub">stops ' + S.names[S.turn] + "'s clock, starts " +
+          S.names[other(S.turn)] + "'s</span>";
+        btn.classList.add(other(S.turn));
+        btn.onclick = toggleClock;
+        break;
+      }
       btn.innerHTML = "👆 TAP — ROCK CROSSES THE TEE LINE" +
         (S.firstRockEndsAt
           ? '<span class="sub" id="btnSub">first rock is free · 1:00 for it to cross, then ' + S.names[S.turn] + "'s clock starts</span>"
@@ -1324,6 +1379,7 @@ function render(){
                                       : "⏸ Pause<small>official stoppage</small>";
   pb.classList.toggle("paused", S.phase === "paused");
   pb.disabled = !["thinking","inplay","ready","paused"].includes(S.phase);
+  $("endEndBtn").disabled = !["thinking","ready","paused"].includes(S.phase);
 
   /* ice monitor: mirror timeout/break countdown, otherwise just the clocks */
   if (sync.role === "display" && sync.gotState){
@@ -1368,13 +1424,25 @@ setInterval(()=>{
 
 /* ================= end-of-end screen ================= */
 function showEndScreen(){
-  const isFinal = !S.extraEnd && S.end >= S.endsTotal;
+  const cont = S.mode === "continuous";
+  const isFinal = !cont && !S.extraEnd && S.end >= S.endsTotal;
+  $("endSub").textContent = cont
+    ? "Both clocks are stopped and keep their remaining time. Choose which colour starts the next end."
+    : "Enter the score for the end (optional, but it sets the hammer for you).";
+  $("scorePad").style.display = cont ? "none" : "";
+  $("runningScore").style.display = cont ? "none" : "";
+  $("nextEndTitle").textContent = cont ? "Who starts the next end?" : "Who delivers first next end?";
+  $("nextEndBtn").textContent = cont ? "▶ Start next end" : "Start next end";
   $("endTitle").textContent = (S.extraEnd ? "Extra end" : "End " + S.end) + " complete";
   $("scoreNameBlack").textContent = S.names.black;
   $("scoreNameYellow").textContent = S.names.yellow;
   updateEndScreen();
   $("nextEndBox").style.display = (isFinal || S.extraEnd) ? "none" : "block";
-  $("gameOverBox").style.display = (isFinal || S.extraEnd) ? "block" : "none";
+  $("gameOverBox").style.display = (cont || isFinal || S.extraEnd) ? "block" : "none";
+  if (cont){
+    $("extraEndBtn").style.display = "none";
+    $("oneMoreEndBtn").style.display = "none";
+  }
   if (isFinal || S.extraEnd){
     const tied = (S.score.black + S.endScore.black) === (S.score.yellow + S.endScore.yellow);
     $("extraEndBtn").style.display = tied ? "block" : "none";
@@ -1388,15 +1456,18 @@ function updateEndScreen(){
   $("runningScore").textContent = "Game score if confirmed: " +
     S.names.black + " " + (S.score.black + S.endScore.black) + " · " +
     (S.score.yellow + S.endScore.yellow) + " " + S.names.yellow;
-  // suggest first delivery next end
-  if (S.endScore.black > 0) S.nextFirst = "black";        // black scored -> yellow hammer -> black first
-  else if (S.endScore.yellow > 0) S.nextFirst = "yellow";
-  else S.nextFirst = S.firstTeam;                      // blank -> hammer retained
+  if (S.mode !== "continuous"){
+    // suggest first delivery next end
+    if (S.endScore.black > 0) S.nextFirst = "black";        // black scored -> yellow hammer -> black first
+    else if (S.endScore.yellow > 0) S.nextFirst = "yellow";
+    else S.nextFirst = S.firstTeam;                      // blank -> hammer retained
+  }
   document.querySelectorAll("#firstRow .choice").forEach(b=>{
     b.className = "choice" + (b.dataset.first === S.nextFirst ? " sel-"+b.dataset.first : "");
-    b.innerHTML = (b.dataset.first==="black"?"⚫ ":"🟡 ") + S.names[b.dataset.first] + " first";
+    b.innerHTML = (b.dataset.first==="black"?"⚫ ":"🟡 ") + S.names[b.dataset.first] +
+      (S.mode === "continuous" ? " starts" : " first");
   });
-  const isFinal = !S.extraEnd && S.end >= S.endsTotal;
+  const isFinal = S.mode !== "continuous" && !S.extraEnd && S.end >= S.endsTotal;
   if (isFinal || S.extraEnd){
     const tied = (S.score.black + S.endScore.black) === (S.score.yellow + S.endScore.yellow);
     $("extraEndBtn").style.display = tied ? "block" : "none";
@@ -1455,6 +1526,9 @@ document.querySelectorAll("#presetRow .choice").forEach(b=>{
     setupPreset = b.dataset.preset;
     document.querySelectorAll("#presetRow .choice").forEach(x=>x.classList.toggle("sel", x===b));
     $("customBox").style.display = setupPreset === "custom" ? "block" : "none";
+    $("hammerLabel").innerHTML = setupPreset === "continuous"
+      ? 'Which colour starts End 1? <span style="color:var(--muted);font-weight:600">(their clock runs first)</span>'
+      : 'Who has hammer in End 1? <span style="color:var(--muted);font-weight:600">(delivers last rock)</span>';
   };
 });
 document.querySelectorAll("#hammerRow .choice").forEach(b=>{
@@ -1473,7 +1547,7 @@ function parseClock(str, fallbackMs){
 $("startGameBtn").onclick = ()=>{
   let endsTotal, thinkMs, extraMs = 4.5*60000, breakMs = 5*60000;
   if (setupPreset === "oua8"){ endsTotal = 8; thinkMs = 30*60000; }
-  else if (setupPreset === "cc10"){ endsTotal = 10; thinkMs = 38*60000; }
+  else if (setupPreset === "continuous"){ endsTotal = 8; thinkMs = 30*60000; }
   else{
     endsTotal = parseInt($("inEnds").value);
     thinkMs = Math.max(1, parseInt($("inThink").value)||30) * 60000;
@@ -1488,7 +1562,9 @@ $("startGameBtn").onclick = ()=>{
     schools:{ black: $("inSchoolBlack").value, yellow: $("inSchoolYellow").value },
     endsTotal, thinkMs, extraMs, breakMs,
     timeoutBase, travel, timeoutMs:(timeoutBase+travel)*1000,
-    firstTeam: other(setupHammer)
+    mode: setupPreset === "continuous" ? "continuous" : "thinking",
+    scoreTracked: setupPreset !== "continuous",
+    firstTeam: setupPreset === "continuous" ? setupHammer : other(setupHammer)
   });
   if ($("inSync").checked)
     startController(parseInt($("inSheet").value), $("inEventCode").value.trim());
@@ -1524,6 +1600,10 @@ $("toBtn-black").onclick = ()=>callTimeout("black");
 $("toBtn-yellow").onclick = ()=>callTimeout("yellow");
 $("undoBtn").onclick = undo;
 $("pauseBtn").onclick = togglePause;
+$("endEndBtn").onclick = ()=>{
+  if (!S || !["thinking","ready","paused"].includes(S.phase)) return;
+  snapshot(); freezeClocks(); endOfEnd(); render(); save();
+};
 $("soundBtn").onclick = ()=>{ soundOn = !soundOn; render(); if (soundOn) beep(880,.15,0); };
 $("helpBtn").onclick = ()=>showOverlay("helpScreen");
 $("setupHelpBtn").onclick = ()=>showOverlay("helpScreen");
