@@ -605,6 +605,48 @@
   .pf46 .p29row img,.pit46rows .p29row img{width:6cqmin !important;height:6cqmin !important;}
   .hp46 .hp34row{padding-top:.3cqmin;padding-bottom:.3cqmin;margin-top:.35cqmin;}
   .hp46 .hp34row img{width:5.4cqmin !important;height:5.4cqmin !important;}
+  /* ===== CYCLE 47 · THE GREAT RACE, ITERATION 2 =====
+     Ron: team reveal at the END, no how-it's-built commentary, race
+     graphics leaned into but not repetitive, skins reworked. Skins get
+     a coin track + moving mini-leaderboard; the Pit Stop loses its
+     standings snapshot; exact category numbers live on one clean
+     Race Report scorecard after the Photo Finish. */
+  .sk47track{display:flex;gap:.55cqmin;justify-content:center;width:100%;max-width:128cqmin;margin:.8cqmin auto 0;}
+  .sk47hole{flex:1;text-align:center;}
+  .sk47flag{height:3.4cqmin;border-radius:.8cqmin;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:var(--t-cap);background:#ffffff10;color:#9d968a;border:1px solid var(--line);}
+  .sk47hole.win .sk47flag{background:linear-gradient(180deg,#fff3b0,#c99612);color:#241a02;border-color:#ffd75e;}
+  .sk47hole.tie .sk47flag{background:#ffffff08;color:#ff9d9d;border-color:#ff6b6b44;}
+  .sk47hole.cur .sk47flag{outline:.4cqmin solid var(--cream);outline-offset:.15cqmin;color:var(--cream);}
+  .sk47hole .sk47who{font-size:var(--t-kick);font-weight:800;color:var(--gold);height:2.2cqmin;line-height:2.2cqmin;white-space:nowrap;overflow:hidden;}
+  .sk47pot{display:inline-flex;align-items:center;gap:1cqmin;font-weight:900;font-size:var(--t-sub);color:#241a02;background:linear-gradient(180deg,#fff3b0,#e0aa1e);border-radius:99px;padding:var(--sp-1) var(--sp-3);box-shadow:0 0 2cqmin rgba(255,215,94,.35);}
+  .sk47pot.heat2{box-shadow:0 0 3.2cqmin rgba(255,160,40,.65);}
+  .sk47pot.heat3{box-shadow:0 0 4.6cqmin rgba(255,110,30,.85);animation:sk47pulse 1.1s ease-in-out infinite;}
+  @keyframes sk47pulse{0%,100%{transform:scale(1);}50%{transform:scale(1.06);}}
+  .sk47coins{letter-spacing:-.55cqmin;font-size:var(--t-lead);}
+  .sk47board{display:flex;gap:1.2cqmin;justify-content:center;align-items:stretch;flex-wrap:wrap;width:100%;max-width:126cqmin;margin:1cqmin auto 0;min-height:7.2cqmin;}
+  .sk47boardlab{width:100%;text-align:center;font-weight:900;letter-spacing:.22em;font-size:var(--t-kick);color:var(--dim);}
+  .sk47row{display:flex;align-items:center;gap:.9cqmin;background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:1.4cqmin;padding:.55cqmin 1.4cqmin .55cqmin .7cqmin;animation:popIn .45s var(--ease-out) both;}
+  .sk47row.lead{border-color:var(--gold);background:rgba(255,183,49,.14);}
+  .sk47row .sk47nm{font-weight:800;font-size:var(--t-body);text-align:left;line-height:1.1;}
+  .sk47row .sk47ct{font-weight:900;font-size:var(--t-lead);color:var(--gold);}
+  .sk47surge{display:inline-block;animation:sk47surge .9s var(--ease-out) both;}
+  @keyframes sk47surge{0%{transform:translateX(-9cqmin) scale(.8);opacity:0;}60%{opacity:1;}100%{transform:translateX(0) scale(1);opacity:1;}}
+  .sk47tied{display:flex;gap:1cqmin;justify-content:center;align-items:center;flex-wrap:wrap;}
+  .sk47tied.heat2{filter:drop-shadow(0 0 1.6cqmin rgba(255,160,40,.55));}
+  .sk47tied.heat3{filter:drop-shadow(0 0 2.6cqmin rgba(255,110,30,.8));animation:sk47pulse 1.1s ease-in-out infinite;}
+  .pit47faces{display:flex;gap:1.4cqmin;justify-content:center;flex-wrap:wrap;max-width:118cqmin;margin:1.6cqmin auto 0;}
+  .pit47photo{width:34cqmin;height:22cqmin;object-fit:cover;border-radius:1.8cqmin;border:2px solid var(--gold);box-shadow:0 2cqmin 5cqmin rgba(0,0,0,.5);}
+  .rr47{display:grid;grid-template-columns:1fr 1fr;gap:1.4cqmin 2.6cqmin;width:100%;max-width:130cqmin;margin-top:1.2cqmin;}
+  .rr47team{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:1.6cqmin;padding:1cqmin 1.6cqmin;}
+  .rr47head{display:flex;align-items:center;gap:1.2cqmin;font-weight:900;font-size:var(--t-lead);}
+  .rr47table{width:100%;border-collapse:collapse;font-size:var(--t-cap);margin-top:.6cqmin;}
+  .rr47table th{color:var(--dim);font-weight:800;letter-spacing:.06em;text-align:right;padding:.35cqmin .5cqmin;}
+  .rr47table th:first-child{text-align:left;}
+  .rr47table td{text-align:right;padding:.35cqmin .5cqmin;font-weight:700;font-variant-numeric:tabular-nums;}
+  .rr47table td:first-child{text-align:left;font-weight:800;white-space:nowrap;}
+  .rr47table tr.tot td{border-top:1px solid var(--gold);color:var(--gold);font-weight:900;}
+  .finale47carts{display:flex;gap:2cqmin;justify-content:center;flex-wrap:wrap;margin-top:2.2cqmin;}
+  @media (prefers-reduced-motion: reduce){ .sk47pot.heat3,.sk47tied.heat3,.sk47surge{animation:none;} }
 </style>
 </head>
 <body>
@@ -639,7 +681,7 @@
 <b>→ / Space / tap</b> — next reveal: every tap steps ONE beat, so a staged slide gives up its next reveal before the show moves on &nbsp;·&nbsp; <b>← / tap the far left</b> — one beat back<br>
 <b>1–7</b> — jump to a night &nbsp;·&nbsp; <b>O</b> — all slides at a glance &nbsp;·&nbsp; <b>D</b> — director mode (auto-advance; the Pit Stop still waits for you) &nbsp;·&nbsp; <b>F</b> — fullscreen &nbsp;·&nbsp; <b>M</b> — sound on/off &nbsp;·&nbsp; <b>H</b> — this help<br>
 <b>The control bars stay hidden while you present</b> — they never pop up when you tap. Summon them only on purpose: press <b>H</b>, tap-and-hold anywhere on the stage, or tap the stage’s top-right corner. They fade again on their own.<br>
-<b>💬 Get-the-room-talking prompts</b> are your beat: fun-award reveals and key moments carry a prompt chip — talk as long as the room wants, then advance. The <b>⛽ Pit Stop</b> parks the show mid-evening for a refill and an argument.<br>
+<b>💬 Get-the-room-talking prompts</b> are your beat: fun-award reveals and key moments carry a prompt chip — talk as long as the room wants, then advance. The <b>⛽ Pit Stop</b> parks the show mid-evening for a refill and an argument. The <b>🏁 Team Reveal</b> is the finale — standings land at the end, not the start.<br>
 <b>🏁 Match races run themselves</b> — about ten seconds each; tap once to finish a race instantly, again to move on. The card after each race is yours to talk over.<br>
 Sound comes from the app's own library, played from this site. The first tap or keypress wakes the audio.<br>
 This page reads the live scores straight from the same database the scoring app writes to — nothing to regenerate. Tap ⬇ DOWNLOAD SHOW (top bar) to save a fully offline copy of tonight's show.
@@ -1737,65 +1779,92 @@ function sBigPot(night) {
    RC(night).skinsLog, the computeSkins ground truth, so every winner
    and pot on screen IS the engine's number. The summary slide after
    the segment (team pay row + skins-king pill) is unchanged. ── */
-function sSkinsRace34(night) {
+/* ── CYCLE 47 — THE SKINS, RACE-THEMED. Ron: "Skins reveal definitely
+   needs work." Same settled law as Cycles 35/41 — one slide per
+   collection run, holes 1→18 in order, 2.1 s a hole, 5 s collection
+   pause, presenter hold between runs, settlement + King of Ties
+   exactly as the engine settles it — but the stage is a race now: an
+   18-hole coin track across the top (gold = collected, red = tied,
+   ringed = current, collector's initials under his hole), a pot pill
+   that heats up as tied holes pile in, tied faces that swell with the
+   tension instead of repeating identically, a cart-surge collection,
+   and a skins mini-leaderboard under the stage that moves as skins
+   are banked. Frames are pre-computed from RC(night).skinsLog, the
+   computeSkins ground truth. No logic commentary anywhere. ── */
+function sSkins47(night) {
   const c = RC(night); if (!c.skinsEnabled) return [];
   const r = DATA.rounds[night - 1], log = c.skinsLog || [];
   const out = [];
-  const chip = (l, state) => '<div style="position:relative;flex:none;width:5.6cqmin;height:5.6cqmin;border-radius:1.2cqmin;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:var(--t-body);' +
-    (state === 'win' ? 'background:linear-gradient(180deg,#fff3b0,#c99612);color:#241a02;box-shadow:0 0 2.4cqmin #ffd75e88;' :
-     state === 'tied' ? 'background:#ffffff14;color:#ff9d9d;border:1px solid #ff6b6b55;' :
-     'background:#ffffff1c;color:var(--cream);border:1px solid var(--line);') + '">' + l.hole +
-    (state === 'tied' ? '<span style="position:absolute;top:-1.2cqmin;right:-.9cqmin;font-size:var(--t-cap);">✗</span>' : '') + '</div>';
+  const byHole = {}; log.forEach(l => { byHole[l.hole] = l; });
+  const trackFor = cur => '<div class="sk47track">' + log.map(l => {
+    const st = l.hole < cur ? (l.winner ? 'win' : 'tie') : l.hole === cur ? 'cur' : '';
+    const who = l.winner && l.hole <= cur ? initials(pname(l.winner)) : '';
+    return '<div class="sk47hole ' + st + '"><div class="sk47flag">' + (l.winner && l.hole < cur ? '🪙' : l.hole) + '</div><div class="sk47who">' + who + '</div></div>';
+  }).join('') + '</div>';
+  const boardFor = upto => {
+    const banked = {};
+    log.forEach(l => { if (l.winner && l.hole <= upto) banked[l.winner] = (banked[l.winner] || 0) + l.pot; });
+    const rows = Object.keys(banked).map(pid => ({ pid, v: banked[pid] }))
+      .sort((a, b) => (b.v - a.v) || pname(a.pid).localeCompare(pname(b.pid)));
+    if (!rows.length) return '<div class="sk47boardlab">SKINS BANKED</div><div class="sub" style="font-size:var(--t-body);">Nobody yet — the first breakaway takes the pot.</div>';
+    const lead = rows[0].v;
+    return '<div class="sk47boardlab">SKINS BANKED</div>' + rows.map(x =>
+      '<div class="sk47row' + (x.v === lead ? ' lead' : '') + '" data-c47-skinbank="' + x.pid + ':' + x.v + '">' +
+      face34(x.pid, 4.6) + '<span class="sk47nm">' + esc(sname(x.pid)) + '</span>' +
+      '<span class="sk47ct">🪙 ' + fmt(x.v) + '</span></div>').join('');
+  };
   out.push({ ch: 'Act I · Skins', dwell: 3000, snd: SND.skins, html:
     bgImg(IMG.coins, .30) +
-    '<div style="position:relative;z-index:3;"><div class="kick">Act I · The Skins Game</div>' +
+    '<div style="position:relative;z-index:3;"><div class="checker46 thin"></div>' +
+    '<div class="kick" style="margin-top:5cqmin;">Act II · The Skins Game</div>' +
     '<div style="font-size:var(--t-hero);line-height:1.15;">💰</div>' +
     '<h2 style="font-size:var(--t-big);">SKINS</h2>' +
-
-    '<div style="display:flex;gap:.9cqmin;justify-content:center;flex-wrap:wrap;max-width:124cqmin;margin-top:2.2cqmin;">' + log.map(l => chip(l, 'open')).join('') + '</div>' +
-    '<div style="margin-top:2.2cqmin;font-size:var(--t-num);">🪙</div></div>' });
+    trackFor(0) +
+    prompt46('Skins. Bring your grievances — who still owes who from yesterday?') + '</div>' });
   const pars = r.pars || [];
-  const byHole = {}; log.forEach(l => { byHole[l.hole] = l; });
   const emojiFor = nd => nd <= -2 ? '🦅' : nd === -1 ? '🐦' : nd === 0 ? '➖' : nd === 1 ? '❌' : '❌❌';
-  // partition holes 1..18 into runs: a run ends at each collection;
-  // the holes after the last collection form the trailing run.
   const runs = [];
   let runStart = 1;
   for (let h = 1; h <= 18; h++) {
     if (byHole[h] && byHole[h].winner) { runs.push({ a: runStart, b: h, win: byHole[h] }); runStart = h + 1; }
   }
   if (runStart <= 18) runs.push({ a: runStart, b: 18, win: null });
-  // CYCLE 41 — Ron: "slow down the reveal by 50%": holes now run at
-  // 2.1 s (was 1.4 s in Cycle 35), and the winner-presentation timed
-  // elements are doubled (collection pause 2.5 s → 5 s below; the
-  // settlement slide's dwell 6 s → 12 s).
+  // CYCLE 41 timing law, unchanged in Cycle 47: holes at 2.1 s,
+  // collection pause 5 s, settlement dwell 12 s.
   const HOLE_MS = 2100;
   runs.forEach((run, ri) => {
-    const chipsFor = cur => '<div style="display:flex;gap:.7cqmin;justify-content:center;flex-wrap:wrap;max-width:120cqmin;">' +
-      log.slice(run.a - 1, run.b).map(l => '<span class="sk34pip' + (l.hole < cur ? (l.winner ? ' win' : ' tie') : l.hole === cur ? ' cur' : '') + '">' + l.hole + '</span>').join('') + '</div>';
     const frames = [];
     let t = 300;
     for (let h = run.a; h <= run.b; h++) {
       const l = byHole[h];
       const stake = h - run.a + 1;
+      const heat = stake >= 4 ? ' heat3' : stake >= 2 ? ' heat2' : '';
       let stage, win = false;
       if (l && l.winner) {
         const d = c.players[l.winner];
-        stage = '<div class="popIn" style="text-align:center;">' + face(l.winner, true) +
-          '<div class="sub" style="font-size:var(--t-lead);margin-top:.3cqmin;">NET ' + (d && d.nets ? d.nets[h - 1] : '') + ' on the ' + ord29(h) + ' · ' + esc(tname(l.winner)) + '</div>' +
-          '<div style="font-size:var(--t-title);margin-top:.4cqmin;">' + emojiFor(l.netDiff) + '</div>' +
-          '<div style="font-weight:900;font-size:var(--t-sub);color:var(--gold);margin-top:.4cqmin;">🪙 COLLECTS ' + l.pot + ' SKIN' + (l.pot === 1 ? '' : 'S') + '</div></div>';
+        const gross = r.players && r.players[l.winner] && r.players[l.winner].scores ? r.players[l.winner].scores[h - 1] : null;
+        stage = '<div class="popIn" style="text-align:center;">' +
+          '<div class="sk47surge" style="font-size:var(--t-title);">🛺💨</div>' + face(l.winner, true) +
+          '<div class="sub" style="font-size:var(--t-lead);margin-top:.4cqmin;">NET ' + (d && d.nets ? d.nets[h - 1] : '') + (gross != null && gross !== '' ? ' · GROSS ' + gross : '') + ' on the ' + ord29(h) + '</div>' +
+          '<div style="font-size:var(--t-title);margin-top:.3cqmin;">' + emojiFor(l.netDiff) + '</div>' +
+          '<div style="font-weight:900;font-size:var(--t-sub);color:var(--gold);margin-top:.3cqmin;">🪙 COLLECTS ' + l.pot + ' SKIN' + (l.pot === 1 ? '' : 'S') + '</div></div>';
         win = true;
       } else if (l) {
-        const faces = l.tied.slice(0, 6).map(pid => face34(pid, 6.5)).join('') + (l.tied.length > 6 ? '<span class="sub" style="font-size:var(--t-lead);">+' + (l.tied.length - 6) + ' more</span>' : '');
-        stage = '<div class="popIn" style="text-align:center;"><div style="display:flex;gap:1cqmin;justify-content:center;align-items:center;">' + faces + '</div>' +
+        const fsz = 6.5 + Math.min(stake, 4) * 0.7;
+        const faces = l.tied.slice(0, 6).map(pid => face34(pid, fsz)).join('') + (l.tied.length > 6 ? '<span class="sub" style="font-size:var(--t-lead);">+' + (l.tied.length - 6) + ' more</span>' : '');
+        const sub = stake >= 4 ? '🔥 This is getting silly now.'
+          : stake === 3 ? 'Three holes, no winner. The room is getting loud.'
+          : stake === 2 ? 'Nobody blinks. The pot grows teeth.' : '🤝';
+        stage = '<div class="popIn" style="text-align:center;"><div class="sk47tied' + heat + '">' + faces + '</div>' +
           '<div style="font-weight:900;font-size:var(--t-sub);margin-top:1cqmin;">TIED AT NET ' + l.tiedScore + '</div>' +
           '<div class="sub" style="font-size:var(--t-body);">' + l.tied.map(pid => esc(sname(pid))).join(' · ') + '</div>' +
-          '<div style="font-size:var(--t-num);margin-top:.4cqmin;">🤝</div></div>';
+          '<div style="font-size:var(--t-lead);margin-top:.4cqmin;font-weight:800;color:var(--cream);">' + sub + '</div></div>';
       } else {
         stage = '<div style="text-align:center;" class="sub">No result on the ' + ord29(h) + '.</div>';
       }
-      frames.push({ at: t, hole: h, par: pars[h - 1] || '', stage, pot: '🪙 POT ' + stake, chips: chipsFor(h), win, winner: l && l.winner ? l.winner : null, potWon: l && l.winner ? l.pot : 0 });
+      frames.push({ at: t, hole: h, par: pars[h - 1] || '', stage, pot: '🪙 POT ' + stake,
+        coins: '🪙'.repeat(Math.min(stake, 9)), heat, track: trackFor(h), board: boardFor(h),
+        win, winner: l && l.winner ? l.winner : null, potWon: l && l.winner ? l.pot : 0 });
       t += HOLE_MS;
     }
     const lastAt = frames[frames.length - 1].at;
@@ -1803,22 +1872,19 @@ function sSkinsRace34(night) {
     const f0 = frames[0];
     out.push({ ch: 'Act I · Skins', skins35: { frames, totalMs, run: ri + 1, runs: runs.length, a: run.a, b: run.b, winPid: run.win ? run.win.winner : null, winPot: run.win ? run.win.pot : 0 },
       html:
-      '<div class="sk35" data-sk35-run="' + run.a + '-' + run.b + '"' + (run.win ? ' data-sk35-win="' + run.win.winner + ':' + run.win.pot + '"' : '') + '>' + bgImg(IMG.coins, .20) +
-      '<div style="position:relative;z-index:3;"><div class="kick">Act I · The Skins Game · Run ' + (ri + 1) + ' of ' + runs.length + ' · Holes ' + run.a + '–' + run.b + '</div>' +
-      '<div style="display:flex;align-items:center;justify-content:center;gap:2.6cqmin;flex-wrap:wrap;"><span class="sk35hole" style="font-weight:900;font-size:var(--t-title);">HOLE ' + f0.hole + '</span>' +
+      '<div class="sk35" data-c47-skins="1" data-sk35-run="' + run.a + '-' + run.b + '"' + (run.win ? ' data-sk35-win="' + run.win.winner + ':' + run.win.pot + '"' : '') + '>' + bgImg(IMG.coins, .20) +
+      '<div style="position:relative;z-index:3;padding-top:4.5cqmin;"><div class="kick">Act II · The Skins Game · Run ' + (ri + 1) + ' of ' + runs.length + ' · Holes ' + run.a + '–' + run.b + '</div>' +
+      '<div class="sk47trackwrap">' + f0.track + '</div>' +
+      '<div style="display:flex;align-items:center;justify-content:center;gap:2.6cqmin;flex-wrap:wrap;margin-top:.6cqmin;"><span class="sk35hole" style="font-weight:900;font-size:var(--t-title);">HOLE ' + f0.hole + '</span>' +
       '<span class="sk35par sub" style="font-size:var(--t-lead);">' + (f0.par ? 'PAR ' + f0.par : '') + '</span>' +
-      '<span class="sk34pot">' + f0.pot + '</span></div>' +
-      '<div class="sk34stage">' + f0.stage + '</div>' +
-      '<div class="sk35chips">' + f0.chips + '</div>' +
+      '<span class="sk47pot' + f0.heat + '"><span class="sk34pot" style="background:none;border:none;padding:0;color:inherit;font-size:inherit;">' + f0.pot + '</span><span class="sk47coins">' + f0.coins + '</span></span></div>' +
+      '<div class="sk34stage" style="min-height:29cqmin;">' + f0.stage + '</div>' +
+      '<div class="sk47board sk47boardwrap">' + f0.board + '</div>' +
       '</div></div>' });
   });
   // the settlement slide: any pot left after 18, exactly as the engine settles it
   let finStage, settleKind;
   if (c.kingOfTies && c.leftoverPot > 0) {
-    // CYCLE 41 — the settlement SHOWS Ron's King of Ties rule: the
-    // King(s) — the men who were part of the most tied holes — take
-    // ALL the remainder skins; a shared crown splits them evenly and
-    // the slide says so. Nobody else appears: nobody else gets any.
     settleKind = 'kot';
     const kings = c.kingOfTies;
     const multi = kings.length > 1;
@@ -1842,9 +1908,12 @@ function sSkinsRace34(night) {
   }
   out.push({ ch: 'Act I · Skins', dwell: 12000, snd: settleKind === 'kot' ? SND.cheer : SND.skins, html:
     '<div data-sk35-settle="' + settleKind + '">' + bgImg(IMG.coins, .20) +
-    '<div style="position:relative;z-index:3;"><div class="kick">Act I · The Skins Game · The Settlement</div>' +
-    '<div class="sk34stage">' + finStage + '</div>' +
-    prompt46(settleKind === 'kot' ? 'The King of Ties takes the lot for standing in everybody else’s way. Fair — or should a pot roll on to tomorrow?' : settleKind === 'clear' ? 'Every skin found a home. Who left money on the table tonight?' : 'Skins still sitting there. Who should have taken them?') +
+    '<div style="position:relative;z-index:3;"><div class="checker46 thin"></div>' +
+    '<div class="kick" style="margin-top:5cqmin;">Act II · The Skins Game · The Settlement</div>' +
+    '<div class="sk47trackwrap">' + trackFor(19) + '</div>' +
+    '<div class="sk34stage" style="min-height:24cqmin;">' + finStage + '</div>' +
+    '<div class="sk47board">' + boardFor(18) + '</div>' +
+    prompt46(settleKind === 'kot' ? 'King of Ties — crowned for being in every argument. Bow, or boo?' : settleKind === 'clear' ? 'Every skin found a home. Who left money on the table tonight?' : 'Skins still sitting there. Who should have taken them?') +
     '</div></div>' });
   const skinSum = sSkinsSummary(night); if (skinSum) out.push(skinSum);
   return out;
@@ -1855,12 +1924,19 @@ function startSkins35(s, dir) {
   const F = s.skins35.frames;
   const holeEl = root.querySelector('.sk35hole'), parEl = root.querySelector('.sk35par'),
     stEl = root.querySelector('.sk34stage'), potEl = root.querySelector('.sk34pot'),
+    potWrap = root.querySelector('.sk47pot'), coinsEl = root.querySelector('.sk47coins'),
+    trackEl = root.querySelector('.sk47trackwrap'), boardEl = root.querySelector('.sk47boardwrap'),
     chipEl = root.querySelector('.sk35chips'), holdEl = root.querySelector('.sk35hold');
   const apply = k => {
     const f = F[k]; if (!f) return;
     holeEl.textContent = 'HOLE ' + f.hole;
     if (parEl) parEl.textContent = f.par ? 'PAR ' + f.par : '';
-    stEl.innerHTML = f.stage; potEl.innerHTML = f.pot; if (f.chips) chipEl.innerHTML = f.chips;
+    stEl.innerHTML = f.stage; potEl.innerHTML = f.pot;
+    if (coinsEl && f.coins) coinsEl.textContent = f.coins;
+    if (potWrap) potWrap.className = 'sk47pot' + (f.heat || '');
+    if (trackEl && f.track) trackEl.innerHTML = f.track;
+    if (boardEl && f.board) boardEl.innerHTML = f.board;
+    if (chipEl && f.chips) chipEl.innerHTML = f.chips;
   };
   const fin = celebrate => { apply(F.length - 1); s._autoDone = true; autoFinish30 = null;
     if (holdEl) holdEl.style.opacity = '1';
@@ -1875,6 +1951,7 @@ function startSkins35(s, dir) {
   });
   later30(() => { if (cur.slides[cur.i] === s) fin(!!s.skins35.winPid); }, s.skins35.totalMs);
 }
+
 
 /* CYCLE 27 — MATCH NOTATION (Ron's ruling: "Matches are won 4&3, 2&1
    etc, not 8-7"). Pure presentation math over computeMatch's per-hole
@@ -4074,30 +4151,27 @@ function posBadge46(R, vals, ti) {
     '<span class="lane46gap">' + (gap === 0 ? (vals.filter(v => v === lead).length > 1 ? 'level at the front' : 'out front') : fmt(gap) + ' back') + '</span>';
 }
 /* Act I — the grid, the six team introductions, and the six legs. */
-function sRace46(night) {
+/* ═══ CYCLE 47 · THE GREAT RACE, ITERATION 2 of 10 (Dec 25, 2026) ═══
+   Ron loved the race. His direction: (1) the team reveal comes at the
+   END, not the start; (2) no commentary on how it's built — don't lay
+   out the logic behind things; (3) lean into team reveals and race
+   graphics along the way without being overly repetitive; (4) get
+   into the rest of it — skins reveal definitely needs work.
+   So: scoreless team intros stay early (lane order, no tonight hooks,
+   nothing that spoils the standings); the Starting Grid, six legs and
+   Photo Finish move to a finale after the Drivers' Championship and
+   the Kampioen; leg commentary chips and field-best haul lines are
+   deleted — exact category numbers live on ONE clean Race Report
+   scorecard after the Photo Finish, numbers only. Conversation
+   prompts stay fun/social, never logic explanations. */
+function sIntros47(night) {
   const R = raceCtx46(night), out = [];
-  const CH = 'Act I · The Great Race';
-  let oddsMorn = null;
-  if (night > 1) { try { oddsMorn = winOdds(night - 1); } catch (e) { oddsMorn = null; } }
-  // --- the starting grid (yesterday's board, as positions) ---
-  out.push({ ch: CH, snd: SND.field, html:
-    p29bg() + '<div class="checker46 thin"></div>' +
-    '<div class="kick" style="margin-top:1.6cqmin;">Act I · The Great Race · Night ' + night + '</div>' +
-    '<h2 class="p29serif" style="font-size:var(--t-title);">🏁 The Starting Grid</h2>' +
-    '<div class="sub" style="font-size:var(--t-body);">' + (night === 1 ? 'Level start — nobody has moved yet.' : 'Where yesterday left them.') + '</div>' +
-    track46(R, R.start, R.start, ti => night === 1
-      ? '<span class="lane46pos">LANE ' + R.startRank[ti] + '</span><span class="lane46gap">level start</span>'
-      : posBadge46(R, R.start, ti) + '<span class="lane46gap">' + fmt(R.start[ti]) + ' pts' + (oddsMorn ? ' · ' + fmtOdds34(oddsMorn[ti] || 0) : '') + '</span>') +
-    prompt46(night === 1 ? 'Six carts, level start. Who looks most nervous on this grid?' : 'That is the grid. Who is carrying yesterday’s baggage into today?') });
-  // --- the six team introductions (scoreless, walkups — as settled) ---
-  const order = R.st.slice().sort((a, b) => (a.tonight - b.tonight) || (a.total - b.total) || a.name.localeCompare(b.name));
-  order.forEach(s => {
-    const ti = s.team, tm = DATA.teams[ti], cats = R.cats[ti];
-    let hook;
-    if (ti === R.chatCtx.winnerTeam) hook = 'How ' + esc(tm.name) + ' won the night';
-    else if (s.prevRank && s.move <= -2 && s.move === R.chatCtx.minMove) hook = 'The fall — ' + esc(tm.name);
-    else if (s.prevRank && s.move >= 2 && s.move === R.chatCtx.maxMove) hook = 'The climb — ' + esc(tm.name);
-    else { const topCat = cats.slice().sort((a, b) => b.v - a.v)[0]; hook = 'Built on ' + topCat.low; }
+  const CH = 'Act I · Meet the Carts';
+  const hooks = ['Two men. One cart.', 'Helmets optional. Pride mandatory.',
+    'The cart is charged. The excuses are ready.', 'Partners in golf. Partners in crime.',
+    'One cart, two drivers, zero agreement.', 'Buckle up — figuratively.'];
+  R.laneOrder.forEach((ti, ix) => {
+    const tm = DATA.teams[ti];
     out.push({ ch: CH, snd: teamWalkupSnd(tm.id) || SND.swoosh, html:
       p29bg() + '<div class="checker46 thin"></div>' +
       '<div style="margin-top:1.8cqmin;"><span class="lane46pos">LANE ' + R.startRank[ti] + ' · ON THE GRID</span></div>' +
@@ -4105,16 +4179,46 @@ function sRace46(night) {
       '<div style="text-align:left;"><div class="p29serif" style="font-weight:900;font-size:var(--t-disp);color:' + txtCol40(tm.color) + ';line-height:1.02;">' + esc(tm.name) + '</div>' +
       '<div class="sub" style="font-size:var(--t-body);margin-top:.6cqmin;">' + tm.players.map(pid => esc(pname(pid))).join(' · ') + '</div></div></div>' +
       '<div class="faceRow" style="margin-top:2.2cqmin;">' + tm.players.map(pid => face(pid)).join('') + '</div>' +
-      '<div class="p29serif" style="font-size:var(--t-sub);color:var(--cream);margin-top:2.4cqmin;font-style:italic;">' + hook + '</div>' });
+      '<div class="p29serif" style="font-size:var(--t-sub);color:var(--cream);margin-top:2.4cqmin;font-style:italic;">🛺 ' + hooks[ix % hooks.length] + '</div>' });
   });
-  // --- the six legs: carts move as tonight's points land ---
+  return out;
+}
+/* The team reveal finale: title card, the Starting Grid (where
+   yesterday left them — revealed only now), then the six legs. Carts
+   move; positions and gaps show; overtakes are called. No chips, no
+   haul lines, no arithmetic. */
+function sTeamReveal47(night) {
+  const R = raceCtx46(night), out = [];
+  const CH = 'The Finale · The Team Reveal';
+  let oddsMorn = null;
+  if (night > 1) { try { oddsMorn = winOdds(night - 1); } catch (e) { oddsMorn = null; } }
+  out.push({ ch: CH, snd: SND.field, html:
+    p29bg() + '<div class="checker46"></div>' +
+    '<div class="kick" style="margin-top:1.6cqmin;">The Finale · Night ' + night + '</div>' +
+    '<div style="font-size:var(--t-hero);line-height:1.1;">🏁</div>' +
+    '<h1 class="p29serif" style="font-size:var(--t-hero);">The Team Reveal</h1>' +
+    '<div class="finale47carts">' + R.laneOrder.map(ti => {
+      const tm = DATA.teams[ti];
+      return '<div style="text-align:center;">' + teamLogo(tm.id, 11) +
+        '<div style="font-weight:900;font-size:var(--t-cap);color:' + txtCol40(tm.color) + ';margin-top:.5cqmin;">' + esc(tm.name) + '</div></div>';
+    }).join('') + '</div>' +
+    prompt46('All night we have talked around it. Who has been dreading this part — and who cannot wait?', true) });
+  out.push({ ch: CH, snd: SND.swoosh, html:
+    p29bg() + '<div class="checker46 thin"></div>' +
+    '<div class="kick" style="margin-top:1.6cqmin;">The Team Reveal · Night ' + night + '</div>' +
+    '<h2 class="p29serif" style="font-size:var(--t-title);">🏁 The Starting Grid</h2>' +
+    '<div class="sub" style="font-size:var(--t-body);">' + (night === 1 ? 'Level start — nobody has moved yet.' : 'Where yesterday left them.') + '</div>' +
+    track46(R, R.start, R.start, ti => night === 1
+      ? '<span class="lane46pos">LANE ' + R.startRank[ti] + '</span><span class="lane46gap">level start</span>'
+      : posBadge46(R, R.start, ti) + '<span class="lane46gap">' + fmt(R.start[ti]) + ' pts' + (oddsMorn ? ' · ' + fmtOdds34(oddsMorn[ti] || 0) : '') + '</span>') +
+    prompt46(night === 1 ? 'Six carts, level start. Who looks most nervous on this grid?' : 'That is where yesterday left them. Who has been carrying it around all day?') });
   const LEGNAME = ['Leg 1 · The Golf', 'Leg 2 · The B’s', 'Leg 3 · The Pins', 'Leg 4 · The Balls', 'Leg 5 · The Extra 9', 'Leg 6 · The Skins'];
+  const LEGSHORT = ['the golf leg', 'the B’s leg', 'the pins leg', 'the balls leg', 'the Extra 9 leg', 'the skins leg'];
   C29_CATS.forEach((cat, li) => {
     const vals = R.legCum[li], prev = li === 0 ? R.start : R.legCum[li - 1];
     const legVals = DATA.teams.map((tm, ti) => R.cats[ti][li].v);
     const legBest = Math.max.apply(null, legVals);
     const legWinners = DATA.teams.map((tm, ti) => ti).filter(ti => legVals[ti] === legBest && legBest > 0);
-    // overtake callout: biggest position gain this leg
     let climber = null;
     DATA.teams.forEach((tm, ti) => {
       const gain = pos46(prev, ti) - pos46(vals, ti);
@@ -4122,47 +4226,82 @@ function sRace46(night) {
     });
     let call;
     if (climber && climber.gain >= 2)
-      call = '🚀 ' + esc(DATA.teams[climber.ti].name) + ' charge from P' + climber.from + ' to P' + climber.to + ' — the ' + cat.low + ' leg does the damage.';
+      call = '🚀 ' + esc(DATA.teams[climber.ti].name) + ' charge from P' + climber.from + ' to P' + climber.to + ' on ' + LEGSHORT[li] + '.';
     else if (climber)
-      call = '🔀 ' + esc(DATA.teams[climber.ti].name) + ' slip past into P' + climber.to + ' on the ' + cat.low + ' leg.';
+      call = '🔀 ' + esc(DATA.teams[climber.ti].name) + ' slip past into P' + climber.to + ' on ' + LEGSHORT[li] + '.';
     else if (legWinners.length === 1)
-      call = cat.emo + ' ' + esc(DATA.teams[legWinners[0]].name) + ' power the ' + cat.low + ' leg — +' + fmt(legBest) + ' and holding station.';
+      call = cat.emo + ' ' + esc(DATA.teams[legWinners[0]].name) + ' power ' + LEGSHORT[li] + ' and hold station.';
     else if (legBest > 0)
-      call = cat.emo + ' Dead level on the ' + cat.low + ' leg — nobody gives an inch.';
+      call = cat.emo + ' Dead level on ' + LEGSHORT[li] + ' — nobody gives an inch.';
     else
-      call = cat.emo + ' Nothing from ' + cat.low + ' for anyone. The carts barely twitch.';
-    const haul = R.hauls[li];
-    const haulLine = haul ? '<div class="sub" style="font-size:var(--t-body);margin-top:.4cqmin;">⭐ ' +
-      esc(sname(haul.pid)) + '’s ' + haul.def.phrase(haul.n) + ' — the most anyone took from ' + haul.def.noun + ' tonight.</div>' : '';
-    const chips = DATA.teams.map((tm, ti) => ti)
-      .sort((a, b) => legVals[b] - legVals[a])
-      .map(ti => {
-        const tm = DATA.teams[ti];
-        const col = isNearBlack(tm.color) ? '#cfd4dc' : tm.color;
-        const contribs = tm.players.map(pid => esc(sname(pid)) + ' +' + fmt((R.c.players[pid] || {})[cat.key] || 0)).join(' · ');
-        return '<div class="leg46chip" style="--lc:' + col + ';">' + tm.players.map(pid => face34(pid, 3.4)).join('') +
-          '<span><b>' + esc(tm.name) + '</b><br>' + contribs + '</span>' +
-          '<span class="leg46v">+' + fmt(legVals[ti]) + '</span></div>';
-      }).join('');
+      call = cat.emo + ' Nothing on ' + LEGSHORT[li] + ' for anyone. The carts barely twitch.';
+    const lapPips = C29_CATS.map((c2, i2) => '<span style="color:' + (i2 <= li ? 'var(--gold)' : '#ffffff30') + ';">●</span>').join(' ');
     out.push({ ch: CH, enterSnd: SND.whoosh, beatSnd: { 1: SND.skins }, html:
       p29bg() +
-      '<div class="leg46head"><span class="kick">Act I · The Great Race</span>' +
+      '<div class="leg46head"><span class="kick">The Team Reveal</span>' +
       '<span class="lane46pos">' + LEGNAME[li].toUpperCase() + '</span></div>' +
       '<h2 class="p29serif" style="font-size:var(--t-title);margin:.4cqmin 0 0;">' + cat.emo + ' ' + cat.lbl + '</h2>' +
+      '<div style="font-size:var(--t-cap);letter-spacing:.4cqmin;">' + lapPips + '</div>' +
       track46(R, vals, prev, ti => posBadge46(R, vals, ti)) +
       '<div class="bt" data-b="1" style="width:100%;">' +
-      '<div class="leg46call">' + call + '</div>' + haulLine +
-      '<div class="leg46chips">' + chips + '</div>' +
+      '<div class="leg46call">' + call + '</div>' +
       (li === C29_CATS.length - 1 ? prompt46('That is the race run. Who looked strongest coming home — and who was hanging on?') : '') +
       '</div>' });
   });
   return out;
 }
+/* The Race Report: every exact category number, one clean scorecard,
+   no commentary. Team blocks in finishing order; player rows and the
+   team row carry category points, tonight, and cumulative total. */
+function sRaceReport47(night) {
+  const R = raceCtx46(night), c = R.c, st = R.st;
+  const inds = indStandings(night);
+  const indTotal = {}; inds.forEach(x => { indTotal[x.pid] = x.total; });
+  const head = '<tr><th></th>' + C29_CATS.map(cat => '<th>' + cat.emo + '</th>').join('') + '<th>TONIGHT</th><th>TOTAL</th></tr>';
+  const blocks = st.map(s => {
+    const ti = s.team, tm = DATA.teams[ti];
+    const prow = pid => {
+      const d = c.players[pid] || {};
+      return '<tr><td>' + esc(sname(pid)) + '</td>' +
+        C29_CATS.map(cat => '<td>' + fmt(d[cat.key] || 0) + '</td>').join('') +
+        '<td>' + fmt(d.total || 0) + '</td><td>' + fmt(indTotal[pid] != null ? indTotal[pid] : (d.total || 0)) + '</td></tr>';
+    };
+    const trow = '<tr class="tot"><td>' + esc(tm.name) + '</td>' +
+      R.cats[ti].map(x => '<td>' + fmt(x.v) + '</td>').join('') +
+      '<td>' + fmt(s.tonight) + '</td><td>' + fmt(s.total) + '</td></tr>';
+    return '<div class="rr47team" data-c47-report="' + ti + '">' +
+      '<div class="rr47head">' + teamLogo(tm.id, 6) +
+      '<span style="color:' + txtCol40(tm.color) + ';">' + s.rank + '. ' + esc(tm.name) + '</span></div>' +
+      '<table class="rr47table">' + head + tm.players.map(prow).join('') + trow + '</table></div>';
+  }).join('');
+  return [{ ch: 'The Finale · Race Report', snd: SND.bed, html:
+    p29bg() + '<div class="checker46 thin"></div>' +
+    '<div class="kick" style="margin-top:1.4cqmin;">The Team Reveal · Night ' + night + '</div>' +
+    '<h2 class="p29serif" style="font-size:var(--t-title);">📋 The Race Report</h2>' +
+    '<div class="rr47">' + blocks + '</div>' }];
+}
+/* The Pit Stop, Cycle 47 form: a breather with faces/photos and one
+   big social prompt. NO standings snapshot — the team reveal is the
+   finale now and nothing here spoils it. Holds in director mode. */
+function sPitStop47(night) {
+  const r = DATA.rounds[night - 1];
+  const photos = (r.photos || []).filter(p => p && p.src).slice(0, 3);
+  const visual = photos.length
+    ? '<div class="pit47faces">' + photos.map(p => '<img class="pit47photo" src="' + p.src + '" alt="">').join('') + '</div>'
+    : '<div class="pit47faces">' + DATA.players.map(p => face34(p.id, 10.5)).join('') + '</div>';
+  return [{ ch: 'Act II · Pit Stop', hold: true, snd: SND.bed, html:
+    p29bg() + '<div class="checker46"></div>' +
+    '<div class="kick" style="margin-top:1.6cqmin;">Halfway · Take Five</div>' +
+    '<div class="pit46sign">⛽ THE PIT STOP</div>' +
+    visual +
+    prompt46('Refill, stretch, argue: best shot of the day, worst excuse, and who owes who a drink?', true) }];
+}
+
 /* The Landing becomes the Photo Finish: positions, gaps, exact totals,
    tonight's totals, Monte Carlo odds — numbers land as the punchline. */
 function sPhotoFinish46(night) {
   const R = raceCtx46(night), st = R.st, out = [];
-  const CH = 'Act I · Photo Finish';
+  const CH = 'The Finale · Photo Finish';
   const final = night === DATA.event.nights;
   let oddsMorn = null, oddsNow = null;
   try { oddsNow = winOdds(night); if (night > 1) oddsMorn = winOdds(night - 1); } catch (e) { oddsMorn = null; oddsNow = null; }
@@ -4197,16 +4336,18 @@ function sPhotoFinish46(night) {
     else if (g1 > g0) { headMain = esc(st[0].name).toUpperCase() + ' PULL AWAY'; headSub = 'The lead grows from ' + fmt(g0) + ' to ' + fmt(g1) + '.'; }
     else { headMain = 'THE LEAD HOLDS AT ' + fmt(g1); headSub = 'Nothing gave at the top tonight.'; }
   }
-  // conversation prompt: the strongest teamChat29 pattern, else the gap
-  let chat = null;
-  const chatOrder = R.byTonight.map(s => s.team);
-  for (const ti of chatOrder) { chat = teamChat29(night, ti, R.chatCtx); if (chat) break; }
-  const promptText = chat ? chat.text + (chat.sub ? ' <b>' + chat.sub + '</b>' : '')
-    : 'Look at those gaps. Who is actually still in this race — and who is just making up the numbers?';
+  // CYCLE 47 — the prompt is social, never a logic explanation
+  // (Ron's Iteration 2 ruling). The teamChat29 arithmetic patterns
+  // are retired from the show.
+  const promptText = final
+    ? 'Champions crowned. Who is buying the first round — and who is still arguing about a hole from Tuesday?'
+    : night === 1
+      ? esc(st[0].name) + ' lead after one night. Early days — who is quietly delighted, and who is already plotting?'
+      : esc(st[0].name) + ' lead, ' + esc(st[1].name) + ' breathing down their necks. Who sleeps worst tonight?';
   const bs = {}; for (let i = 1; i <= 6; i++) bs[i] = SND.skins; bs[7] = final ? SND.champSong : SND.cheer;
   out.push({ ch: CH, beatSnd: bs, fx: 'confetti', fxCols: [st[0].color, '#ffd75e'], html:
     p29bg() + '<div class="checker46"></div>' +
-    '<div class="kick" style="margin-top:1.4cqmin;">Act I · Photo Finish · Night ' + night + '</div>' +
+    '<div class="kick" style="margin-top:1.4cqmin;">The Team Reveal · Photo Finish · Night ' + night + '</div>' +
     '<h2 class="p29serif" style="font-size:var(--t-title);">📸 The Photo Finish</h2><div class="pf46" style="width:100%;">' + rows + '</div>' +
     '<div class="bt" data-b="7" style="text-align:center;margin-top:1.6cqmin;width:100%;">' +
     '<div class="p29serif" style="font-weight:900;font-size:var(--t-num);color:var(--gold);">' + headMain + '</div>' +
@@ -4247,11 +4388,11 @@ function sDrivers46(night) {
   }).join('');
   const top = inds[0], second = inds[1];
   const promptText = second
-    ? esc(sname(top.pid)) + ' leads the drivers by ' + fmt(top.total - second.total) + '. Is he the best golfer here — or just the best at collecting points?'
+    ? esc(sname(top.pid)) + ' leads the drivers, ' + esc(sname(second.pid)) + ' right behind him. Who is taking him down tomorrow?'
     : 'One man out front. Who is coming for him tomorrow?';
-  return [{ ch: 'Act I · Drivers’ Championship', enterSnd: SND.whoosh, beatSnd: { 1: SND.skins, 2: SND.cheer }, html:
+  return [{ ch: 'The Finale · Drivers’ Championship', enterSnd: SND.whoosh, beatSnd: { 1: SND.skins, 2: SND.cheer }, html:
     p29bg() + '<div class="checker46 thin"></div>' +
-    '<div class="kick" style="margin-top:1.4cqmin;">Act I · The Great Race</div>' +
+    '<div class="kick" style="margin-top:1.4cqmin;">The Finale · Individual Honours</div>' +
     '<h2 class="p29serif" style="font-size:var(--t-title);">🏎️ The Drivers’ Championship</h2>' +
     '<div class="drv46">' + rows + '</div>' +
     '<div class="bt" data-b="3" style="width:100%;">' + prompt46(promptText) + '</div>' }];
@@ -4259,20 +4400,9 @@ function sDrivers46(night) {
 /* The Pit Stop: mid-show break after the match segment — a standings
    snapshot, one big conversation prompt, room to breathe. Holds in
    director mode like the old chatter cards did. */
-function sPitStop46(night) {
-  const st = standings(night);
-  let odds = null; try { odds = winOdds(night); } catch (e) { odds = null; }
-  const gap = st[0].total - st[1].total;
-  const promptText = gap <= 10
-    ? 'Only ' + fmt(gap) + ' between ' + esc(st[0].name) + ' and ' + esc(st[1].name) + '. Refill, stretch, argue: who is really winning this Cup?'
-    : esc(st[0].name) + ' are ' + fmt(gap) + ' clear. Refill, stretch, argue: is this already over — or is somebody about to do something stupid and brilliant?';
-  return [{ ch: 'Pit Stop', hold: true, snd: SND.bed, html:
-    p29bg() + '<div class="checker46"></div>' +
-    '<div class="kick" style="margin-top:1.6cqmin;">Halfway · Take Five</div>' +
-    '<div class="pit46sign">⛽ THE PIT STOP</div>' +
-    '<div class="pit46rows" style="width:100%;margin-top:1.2cqmin;">' + boardRows29(st, true, odds) + '</div>' +
-    prompt46(promptText, true) }];
-}
+/* CYCLE 47 — sPitStop46 (standings snapshot) is DELETED: the
+   Pit Stop is a faces/photos breather now (sPitStop47 above),
+   and nothing before the finale spoils the team standings. */
 
 /* CYCLE 46 — sBuilds29 (the category-by-category points build) is
    DELETED: The Race Track (sRace46 above) replaces it. Every number
@@ -5848,55 +5978,42 @@ function deckFor(night) {
   const r = DATA.rounds[night - 1];
   if (!r || !r.completed) return previewDeck(night);
   const out = [];
-  // CYCLE 29 — THE POINTS REVEAL (see the Cycle 29 block above for the
-  // full design note). Cumulative totals live on the Landing's landed
-  // board and nowhere else; the closing boards are furniture (rank,
-  // movement, gaps). Matches carry no points anywhere.
+  /* CYCLE 47 — THE TEAM REVEAL COMES AT THE END (Ron's Iteration 2
+     ruling). Flow: opener → scoreless team intros → side games
+     (skins reworked, CTP, Extra 9) → matches/bracket → Pit Stop
+     (faces/photos, NO standings) → individual races → fun awards
+     (front and centre, hero treatment) → Honey Pot → Drivers'
+     Championship → Kampioen (last individual honour) → THE TEAM
+     REVEAL finale (title, Starting Grid, six legs, Photo Finish,
+     Race Report) → Handicap Moves → Tomorrow → slideshow. Nothing
+     before the finale shows cumulative team standings. */
   out.push(sOpener(night));
-  // CYCLE 35 — the Pot slide is GONE (Ron's review: no "Tonight's pot"
-  // line, no "six ways to earn" list): the opener goes straight into
-  // Act I. Every chat29 chatter card is gone from the show with it.
-  out.push(...sRace46(night));
-  out.push(...sPhotoFinish46(night));
-  out.push(...sDrivers46(night));
+  out.push(...sIntros47(night));
   const act2 = [];
-  act2.push(...sSkinsRace34(night));
+  act2.push(...sSkins47(night));
   act2.push(...sCTPE9(night));
-  // CYCLE 34 — no sBBB here anymore: the Honey Pot moved to Act IV as a
-  // ranked list (sHoneyPot34). Act II keeps the B's race in Act III.
-  // CYCLE 41/42 — the match-play introduction (bracket tree in its
-  // BEFORE state + Buffer's call) opens the whole match portion of
-  // the night, ahead of the Winners Final preview and the races;
-  // CYCLE 42 replaced the "Who Moved Tonight" progression with the
-  // bracket tree in its AFTER state, closing the segment.
   act2.push(...sMatchIntro42(night));
   if (night === 5) act2.push(...sWinnersFinal29(night));
   act2.push(...sMatches30(night));
   act2.push(...sBracketOutro42(night));
-  // CYCLE 46 — the Pit Stop break: mid-show, after the match segment.
-  act2.push(...sPitStop46(night));
+  act2.push(...sPitStop47(night));
   act2.forEach(s => { if (s.ch) s.ch = s.ch.replace(/^Act I · /, 'Act II · '); });
   out.push(...act2);
   out.push(...sRaces30(night));
   if (night === DATA.event.nights) out.push(...sWeekAwards30(night));
   else { const fw30 = {}; for (let n = 1; n < night; n++) if (DATA.rounds[n - 1] && DATA.rounds[n - 1].completed) pickFunAwards30(n, fw30); out.push(...sFun30(night, fw30)); }
-  // CYCLE 34 — the Honey Pot is a fixed Act IV segment: it follows the
-  // fun awards (on Night 7, the week awards) and precedes the finale.
   out.push(...sHoneyPot34(night));
-  // CYCLE 34 — Act IV ends with the Kampioen finale: the one and only
-  // place in the show where he is named.
+  out.push(...sDrivers46(night));
   const kf34 = sKampioenFinale34(night); if (kf34) out.push(kf34);
-  // CYCLE 35 — the Final Table and the Holding Board are DELETED
-  // (standings live at the Landing, nowhere else). The Close is now:
-  // Handicap Moves, then the Tomorrow block as the LAST content, then
-  // the slideshow. Night 7 has no Tomorrow block — its Close is
-  // Handicap Moves straight into the slideshow.
+  out.push(...sTeamReveal47(night));
+  out.push(...sPhotoFinish46(night));
+  out.push(...sRaceReport47(night));
   out.push(...sHandicap31(night));
   out.push(...sTomorrow29(night));
-  // CYCLE 34 — every deck ends with the photo slideshow.
   out.push(...sSlideshow34(night));
   return out;
 }
+
 /* CYCLE 34 — DE KAMPIOEN GOLFER VAN DE DAG, the finale. He has not been
    named anywhere before this slide (the Act I split line is gone, the
    free-agent card is gone): this is his one moment — Dutch orange,
@@ -5904,14 +6021,14 @@ function deckFor(night) {
 function sKampioenFinale34(night) {
   const h = honours(night); if (!h || !h.top) return null;
   const top = h.top, tmName = TEAM_OF[top.pid] != null ? tname(top.pid) : '';
-  return { ch: 'Act IV · De Kampioen', snd: SND.anthem, fx: 'confetti', fxCols: ['#ff7a1a', '#ffd75e', '#ffffff'], html:
+  return { ch: 'The Finale · De Kampioen', snd: SND.anthem, fx: 'confetti', fxCols: ['#ff7a1a', '#ffd75e', '#ffffff'], html:
     p29bg() +
     '<div style="position:absolute;inset:0;background:radial-gradient(circle at 50% 38%,#ff7a1a30 0%,transparent 65%);border-radius:2cqmin;"></div>' +
     '<div style="position:absolute;top:5%;left:5%;font-size:var(--t-title);">🌷</div><div style="position:absolute;top:7%;right:6%;font-size:var(--t-title);">🌷</div>' +
     '<div style="position:absolute;bottom:9%;left:7%;font-size:var(--t-num);">🌷</div><div style="position:absolute;bottom:7%;right:8%;font-size:var(--t-title);">🌷</div>' +
     '<div style="position:relative;text-align:center;padding-top:1.6cqmin;">' +
     '<div style="font-size:var(--t-title);">🇳🇱</div>' +
-    '<div class="kick" style="color:#ff8c2e;">Act IV · The Last Word</div>' +
+    '<div class="kick" style="color:#ff8c2e;">The Finale · The Last Individual Honour</div>' +
     '<h2 class="p29serif" style="font-size:var(--t-disp);color:#ff8c2e;">De Kampioen Golfer van de Dag</h2>' +
     '<div class="verdict38"><div style="margin-top:1.4cqmin;">' + face(top.pid, true) + '</div>' +
     '<div style="font-weight:900;font-size:var(--t-title);margin-top:1cqmin;">' + esc(pname(top.pid)) + '</div>' +
@@ -6225,7 +6342,7 @@ function actIndex(s) {
   if (c.indexOf('Act III') === 0) return 2;
   if (c.indexOf('Act II') === 0) return 1;
   if (c.indexOf('Act I') === 0) return 0;
-  if (/Tomorrow|Champion|Wrap|Cast|Final Table|Holding|Handicap/.test(c)) return 4;
+  if (/Finale|Tomorrow|Champion|Wrap|Cast|Final Table|Holding|Handicap/.test(c)) return 4;
   return -1;
 }
 function render(dir) {
