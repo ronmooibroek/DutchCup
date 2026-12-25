@@ -388,6 +388,21 @@
 
   /* ===== CYCLE 30 · AUTO RACES, PROGRESSION, WEEK RACES ===== */
   .r30cart{transition-property:left;transition-timing-function:var(--ease-soft);}
+  .r48road{position:relative;flex:1;height:9.5cqmin;border-radius:1.6cqmin;
+    background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.04));
+    border:1px solid rgba(255,255,255,.16);overflow:visible;}
+  .r48road:before{content:'';position:absolute;left:0;right:0;top:50%;height:.32cqmin;
+    transform:translateY(-50%);
+    background:repeating-linear-gradient(90deg,rgba(255,255,255,.5) 0 2.4cqmin,transparent 2.4cqmin 4.8cqmin);}
+  .r48trail{position:absolute;left:0;top:10%;bottom:10%;opacity:.85;border-radius:99cqmin;
+    filter:blur(.3cqmin);transition-property:width;transition-timing-function:var(--ease-soft);}
+  .r48bubble{position:absolute;top:50%;transform:translate(-50%,-50%);z-index:2;
+    display:flex;align-items:center;gap:.4cqmin;padding:.35cqmin .8cqmin;border-radius:99cqmin;
+    background:rgba(10,8,30,.88);border:.32cqmin solid var(--lc,#ffd75e);
+    box-shadow:0 .8cqmin 2.4cqmin rgba(0,0,0,.6);}
+  .r48pips{display:flex;gap:.45cqmin;width:min(142cqmin,96%);margin:1.6cqmin auto 0;}
+  .r48pip{flex:1;height:3.1cqmin;border-radius:.7cqmin;display:flex;align-items:center;justify-content:center;
+    font-weight:900;font-size:var(--t-cap);color:#9d968a;border:1px solid var(--line);}
   .r30over{opacity:0;transform:translateY(1.6cqmin) scale(.96);transition:opacity .45s ease,transform .45s var(--ease-out);pointer-events:none;}
   .r30done .r30over{opacity:1;transform:none;}
   .t30fill{transition:width .85s var(--ease-out);}
@@ -397,7 +412,7 @@
   .t30done .t30crown{opacity:1;}
   .p30slide{transition:transform .8s var(--ease-out) .12s,opacity .5s ease .12s;}
   .btOff .p30slide{transform:translateX(-9cqmin);opacity:0;}
-  @media (prefers-reduced-motion: reduce){ .r30cart,.t30fill{transition:none;} }
+  @media (prefers-reduced-motion: reduce){ .r30cart,.r48trail,.t30fill{transition:none;} }
 
   /* ===== CYCLE 32 · THE LOW NET COUNTDOWN ===== */
   .c32num{font-family:Georgia,'Times New Roman',serif;font-weight:900;font-size:var(--t-slam);line-height:1.05;color:#fff;text-shadow:0 1cqmin 4cqmin rgba(0,0,0,.45);transition:font-size .5s var(--ease-out),color .5s ease;}
@@ -527,13 +542,6 @@
     border-radius:99cqmin;background:linear-gradient(90deg,#ae1c28,#ff7a1a 55%,#21468b);
     font-weight:900;letter-spacing:.22em;font-size:var(--t-body);color:#fff;
     box-shadow:0 1cqmin 3cqmin rgba(0,0,0,.55);}
-  .prompt46{display:flex;align-items:center;gap:var(--sp-3);justify-content:center;
-    margin:var(--sp-3) auto 0;padding:var(--sp-2) var(--sp-4);max-width:128cqmin;
-    background:rgba(255,122,26,.13);border:.28cqmin dashed rgba(255,150,60,.75);
-    border-radius:2.2cqmin;font-size:var(--t-body);font-weight:700;color:#ffe9d2;line-height:1.3;}
-  .prompt46tag{flex:none;font-weight:900;letter-spacing:.14em;font-size:var(--t-kick);
-    color:#ffb066;text-transform:uppercase;}
-  .prompt46.big{font-size:var(--t-lead);padding:var(--sp-3) var(--sp-4);max-width:134cqmin;}
   .track46{width:min(146cqmin,98%);margin:var(--sp-2) auto 0;}
   .lane46{display:flex;align-items:center;gap:var(--sp-3);margin:.55cqmin 0;}
   .lane46lab{width:35cqmin;flex:none;display:flex;align-items:center;gap:var(--sp-2);text-align:left;}
@@ -547,9 +555,11 @@
   .lane46road:before{content:'';position:absolute;left:0;right:0;top:50%;height:.32cqmin;
     transform:translateY(-50%);
     background:repeating-linear-gradient(90deg,rgba(255,255,255,.5) 0 2.4cqmin,transparent 2.4cqmin 4.8cqmin);}
-  .lane46trail{position:absolute;left:0;top:0;bottom:0;opacity:.34;
-    animation:trail46 1.25s var(--ease-out) both;}
-  @keyframes trail46{from{width:var(--from);}to{width:var(--to);}}
+  .lane46shadow{position:absolute;top:7%;bottom:7%;opacity:.9;border-radius:99cqmin;
+    filter:blur(.3cqmin);animation:shadow48 1.25s var(--ease-out) both;}
+  @keyframes shadow48{from{width:0;}to{width:var(--w);}}
+  .lane46ghost{position:absolute;top:50%;width:3.2cqmin;height:3.2cqmin;border-radius:50%;
+    border:.32cqmin dashed rgba(255,255,255,.75);transform:translate(-50%,-50%);opacity:.65;z-index:1;}
   .lane46cart{position:absolute;top:50%;transform:translate(-50%,-50%);z-index:2;
     display:flex;align-items:center;gap:.4cqmin;padding:.35cqmin .8cqmin;border-radius:99cqmin;
     background:rgba(10,8,30,.88);border:.32cqmin solid var(--lc,#ffd75e);
@@ -598,8 +608,8 @@
     text-shadow:0 .6cqmin 3cqmin rgba(255,122,26,.45);}
   #progFill{background:repeating-conic-gradient(#f5f2e8 0% 25%,#141126 0% 50%) 0 0/1.3cqmin 1.3cqmin;}
   @media (prefers-reduced-motion: reduce){
-    .lane46cart,.lane46trail,.drv46fill,.rosette46badge{animation:none !important;}
-    .lane46cart{left:var(--to) !important;} .lane46trail{width:var(--to) !important;}
+    .lane46cart,.lane46shadow,.drv46fill,.rosette46badge{animation:none !important;}
+    .lane46cart{left:var(--to) !important;} .lane46shadow{width:var(--w) !important;}
   }
   .pf46 .p29row,.pit46rows .p29row{padding:.65cqmin var(--sp-3);margin:.65cqmin auto;}
   .pf46 .p29row img,.pit46rows .p29row img{width:6cqmin !important;height:6cqmin !important;}
@@ -679,13 +689,13 @@
 </div>
 <div id="help"><div class="box"><h3>Presenter controls</h3>
 <b>→ / Space / tap</b> — next reveal: every tap steps ONE beat, so a staged slide gives up its next reveal before the show moves on &nbsp;·&nbsp; <b>← / tap the far left</b> — one beat back<br>
-<b>1–7</b> — jump to a night &nbsp;·&nbsp; <b>O</b> — all slides at a glance &nbsp;·&nbsp; <b>D</b> — director mode (auto-advance; the Pit Stop still waits for you) &nbsp;·&nbsp; <b>F</b> — fullscreen &nbsp;·&nbsp; <b>M</b> — sound on/off &nbsp;·&nbsp; <b>H</b> — this help<br>
+<b>1–7</b> — jump to a night &nbsp;·&nbsp; <b>O</b> — all slides at a glance &nbsp;·&nbsp; <b>D</b> — director mode (auto-advance; skins and the Pit Stop still wait for you) &nbsp;·&nbsp; <b>F</b> — fullscreen &nbsp;·&nbsp; <b>M</b> — sound on/off &nbsp;·&nbsp; <b>H</b> — this help<br>
 <b>The control bars stay hidden while you present</b> — they never pop up when you tap. Summon them only on purpose: press <b>H</b>, tap-and-hold anywhere on the stage, or tap the stage’s top-right corner. They fade again on their own.<br>
-<b>💬 Get-the-room-talking prompts</b> are your beat: fun-award reveals and key moments carry a prompt chip — talk as long as the room wants, then advance. The <b>⛽ Pit Stop</b> parks the show mid-evening for a refill and an argument. The <b>🏁 Team Reveal</b> is the finale — standings land at the end, not the start.<br>
-<b>🏁 Match races run themselves</b> — about ten seconds each; tap once to finish a race instantly, again to move on. The card after each race is yours to talk over.<br>
-Sound comes from the app's own library, played from this site. The first tap or keypress wakes the audio.<br>
-This page reads the live scores straight from the same database the scoring app writes to — nothing to regenerate. Tap ⬇ DOWNLOAD SHOW (top bar) to save a fully offline copy of tonight's show.
-<div id="dataCheck" style="margin-top:1.6vmin;color:var(--gold);font-weight:700;"></div>
+<b>💰 Skins are manual</b> — every tap moves one hole; nothing advances on its own, in director mode either. The <b>⛽ Pit Stop</b> parks the show mid-evening. The <b>🏁 Team Reveal</b> is the finale — standings land at the end, not the start.<br>
+<b>🏁 Match races run themselves</b> — about twenty seconds each; tap once to finish a race instantly, again to move on.<br>
+Sound comes from the app's own library (clipped, embedded — it works offline). The first tap or keypress wakes the audio.<br>
+A fresh file is generated after each round from the same database the scoring app writes to.
+<div id="dataCheck" style="margin-top:1.6cqmin;color:var(--gold);font-weight:700;"></div>
 </div></div>
 <div id="grid"><h3>TONIGHT’S SLIDES — tap to jump</h3><div class="cells" id="gridCells"></div></div>
 <script>
@@ -1653,7 +1663,7 @@ function sShape(night) {
   return { ch: 'Act I · The Round', html:
     '<div class="kick">Act I · The Shape of the Day</div><h2>🍩 How the Field Scored</h2>' +
     '<div style="display:flex;align-items:center;gap:5cqmin;margin-top:1cqmin;"><div style="width:38cqmin;height:38cqmin;border-radius:50%;' + donut + 'display:flex;align-items:center;justify-content:center;"><div style="width:24cqmin;height:24cqmin;border-radius:50%;background:#17123a;display:flex;flex-direction:column;align-items:center;justify-content:center;"><div style="font-weight:900;font-size:var(--t-title);">' + holes + '</div><div class="sub" style="font-size:var(--t-cap);">holes played</div></div></div>' +
-    '<div style="text-align:left;font-size:var(--t-lead);font-weight:800;line-height:1.9;"><div><span style="color:#ffd75e;">■</span> Under par — ' + under + ' holes (' + Math.round(pU) + '%)</div><div><span style="color:#5ee07d;">■</span> Net par — ' + par + ' (' + Math.round(pP) + '%)</div><div><span style="color:#ff7a6b;">■</span> Over par — ' + over + ' (' + Math.round(100 - pU - pP) + '%)</div><div class="sub" style="font-size:var(--t-body);">Net scores, all 12 cards. Gold is where the room gasps.</div></div></div>' };
+    '<div style="text-align:left;font-size:var(--t-lead);font-weight:800;line-height:1.9;"><div><span style="color:#ffd75e;">■</span> Under par — ' + under + ' holes (' + Math.round(pU) + '%)</div><div><span style="color:#5ee07d;">■</span> Net par — ' + par + ' (' + Math.round(pP) + '%)</div><div><span style="color:#ff7a6b;">■</span> Over par — ' + over + ' (' + Math.round(100 - pU - pP) + '%)</div><div class="sub" style="font-size:var(--t-body);">Net scores, all 12 cards.</div></div></div>' };
 }
 function sSkins(night) {
   // CYCLE 27 — WORDLESS SKINS (Ron's ruling: "we all know — just use fun
@@ -1829,12 +1839,12 @@ function sSkins47(night) {
     if (byHole[h] && byHole[h].winner) { runs.push({ a: runStart, b: h, win: byHole[h] }); runStart = h + 1; }
   }
   if (runStart <= 18) runs.push({ a: runStart, b: 18, win: null });
-  // CYCLE 41 timing law, unchanged in Cycle 47: holes at 2.1 s,
-  // collection pause 5 s, settlement dwell 12 s.
-  const HOLE_MS = 2100;
+  // CYCLE 48 — Ron: "Let me advance the skins manually one hole at
+  // a time. No auto advance." The Cycle 41 auto pace (2.1 s/hole,
+  // 5 s collection pause) is retired as an advancement mechanism:
+  // each hole is a manual beat, director mode holds here too.
   runs.forEach((run, ri) => {
     const frames = [];
-    let t = 300;
     for (let h = run.a; h <= run.b; h++) {
       const l = byHole[h];
       const stake = h - run.a + 1;
@@ -1862,15 +1872,12 @@ function sSkins47(night) {
       } else {
         stage = '<div style="text-align:center;" class="sub">No result on the ' + ord29(h) + '.</div>';
       }
-      frames.push({ at: t, hole: h, par: pars[h - 1] || '', stage, pot: '🪙 POT ' + stake,
+      frames.push({ hole: h, par: pars[h - 1] || '', stage, pot: '🪙 POT ' + stake,
         coins: '🪙'.repeat(Math.min(stake, 9)), heat, track: trackFor(h), board: boardFor(h),
         win, winner: l && l.winner ? l.winner : null, potWon: l && l.winner ? l.pot : 0 });
-      t += HOLE_MS;
     }
-    const lastAt = frames[frames.length - 1].at;
-    const totalMs = lastAt + (run.win ? 5000 : 1600); // CYCLE 41 — collection (winner) pause doubled 2500 → 5000
     const f0 = frames[0];
-    out.push({ ch: 'Act I · Skins', skins35: { frames, totalMs, run: ri + 1, runs: runs.length, a: run.a, b: run.b, winPid: run.win ? run.win.winner : null, winPot: run.win ? run.win.pot : 0 },
+    out.push({ ch: 'Act I · Skins', hold: true, skins35: { frames, manual: true, run: ri + 1, runs: runs.length, a: run.a, b: run.b, winPid: run.win ? run.win.winner : null, winPot: run.win ? run.win.pot : 0 },
       html:
       '<div class="sk35" data-c47-skins="1" data-sk35-run="' + run.a + '-' + run.b + '"' + (run.win ? ' data-sk35-win="' + run.win.winner + ':' + run.win.pot + '"' : '') + '>' + bgImg(IMG.coins, .20) +
       '<div style="position:relative;z-index:3;padding-top:4.5cqmin;"><div class="kick">Act II · The Skins Game · Run ' + (ri + 1) + ' of ' + runs.length + ' · Holes ' + run.a + '–' + run.b + '</div>' +
@@ -1925,9 +1932,8 @@ function startSkins35(s, dir) {
   const holeEl = root.querySelector('.sk35hole'), parEl = root.querySelector('.sk35par'),
     stEl = root.querySelector('.sk34stage'), potEl = root.querySelector('.sk34pot'),
     potWrap = root.querySelector('.sk47pot'), coinsEl = root.querySelector('.sk47coins'),
-    trackEl = root.querySelector('.sk47trackwrap'), boardEl = root.querySelector('.sk47boardwrap'),
-    chipEl = root.querySelector('.sk35chips'), holdEl = root.querySelector('.sk35hold');
-  const apply = k => {
+    trackEl = root.querySelector('.sk47trackwrap'), boardEl = root.querySelector('.sk47boardwrap');
+  s._skApply = k => {
     const f = F[k]; if (!f) return;
     holeEl.textContent = 'HOLE ' + f.hole;
     if (parEl) parEl.textContent = f.par ? 'PAR ' + f.par : '';
@@ -1936,20 +1942,28 @@ function startSkins35(s, dir) {
     if (potWrap) potWrap.className = 'sk47pot' + (f.heat || '');
     if (trackEl && f.track) trackEl.innerHTML = f.track;
     if (boardEl && f.board) boardEl.innerHTML = f.board;
-    if (chipEl && f.chips) chipEl.innerHTML = f.chips;
   };
-  const fin = celebrate => { apply(F.length - 1); s._autoDone = true; autoFinish30 = null;
-    if (holdEl) holdEl.style.opacity = '1';
-    window.__skins35 = { run: s.skins35.run, doneAt: performance.now() };
-    if (celebrate && s.skins35.winPid && !RM) { burst(['#ffd75e', '#fff3b0', '#ffffff']); playSnd(SND.cheer); } };
-  if (dir < 0 || RM) { apply(F.length - 1); s._autoDone = true; if (holdEl) holdEl.style.opacity = '1'; return; }
-  apply(0); s._autoDone = false;
-  autoFinish30 = () => fin(true);
-  F.forEach((f, k) => {
-    if (k === 0) return;
-    later30(() => { if (cur.slides[cur.i] !== s) return; apply(k); if (f.win) playSnd(SND.skins); }, f.at);
-  });
-  later30(() => { if (cur.slides[cur.i] === s) fin(!!s.skins35.winPid); }, s.skins35.totalMs);
+  // CYCLE 48 — manual only: land on the first hole (the last when
+  // stepping back onto the slide) and wait for Ron's tap. No timers.
+  s._skIx = dir < 0 ? F.length - 1 : 0;
+  s._skApply(s._skIx);
+  s._autoDone = s._skIx >= F.length - 1;
+  window.__skins35 = { run: s.skins35.run, ix: s._skIx, manual: true };
+}
+function stepSkins48(s, step) {
+  const F = s.skins35.frames;
+  const nx = (s._skIx || 0) + step;
+  if (nx < 0 || nx >= F.length) return false;
+  s._skIx = nx;
+  if (s._skApply) s._skApply(nx);
+  const f = F[nx];
+  if (step > 0 && f.win) {
+    playSnd(SND.skins);
+    if (nx === F.length - 1 && s.skins35.winPid && !RM) { burst(['#ffd75e', '#fff3b0', '#ffffff']); playSnd(SND.cheer); }
+  }
+  s._autoDone = nx >= F.length - 1;
+  window.__skins35 = { run: s.skins35.run, ix: nx, manual: true, doneAt: performance.now() };
+  return true;
 }
 
 
@@ -4028,44 +4042,12 @@ function teamChat29(night, ti, ctx) {
    prompt chips supersede the old no-commentary rule for prompts only —
    explainer text stays removed, fun-award criteria stay. No
    guessing-who's-next games. */
-function prompt46(text, big) {
-  return '<div class="prompt46' + (big ? ' big' : '') + '" data-c46-prompt="1">' +
-    '<span class="prompt46tag">💬 Get the room talking</span><span>' + text + '</span></div>';
-}
-const PROMPT46 = {
-  metronome: 'Par after par after par — game plan, or a cry for help?',
-  iceMan: 'Ice in the veins down the stretch — who here folds on 16?',
-  fastStart: 'Out of the gate like that — where did the rest of the round go?',
-  closer: 'Finished like a freight train. Where was that on the front?',
-  bigBird: 'Birdies everywhere — skill, luck, or a hot putter with a mind of its own?',
-  photocopier: 'Same score, over and over. Is that consistency or a rut with a scorecard?',
-  rollercoaster: 'That card had everything. Which hole are we still talking about?',
-  vulture: 'Circling the par 5s all day — who got robbed out there?',
-  streak: 'A run like that — when did he know he was cooking?',
-  bomber: 'Par 5s never stood a chance. Who is taking him on tomorrow?',
-  bounceBack: 'Blow-up, then a birdie. Temper, talent, or pure spite?',
-  rock: 'The cleanest card in the field — boring golf, or beautiful golf?',
-  pinMagnet: 'Closest to the pin again and again — is the flag scared of him now?',
-  swiper: 'Stealing B’s on his worst holes — genius, or daylight robbery?',
-  robbed: 'Best gross in the group and not a B to show for it — who owes him an apology?',
-  comeback: 'Five shots better coming home. What changed at the turn — the golf or the attitude?',
-  faceplant: 'Out like a champion, home like the rest of us. What happened out there?',
-  jekyllHyde: 'Two different golfers, one scorecard. Which one shows up tomorrow?',
-  birdieMachine: 'Birdie after birdie — who was keeping count, and who stopped?',
-  steadyEddie: 'Not one double all day. Who here could actually play that boring?',
-  blowUp: 'One hole, total carnage. Walk us through it — slowly.',
-  ballMagnet: 'Down to his last ball. Who was lending, and at what interest?',
-  groundhog: 'Same score, hole after hole. Was he even looking at the card?',
-  grind: 'Fewest bogeys in the field — grinding, or just refusing to miss?',
-  par3: 'King of the short holes tonight. Who wants a rematch on the par 3s?',
-  par4: 'Owned the par 4s. Is that where this Cup is really won?',
-  par5: 'Monster on the long holes — who is still looking for their ball?',
-  playOfDay: 'The shot of the night. Who saw it, and how big has the story grown already?'
-};
-function awardPrompt46(key, pid) {
-  const t = PROMPT46[key] || 'Roast him properly — he has earned it. Who starts?';
-  return prompt46(t);
-}
+/* CYCLE 48 — Ron: "Remove the 'get the room talking' and other text
+   that explain the reasons why things exist." The prompt chips are
+   gone deck-wide; the reveals drive the conversation now. The two
+   helpers stay as empty stubs so every call site renders nothing. */
+function prompt46() { return ''; }
+function awardPrompt46() { return ''; }
 /* Fun-award hero treatment: race-day rosette — bigger face, gold ring,
    orange ribbons, rosette badge. Criteria/evidence/reveal structure and
    the verdict anticipation are untouched. */
@@ -4136,7 +4118,8 @@ function lane46(R, ti, val, fromVal, badgeHtml) {
     '<div class="lane46lab">' + teamLogo(tm.id, 5) +
     '<div class="lane46nm" style="color:' + txtCol40(tm.color) + ';">' + esc(tm.name) + '</div>' +
     '<div class="lane46faces">' + tm.players.map(pid => face34(pid, 4.2)).join('') + '</div></div>' +
-    '<div class="lane46road"><div class="lane46trail" style="--from:' + from + '%;--to:' + to + '%;width:' + to + '%;background:' + col + ';"></div>' +
+    '<div class="lane46road"><div class="lane46shadow" data-c48-shadow="' + ti + '" style="left:' + from + '%;--w:' + Math.max(0, Math.round((to - from) * 10) / 10) + '%;width:' + Math.max(0, Math.round((to - from) * 10) / 10) + '%;background:linear-gradient(90deg,transparent,' + col + ' 45%,' + col + ');"></div>' +
+    '<div class="lane46ghost" style="left:' + from + '%;border-color:' + col + ';"></div>' +
     '<div class="lane46cart" style="--from:' + from + '%;--to:' + to + '%;left:' + to + '%;--lc:' + col + ';">' +
     '<span class="cart46emo">🛺</span>' + tm.players.map(pid => face34(pid, 3.6)).join('') + '</div></div>' +
     '<div class="lane46badge">' + badgeHtml + '</div></div>';
@@ -4395,7 +4378,7 @@ function sDrivers46(night) {
     '<div class="kick" style="margin-top:1.4cqmin;">The Finale · Individual Honours</div>' +
     '<h2 class="p29serif" style="font-size:var(--t-title);">🏎️ The Drivers’ Championship</h2>' +
     '<div class="drv46">' + rows + '</div>' +
-    '<div class="bt" data-b="3" style="width:100%;">' + prompt46(promptText) + '</div>' }];
+    '' }];
 }
 /* The Pit Stop: mid-show break after the match segment — a standings
    snapshot, one big conversation prompt, room to breathe. Holds in
@@ -4635,7 +4618,7 @@ function sFun29(night, funWon) {
     p29bg() + '<div class="kick">Act III</div>' +
     '<div style="font-size:var(--t-hero);line-height:1.1;">🏆</div>' +
     '<h1 class="p29serif" style="font-size:var(--t-hero);">The Fun Awards</h1>' +
-    '<div class="sub" style="font-size:var(--t-lead);">Not for points. For glory — and for the room.</div>' }];
+    '' }];
   const headlined = new Set();
   let headlineCount = 0;
   const awardSlide = (key, emo, ttl, winnerPid, line, snd) => {
@@ -5086,7 +5069,8 @@ function raceSlide30(night, feat, losses) {
     return Math.max(2, Math.min(88, centre + (won - lost) * (3.1 + 4.4 * played / segLen)));
   };
   const pipFor = (jk, k) => { const wj = jk <= k ? hw(segR[0] + jk) : undefined;
-    return '<div style="flex:1;height:1.7cqmin;border-radius:.5cqmin;background:' + (jk > lastK ? '#ffffff0a' : jk > k ? '#ffffff14' : wj === feat.res.p1 ? tcolor(feat.res.p1) : wj === feat.res.p2 ? tcolor(feat.res.p2) : '#ffffff2b') + (jk === k ? ';box-shadow:0 0 0 .3cqmin var(--gold)' : '') + ';"></div>'; };
+    const bg = jk > lastK ? '#ffffff08' : jk > k ? '#ffffff10' : wj === feat.res.p1 ? tcolor(feat.res.p1) : wj === feat.res.p2 ? tcolor(feat.res.p2) : '#ffffff2b';
+    return '<div class="r48pip" style="background:' + bg + (jk === k ? ';outline:.35cqmin solid var(--cream);outline-offset:.12cqmin;color:var(--cream);' : '') + '">' + (segR[0] + jk + 1) + '</div>'; };
   let wA = 0, wB = 0;
   const frames = [];
   for (let k = 0; k <= lastK; k++) {
@@ -5122,24 +5106,31 @@ function raceSlide30(night, feat, losses) {
   const totalMs = 250 + frames.reduce((s2, f) => s2 + f.dwell, 0) + 1200;
   const elim = (losses[feat.res.loserPid] || 0) >= 2;
   const notation = matchNotation(d, feat.res.winnerPid, feat.res.p1);
-  const initPips = []; for (let jk = 0; jk < segLen; jk++) initPips.push('<div style="flex:1;height:1.7cqmin;border-radius:.5cqmin;background:' + (jk > lastK ? '#ffffff0a' : '#ffffff14') + ';"></div>');
-  const laneRow = (pid, cartCls, badgeCls) =>
-    '<div style="display:flex;align-items:center;gap:1.6cqmin;width:min(142cqmin,96%);margin-top:1.7cqmin;">' +
-      '<div style="width:16cqmin;flex:none;text-align:right;font-weight:900;font-size:var(--t-body);line-height:1.15;">' + esc(pname(pid)) + '</div>' +
-      '<div style="position:relative;flex:1;height:11.5cqmin;background:linear-gradient(90deg,#175430,#2e7d46);border-radius:99cqmin;">' +
-        '<div class="r30cart ' + cartCls + '" style="position:absolute;top:50%;left:5%;transform:translate(0,-50%);z-index:2;transition-duration:' + Math.round(perHole * 1.2) + 'ms;"><div style="position:relative;border-radius:50%;box-shadow:0 0 0 .55cqmin #fff,0 1cqmin 2.4cqmin #0009;line-height:0;">' + miniFace(pid) + '<span class="' + badgeCls + '"></span></div></div>' +
-        '<div style="position:absolute;right:2.2cqmin;top:50%;transform:translateY(-50%);font-size:var(--t-sub);">🏁</div></div></div>';
+  const initPips = []; for (let jk = 0; jk < segLen; jk++) initPips.push('<div class="r48pip" style="background:' + (jk > lastK ? '#ffffff08' : '#ffffff10') + '">' + (segR[0] + jk + 1) + '</div>');
+  const laneRow = (pid, cartCls, badgeCls, trailCls) => {
+    const col = isNearBlack(tcolor(pid)) ? '#cfd4dc' : tcolor(pid);
+    return '<div style="display:flex;align-items:center;gap:1.6cqmin;width:min(142cqmin,96%);margin-top:2.2cqmin;">' +
+      '<div style="width:16cqmin;flex:none;text-align:right;font-weight:900;font-size:var(--t-body);line-height:1.15;color:' + txtCol40(tcolor(pid)) + ';">' + esc(pname(pid)) + '</div>' +
+      '<div class="r48road">' +
+        '<div class="r48trail ' + trailCls + '" style="width:5%;background:linear-gradient(90deg,transparent,' + col + ');"></div>' +
+        '<div class="lane46ghost" style="left:5%;border-color:' + col + ';"></div>' +
+        '<div class="r30cart r48bubble ' + cartCls + '" style="left:5%;--lc:' + col + ';transition-duration:' + Math.round(perHole * 1.2) + 'ms;">' +
+          '<span class="cart46emo">🛺</span>' + face34(pid, 5.2) + '<span class="' + badgeCls + '"></span></div>' +
+        '<div style="position:absolute;right:1.6cqmin;top:50%;transform:translateY(-50%);font-size:var(--t-sub);z-index:1;">🏁</div></div></div>';
+  };
   return { ch: 'Act II · Match Play',
     race: { frames, perHole, times, totalMs, mid: feat.id, winSnd: elim ? SND.elim : SND.matchWin, fxCols: [tcolor(feat.res.winnerPid)] },
     html:
     '<div class="r30" data-race30="' + feat.id + '" data-winners="' + M.winners.join(',') + '">' +
-    '<div class="kick">Act II · Match Play · ' + esc(feat.label) + (feat.segment !== 'full' ? ' · ' + (feat.segment === 'front9' ? 'FRONT 9' : 'BACK 9') : '') + ' · 🏁 THE RACE RUNS ITSELF</div>' +
+    '<div class="checker46 thin"></div>' +
+    '<div class="kick" style="margin-top:1.2cqmin;">Act II · Match Play · ' + esc(feat.label) + (feat.segment !== 'full' ? ' · ' + (feat.segment === 'front9' ? 'FRONT 9' : 'BACK 9') : '') + '</div>' +
     '<div style="display:flex;align-items:baseline;justify-content:center;gap:2cqmin;margin-top:.6cqmin;"><div class="r30hole" style="font-weight:900;font-size:var(--t-title);">HOLE ' + (segR[0] + 1) + '</div><div class="r30par sub" style="font-size:var(--t-lead);">PAR ' + r.pars[segR[0]] + '</div></div>' +
-    laneRow(feat.res.p1, 'r30cartA', 'r30bA') + laneRow(feat.res.p2, 'r30cartB', 'r30bB') +
-    '<div class="r30pips" style="display:flex;gap:.45cqmin;width:min(142cqmin,96%);margin:1.5cqmin auto 0;">' + initPips.join('') + '</div>' +
+    laneRow(feat.res.p1, 'r30cartA', 'r30bA', 'r48trailA') + laneRow(feat.res.p2, 'r30cartB', 'r30bB', 'r48trailB') +
+    '<div class="r30pips r48pips">' + initPips.join('') + '</div>' +
     '<div class="r30score goldGrad" style="font-weight:900;font-size:var(--t-title);margin-top:1.6cqmin;">ALL SQUARE</div>' +
     '<div class="r30pill" style="margin-top:1.1cqmin;display:flex;gap:1cqmin;justify-content:center;min-height:3.4cqmin;"></div>' +
-    '<div class="r30over" style="margin-top:1.2cqmin;"><span class="pill" style="font-size:var(--t-lead);border-color:var(--gold);">🏁 MATCH OVER</span>' +
+    '<div class="r30over" style="margin-top:1.2cqmin;width:min(142cqmin,96%);"><div class="checker46 thin"></div>' +
+    '<div style="margin-top:1cqmin;"><span class="pill" style="font-size:var(--t-lead);border-color:var(--gold);">🎀 🏁 MATCH OVER</span></div>' +
     '<div style="font-weight:900;font-size:var(--t-num);margin-top:1cqmin;">' + esc(pname(feat.res.winnerPid)) + ' wins ' + notation + '</div>' +
     (elim ? '<div class="sub" style="font-size:var(--t-body);">' + esc(pname(feat.res.loserPid)) + ' is out of the bracket</div>' : '') + '</div>' +
     '</div>' };
@@ -5936,6 +5927,9 @@ function startRace30(s, dir) {
     root.querySelector('.r30par').textContent = 'PAR ' + f.par;
     root.querySelector('.r30cartA').style.left = f.posA + '%';
     root.querySelector('.r30cartB').style.left = f.posB + '%';
+    const trA = root.querySelector('.r48trailA'), trB = root.querySelector('.r48trailB');
+    if (trA) { trA.style.width = f.posA + '%'; trA.style.transitionDuration = Math.round((f.dwell || R.perHole) * 1.2) + 'ms'; }
+    if (trB) { trB.style.width = f.posB + '%'; trB.style.transitionDuration = Math.round((f.dwell || R.perHole) * 1.2) + 'ms'; }
     const cd42 = Math.round((f.dwell || R.perHole) * 1.2) + 'ms';
     root.querySelector('.r30cartA').style.transitionDuration = cd42;
     root.querySelector('.r30cartB').style.transitionDuration = cd42;
@@ -6387,6 +6381,7 @@ function pendingBeat() {
 function advance() {
   hideChrome();
   const s = cur.slides[cur.i];
+  if (s.skins35 && stepSkins48(s, 1)) { dirSchedule(); return; } // CYCLE 48 — skins: one hole per tap, never auto
   if (autoFinish30) { const f30 = autoFinish30; clearAuto30(); f30(); dirSchedule(); return; } // CYCLE 30 — the press finishes the race; the NEXT press moves on
   const nx = pendingBeat();
   if (nx) {
@@ -6405,6 +6400,8 @@ function advance() {
 }
 function retreat() {
   hideChrome();
+  const s = cur.slides[cur.i];
+  if (s.skins35 && stepSkins48(s, -1)) { dirSchedule(); return; } // CYCLE 48 — skins step back hole by hole too
   let lastEl = null, bn = -1;
   slidesEl.querySelectorAll('.bt:not(.btOff)').forEach(el => { const b = parseInt(el.getAttribute('data-b') || '1', 10); if (b > bn) { bn = b; lastEl = el; } });
   if (lastEl) { lastEl.classList.add('btOff'); dirSchedule(); return; }
@@ -6561,7 +6558,7 @@ let dirOn = false, dirTimer = null;
 function dwellFor(s) {
   if (!s) return 9000;
   if (s.race) return s._autoDone ? 5000 : s.race.totalMs + 600;
-  if (s.skins35) return s._autoDone ? -1 : s.skins35.totalMs + 700;
+  if (s.skins35) return -1; // CYCLE 48 — director holds on skins; Ron advances hole by hole
   if (s.flip35) return s._autoDone ? 6000 : s.flip35.totalMs + 600;
   if (s.tally) return s._autoDone ? 6000 : s.tally.totalMs + 600;
   if (s.hold) return -1;
