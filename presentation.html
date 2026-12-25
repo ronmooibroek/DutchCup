@@ -754,12 +754,12 @@
     box-shadow:inset 0 0 7cqmin rgba(0,0,0,.65),0 1.6cqmin 4cqmin rgba(0,0,0,.5);}
   .bump51:before{content:'';position:absolute;inset:2.2cqmin;border:.32cqmin dashed rgba(255,255,255,.4);border-radius:2.4cqmin;}
   .bump51layer{position:absolute;inset:0;isolation:isolate;background:radial-gradient(ellipse at 50% 42%,#2a2560 0%,#171238 62%,#0d0a26 100%);}
-  .bump51cart{position:absolute;width:23cqmin;transform:translate(-50%,-50%);z-index:2;
+  .bump51cart{position:absolute;width:26.5cqmin;transform:translate(-50%,-50%);z-index:2;
     display:flex;align-items:center;gap:.7cqmin;padding:.55cqmin 1cqmin;border-radius:99cqmin;
     background:rgba(10,8,30,.9);border:.38cqmin solid var(--lc,#ffd75e);
     box-shadow:0 .9cqmin 2.6cqmin rgba(0,0,0,.6);text-align:left;}
   .bump51cart .emo51{font-size:var(--t-sub);line-height:1;flex:none;}
-  .bump51cart .nm51{font-weight:900;font-size:var(--t-cap);line-height:1.08;min-width:0;}
+  .bump51cart .nm51{font-weight:900;font-size:var(--t-cap);line-height:1.08;flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
   .bump51cart .net51{margin-left:auto;flex:none;font-weight:900;font-size:var(--t-body);color:var(--gold);
     background:rgba(255,215,94,.14);border:1px solid rgba(255,215,94,.5);border-radius:1cqmin;padding:.05cqmin .7cqmin;}
   .bump51cart.out51{opacity:.42;filter:grayscale(1);z-index:1;}
@@ -1327,6 +1327,7 @@ const FUN_AWARDS = [
   { key: 'closer', emo: '🎬', ttl: 'THE CLOSER', metric: d => -d.backNet, fmt: d => 'Back nine in net ' + d.backNet },
   { key: 'lastLaugh', emo: '😂', ttl: 'THE LAST LAUGH', metric: (d, round) => { const sc = H49.gross(d, round), diff = round.pars[17] - (d.nets[17] || 99); return diff > 0 ? diff * 10 + (round.pars[17] - (sc[17] || round.pars[17])) : 0; }, fmt: (d, round) => 'Net ' + d.nets[17] + ' on the last hole — walked off laughing' },
   { key: 'bigBird', emo: '🦅', ttl: 'BIG BIRD', metric: d => d.gb * 2 + d.ge * 3, fmt: d => d.gb + ' birdies' + (d.ge ? ' and ' + d.ge + ' eagle' + (d.ge > 1 ? 's' : '') : '') + ' (gross)' },
+  { key: 'lighthouse', emo: '🗼', ttl: 'THE LIGHTHOUSE', metric: (d, round) => { let n = 0, tot = 0; round.pars.forEach((p, i) => { if (p === 3) { tot++; if (d.nets[i] <= p) n++; } }); return tot && n === tot ? n : 0; }, fmt: (d, round) => { const tot = round.pars.filter(p => p === 3).length; return 'Net par or better on every par 3 — all ' + tot + ' of them, shining through'; } },
   { key: 'photocopier', emo: '🖨️', ttl: 'THE PHOTOCOPIER', metric: d => d.modeScore.count, fmt: d => 'Shot ' + d.modeScore.score + ' on ' + d.modeScore.count + ' different holes' },
   { key: 'flatline', emo: '📏', ttl: 'THE FLATLINE', metric: (d, round) => { const r = H49.range(d, round); return r <= 5 ? 20 - r : 0; }, fmt: (d, round) => 'Every gross score inside a ' + H49.range(d, round) + '-shot band — metronome with a pulse' },
   { key: 'dentist', emo: '🦷', ttl: 'THE DENTIST', metric: (d, round) => { const sc = H49.gross(d, round); const n = sc.filter((g, i) => g === round.pars[i] + 1).length; return n >= 6 ? n : 0; }, fmt: (d, round) => { const sc = H49.gross(d, round); const n = sc.filter((g, i) => g === round.pars[i] + 1).length; return n + ' gross bogeys — drilled one shot over, hole after hole'; } },
@@ -1334,12 +1335,14 @@ const FUN_AWARDS = [
   { key: 'gambler', emo: '🎲', ttl: 'THE GAMBLER', metric: (d, round) => { const g = H49.gambler(d, round); return g.b >= 1 && g.x >= 1 ? g.b + g.x : 0; }, fmt: (d, round) => { const g = H49.gambler(d, round); return g.b + ' gross birdies, ' + g.x + ' doubles or worse — all in, every hole'; } },
   { key: 'vulture', emo: '🦅', ttl: 'THE VULTURE', metric: (d, round) => { const n = DATA.rounds.indexOf(round) + 1; return RC(n).skinsLog.filter(l => l.winner === d.pid && l.hole >= 16).length; }, fmt: (d, round) => { const n = DATA.rounds.indexOf(round) + 1; const hs = RC(n).skinsLog.filter(l => l.winner === d.pid && l.hole >= 16).map(l => l.hole); return 'Circled late and struck — skins on ' + hs.map(h => 'hole ' + h).join(' and '); } },
   { key: 'bankRobber', emo: '🏦', ttl: 'THE BANK ROBBER', metric: (d, round) => { const w = H49.skinsPot(d, round); return w && w.pot >= 2 ? w.pot : 0; }, fmt: (d, round) => { const w = H49.skinsPot(d, round); return 'Took the biggest skins pot — ' + w.pot + ' skins on hole ' + w.hole; } },
+  { key: 'bookends', emo: '📚', ttl: 'THE BOOKENDS', metric: (d, round) => 100 - ((d.nets[0] - round.pars[0]) + (d.nets[17] - round.pars[17])), fmt: (d, round) => { const diff = (d.nets[0] - round.pars[0]) + (d.nets[17] - round.pars[17]); return 'Net ' + fmtNP(diff) + ' across the first and last holes — opened strong, closed stronger'; } },
   { key: 'streak', emo: '🔥', ttl: 'THE STREAK', metric: d => d.bestStreak, fmt: d => d.bestStreak + ' holes in a row at net par or better' },
   { key: 'diplomat', emo: '🤝', ttl: 'THE DIPLOMAT', metric: (d, round) => { const t = RC(DATA.rounds.indexOf(round) + 1).tieCounts[d.pid] || 0; return t >= 3 ? t : 0; }, fmt: (d, round) => { const t = RC(DATA.rounds.indexOf(round) + 1).tieCounts[d.pid] || 0; return 'Shared the low net on ' + t + ' holes — nobody could shake him, he shook nobody'; } },
   { key: 'escapeArtist', emo: '🪂', ttl: 'THE ESCAPE ARTIST', metric: (d, round) => { const sc = H49.gross(d, round); let n = 0; for (let i = 0; i < 18; i++) if (sc[i] >= round.pars[i] + 2 && d.nets[i] <= round.pars[i]) n++; return n >= 1 ? n * 100 - d.net : 0; }, fmt: (d, round) => { const sc = H49.gross(d, round); let n = 0; for (let i = 0; i < 18; i++) if (sc[i] >= round.pars[i] + 2 && d.nets[i] <= round.pars[i]) n++; return n + ' hole' + (n > 1 ? 's' : '') + ' where the gross said disaster and the net walked away clean'; } },
   { key: 'scavenger', emo: '🦝', ttl: 'THE SCAVENGER', metric: d => d.bbb.total >= 15 ? d.bbb.total : 0, fmt: d => d.bbb.total + ' B points gathered up — nothing left on the ground' },
   { key: 'collector', emo: '🧺', ttl: 'THE COLLECTOR', metric: d => { const n = H49.cats(d); return n >= 3 ? n : 0; }, fmt: d => 'Scored in ' + H49.cats(d) + ' of the five extra games — B’s, pins, balls, Extra 9, skins' },
   { key: 'treasureHunter', emo: '🪙', ttl: 'THE TREASURE HUNTER', metric: d => { const v = d.bbbPts + d.ctpPts + d.ballPts + d.e9Pts + d.skinsPts; return v >= 8 ? v : 0; }, fmt: d => fmt(d.bbbPts + d.ctpPts + d.ballPts + d.e9Pts + d.skinsPts) + ' points dug out of the extra games — B’s, pins, balls, Extra 9 and skins' },
+  { key: 'parade', emo: '🎺', ttl: 'THE PARADE', metric: (d, round) => { const sc = H49.gross(d, round); const n = sc.filter((g, i) => g != null && g !== '' && g <= round.pars[i]).length; return n >= 6 ? n : 0; }, fmt: (d, round) => { const sc = H49.gross(d, round); const n = sc.filter((g, i) => g != null && g !== '' && g <= round.pars[i]).length; return n + ' holes at gross par or better — marched down the fairway all day'; } },
   { key: 'bomber', emo: '💣', ttl: 'THE BOMBER', metric: (d, round) => { let n = 0; for (let i = 0; i < 18; i++) { if (round.pars[i] === 5 && (d.nets[i] + strokesOn(d.hcp, round.sis[i])) <= 4) n++; } return n; }, fmt: (d, round) => { let n = 0; for (let i = 0; i < 18; i++) { if (round.pars[i] === 5 && (d.nets[i] + strokesOn(d.hcp, round.sis[i])) <= 4) n++; } return 'Birdied ' + n + ' of the par 5s — the long holes feared him'; } },
   { key: 'bounceBack', emo: '↩️', ttl: 'THE BOUNCE-BACK', metric: (d, round) => { let n = 0; for (let i = 0; i < 17; i++) { if (d.nets[i] - round.pars[i] >= 2 && d.nets[i + 1] - round.pars[i + 1] <= -1) n++; } return n; }, fmt: (d, round) => { let n = 0; for (let i = 0; i < 17; i++) { if (d.nets[i] - round.pars[i] >= 2 && d.nets[i + 1] - round.pars[i + 1] <= -1) n++; } return 'Followed a mess with a birdie, ' + n + ' time' + (n > 1 ? 's' : '') + ' — no memory, all nerve'; } },
   { key: 'rock', emo: '🪨', ttl: 'THE ROCK', metric: d => 20 - d.cats.dbl * 2 - d.cats.bog, fmt: d => 'Only ' + d.cats.dbl + ' blow-up holes all day — steady as granite' },
@@ -1490,6 +1493,9 @@ const CRIT45 = {
   scavenger: 'Most total B points on the day — at least 15.',
   dentist: 'Most gross bogeys, exactly one over par — at least 6.',
   escapeArtist: 'Holes where the gross was double bogey or worse but the net still made par or better.',
+  lighthouse: 'Net par or better on every par 3 on the card.',
+  bookends: 'Lowest combined net score against par on the first and last holes.',
+  parade: 'Most holes at gross par or better — needs at least 6.',
   par3: 'Lowest net total across the par 3s.',
   par4: 'Lowest net total across the par 4s.',
   par5: 'Lowest net total across the par 5s.',
@@ -1774,7 +1780,7 @@ function sOpener(night) {
     '<div style="position:relative;z-index:3;"><div class="kick">The Dutch Cup · Night ' + night + ' of ' + DATA.event.nights + '</div>' +
     '<h1>' + esc(r.course) + '</h1><div class="rule"></div>' +
     '<div class="sub">' + prettyDate(r.date) + ' &nbsp;·&nbsp; Par ' + par + ' &nbsp;·&nbsp; 12 players · 6 teams</div>' +
-    '<div><span class="race46flag">🏁 THE GREAT RACE · NIGHT ' + night + '</span></div>' +
+    '<div><span class="race46flag">🏁 THE DUTCH CUP · NIGHT ' + night + '</span></div>' +
     (final ? '<div style="margin-top:2.4cqmin;"><span class="pill" style="font-size:var(--t-body);">🏆 CHAMPIONSHIP NIGHT</span></div>' : '') +
     (r.completed ? '' : '<div style="margin-top:2.4cqmin;"><span class="pill">NOT YET PLAYED — PREVIEW</span></div>') + '</div>' };
 }
@@ -2112,7 +2118,7 @@ function sSkins47(night) {
       '<div style="font-weight:900;font-size:var(--t-num);">EVERY SKIN FOUND A HOME</div>' +
       '<div class="sub" style="font-size:var(--t-body);margin-top:1cqmin;">Nothing left on the table.</div></div>';
   }
-  out.push({ ch: 'Act I · Skins', dwell: 12000, snd: settleKind === 'kot' ? SND.cheer : SND.skins, html:
+  out.push({ ch: 'Act I · Skins', dwell: 12000, snd: SND.money52, html:
     '<div data-sk35-settle="' + settleKind + '">' + bgImg(IMG.coins, .20) +
     '<div style="position:relative;z-index:3;"><div class="checker46 thin"></div>' +
     '<div class="kick" style="margin-top:5cqmin;">Act II · The Skins Game · The Settlement</div>' +
@@ -3062,7 +3068,7 @@ function sTeamNight(night) {
   const w = byT[0], lead = st[0], tm = DATA.teams[w.team];
   const sameLead = w.team === lead.team;
   const others = byT.slice(1).map(s => '<div style="display:flex;flex-direction:column;align-items:center;gap:.5cqmin;">' + teamLogo(DATA.teams[s.team].id, 6.5) + '<div style="font-weight:900;font-size:var(--t-body);">' + fmt(s.tonight) + '</div></div>').join('');
-  return [{ ch: 'Act III · Team of the Night', fx: 'confetti', fxCols: [w.color, '#ffd75e', '#ffffff'], snd: teamWalkupSnd(tm.id) || SND.first, html:
+  return [{ ch: 'Act III · Team of the Night', fx: 'confetti', fxCols: [w.color, '#ffd75e', '#ffffff'], snd: WALKUP[tm.id] || SND.first, html:
     '<div class="kick">Act III · Team of the Night</div><h2>🏆 Team of the Night</h2>' +
     '<div style="display:flex;align-items:center;justify-content:center;gap:4.5cqmin;margin-top:.4cqmin;">' + teamLogo(tm.id, 23) +
     '<div style="text-align:left;"><div style="font-weight:900;font-size:var(--t-title);color:' + w.color + ';line-height:1.05;">' + esc(w.name) + '</div>' +
@@ -4027,7 +4033,7 @@ function sFairway26(night) {
         ['RANK MOVEMENT', s.move > 0 ? '▲ ' + s.move + ' TONIGHT' : s.move < 0 ? '▼ ' + (-s.move) + ' TONIGHT' : '— HOLDS']
       ],
       stare: 'FIRST — HOW THE DAY WAS BUILT.',
-      enterSnd: teamWalkupSnd(tm.id) || SND.hop, dwell: 3200
+      enterSnd: WALKUP[tm.id] || SND.hop, dwell: 3200
     }));
     const bars = FW_CATS.map(([emo, lbl, key]) => {
       const va = (c.players[tm.players[0]] || {})[key] || 0, vb = (c.players[tm.players[1]] || {})[key] || 0;
@@ -4354,9 +4360,15 @@ function sIntros47(night) {
     'One cart, two drivers, zero agreement.', 'Buckle up — figuratively.'];
   R.laneOrder.forEach((ti, ix) => {
     const tm = DATA.teams[ti];
-    out.push({ ch: CH, snd: teamWalkupSnd(tm.id) || SND.swoosh, html:
-      p29bg() + '<div class="checker46 thin"></div>' +
-      '<div style="margin-top:1.8cqmin;"><span class="lane46pos">LANE ' + R.startRank[ti] + ' · ON THE GRID</span></div>' +
+    // CYCLE 52 — Ron: remove the "Lane N · On the Grid" bubble;
+    // show the team's CURRENT POSITION once one is set (entering
+    // tonight, after last night). Night 1: no position, no bubble.
+    // Position only — no points or totals before the finale.
+    const posBubble = night > 1
+      ? '<div style="margin-top:1.8cqmin;"><span class="lane46pos" data-c52-pos="' + ti + '">P' + ((R.morning.find(x => x.team === ti) || {}).rank || '') + '</span></div>'
+      : '';
+    out.push({ ch: CH, snd: WALKUP[tm.id] || SND.swoosh, html:
+      p29bg() + '<div class="checker46 thin"></div>' + posBubble +
       '<div class="p29thead" style="margin-top:1.6cqmin;">' + teamLogo(tm.id, 17) +
       '<div style="text-align:left;"><div class="p29serif" style="font-weight:900;font-size:var(--t-disp);color:' + txtCol40(tm.color) + ';line-height:1.02;">' + esc(tm.name) + '</div>' +
       '<div class="sub" style="font-size:var(--t-body);margin-top:.6cqmin;">' + tm.players.map(pid => esc(pname(pid))).join(' · ') + '</div></div></div>' +
@@ -4494,10 +4506,15 @@ function sOdds49(night) {
     // counter's ease-in curve, so arrivals accelerate together.
     const tokens = Array.from({ length: 9 }, (x, k) => {
       const gi = k * 6 + ti;
-      const delay = (6.4 * Math.pow(gi / 54, 1 / 2.2)).toFixed(2);
-      const dur = (2.6 - 1.5 * (gi / 54)).toFixed(2);
+      // CYCLE 52 — Ron: slow down, ramp EXPONENTIALLY, 20s total.
+      // Token gi lands when the counter passes its share: inverse
+      // of v = 10000*(exp(4.6k)-1)/(exp(4.6)-1), so arrivals crawl
+      // early and flood late, synced to the counter and the song.
+      const landT = 20 * Math.log(1 + (gi / 54) * (Math.exp(4.6) - 1)) / 4.6;
+      const dur = Math.max(0.55, 2.8 - 2.1 * (gi / 54));
+      const delay = Math.max(0, landT - dur).toFixed(2);
       return icon50(tm, 'mc50token', 'left:' + (4 + (k % 4) * 24) + '%;--land:' + land +
-        'cqmin;animation-delay:' + delay + 's;animation-duration:' + dur + 's;');
+        'cqmin;animation-delay:' + delay + 's;animation-duration:' + dur.toFixed(2) + 's;');
     }).join('');
     return '<div class="mc49col">' +
       '<div class="bt" data-b="' + beatOf[ti] + '" data-c49-odds="' + ti + '" data-c49-odds-val="' + v + '"' +
@@ -4509,9 +4526,9 @@ function sOdds49(night) {
       '<div class="mc49name" style="color:' + txtCol40(tm.color) + ';">' + esc(tm.name) + '</div></div>';
   }).join('');
   const bs = {}; for (let i = 1; i <= 6; i++) bs[i] = SND.skins; bs[7] = SND.champSong;
-  return [{ ch: 'The Finale · Win Odds', enterSnd: SND.whoosh, beatSnd: bs, fx: 'confetti',
+  return [{ ch: 'The Finale · Win Odds', enterSnd: SND.countdown52, beatSnd: bs, fx: 'confetti',
     fxCols: [DATA.teams[fav].color, '#ffd75e', '#ffffff'], snd: SND.cheer,
-    sim51: { total: 10000, totalMs: 6800 }, html:
+    sim51: { total: 10000, totalMs: 20000 }, html:
     p29bg() + '<div class="checker46 thin"></div>' +
     '<div class="kick" style="margin-top:1.4cqmin;">The Finale · Win Odds · Night ' + night + '</div>' +
     '<h2 class="p29serif" style="font-size:var(--t-title);">🎲 Dutch Cup Simulation Results</h2>' +
@@ -4616,7 +4633,7 @@ function sPhotoFinish46(night) {
     prompt46(promptText) + '</div>' });
   if (final) {
     const tm = DATA.teams[st[0].team];
-    out.push({ ch: CH, snd: SND.champSong, fx: 'confetti', fxCols: [st[0].color, '#ffd75e', '#ffffff'], html:
+    out.push({ ch: CH, snd: SND.champions52, fx: 'confetti', fxCols: [st[0].color, '#ffd75e', '#ffffff'], html:
       p29bg() + '<div class="checker46"></div>' +
       '<div class="kick" style="margin-top:1.4cqmin;">Photo Finish · Champions</div>' +
       '<div style="margin-top:1cqmin;">' + teamLogo(tm.id, 20) + '</div>' +
@@ -4678,12 +4695,12 @@ function sDrivers46(night) {
     '<div style="font-size:var(--t-num);line-height:1;">🛺</div>' + face(x.pid, true) +
     '<div class="pill" style="font-size:var(--t-body);">TOP THREE</div></div>').join('');
   return [
-    { ch: CH, enterSnd: SND.rev51, beatSnd: { 1: SND.bump51, 2: SND.bump51, 3: SND.bump51, 4: SND.highScore }, html:
+    { ch: CH, enterSnd: SND.thunder52, beatSnd: { 4: SND.highScore }, html:
       p29bg() + '<div class="checker46 thin"></div>' +
       '<div class="kick" style="margin-top:1.4cqmin;">The Finale · Individual Honours</div>' +
       '<h2 class="p29serif" style="font-size:var(--t-title);">🏎️ The Drivers’ Championship</h2>' +
       '<div class="drv46" data-c51-burnup="1">' + burn + lower + '</div>' },
-    { ch: CH, enterSnd: SND.whoosh, beatSnd: { 1: SND.skins, 2: SND.skins, 3: SND.highScore }, html:
+    { ch: CH, enterSnd: SND.fly52, beatSnd: { 3: SND.highScore }, html:
       p29bg() + '<div class="checker46 thin"></div>' +
       '<div class="kick" style="margin-top:1.4cqmin;">The Drivers’ Championship</div>' +
       '<h2 class="p29serif" style="font-size:var(--t-title);">🏁 The Top Three</h2>' +
@@ -4703,7 +4720,7 @@ function sDriversChart51(night) {
     '<span style="font-size:var(--t-num);line-height:1;">' + medal + '</span>' + face34(x.pid, 6.4) +
     '<span style="font-weight:900;font-size:var(--t-sub);">#' + x.rank + ' · ' + esc(pname(x.pid)) + '</span>' +
     '<span style="font-weight:900;font-size:var(--t-sub);color:var(--gold);">' + fmt(x.total) + '</span></div>' : '';
-  return [{ ch: 'The Finale · Drivers’ Championship', enterSnd: SND.golfClap,
+  return [{ ch: 'The Finale · Drivers’ Championship', enterSnd: SND.champions52,
     beatSnd: { 1: SND.third, 2: SND.second }, fx: 'confetti', fxCols: [tcolor(champ.pid), '#ffd75e'],
     html:
     p29bg() + '<div class="checker46 thin"></div>' +
@@ -4936,6 +4953,17 @@ function awardEvidence29(key, d, round, c) {
   if (key === 'escapeArtist') { const items = [];
     scores.forEach((g, i) => { if (g >= pars[i] + 2 && d.nets[i] <= pars[i]) items.push({ m: g + '→' + d.nets[i], s: 'HOLE ' + (i + 1) + ' · PAR ' + pars[i], hot: true }); });
     if (items.length) return holeChips29(items); }
+  /* CYCLE 52 — evidence for the three new Special Achievements. */
+  if (key === 'lighthouse') { const items = [];
+    pars.forEach((p, i) => { if (p === 3) items.push({ m: d.nets[i], s: 'HOLE ' + (i + 1) + ' · PAR 3 · NET', hot: d.nets[i] < p }); });
+    if (items.length) return holeChips29(items); }
+  if (key === 'bookends')
+    return holeChips29([{ m: d.nets[0], s: 'HOLE 1 · NET', hot: d.nets[0] < pars[0] }, { m: d.nets[17], s: 'HOLE 18 · NET', hot: d.nets[17] < pars[17] }]) +
+      statBlocks29([{ v: fmtNP((d.nets[0] - pars[0]) + (d.nets[17] - pars[17])), l: 'NET TO PAR · FIRST + LAST', hot: true }]);
+  if (key === 'parade') { const items = [];
+    scores.forEach((g, i) => { if (g != null && g !== '' && g <= pars[i]) items.push({ m: g, s: 'HOLE ' + (i + 1) + ' · PAR ' + pars[i], hot: g < pars[i] }); });
+    if (items.length && items.length <= 12) return holeChips29(items);
+    return statBlocks29([{ v: items.length, l: 'HOLES AT GROSS PAR OR BETTER', hot: true }]); }
   if (key === 'par3' || key === 'par4' || key === 'par5') {
     const p = +key.slice(3), items = [];
     pars.forEach((pp, i) => { if (pp === p) items.push({ m: fmtNP(d.nets[i] - p), s: 'HOLE ' + (i + 1), hot: d.nets[i] < p }); });
@@ -5715,7 +5743,7 @@ function sMatchIntro42(night) {
   if (!ms.length) return [];
   const bm = (DATA.bracket || {}).matches || {};
   if (!Object.keys(bm).length) return [];
-  return [{ ch: 'Act I · Match Play', snd: SND.rumble, bracket42: true, html:
+  return [{ ch: 'Act I · Match Play', snd: SND.mission52, bracket42: true, html:
     '<div class="brk42bg"></div><div class="brk42wrap">' +
     '<div class="brk42flag"><i style="background:#ae1c28;"></i><i style="background:#fff;"></i><i style="background:#21468b;"></i></div>' +
     '<div class="brk42head"><div class="brk42title">🥊 MATCH PLAY</div>' +
@@ -5984,12 +6012,12 @@ function sLowNet32(night) {
   const bs = { 1: SND.bump51, 2: SND.bump51, 3: SND.elimCart, 4: SND.first };
   if (inel) bs[5] = SND.cheer;
   return [
-    { ch: CH, snd: SND.cartRace, html:
+    { ch: CH, snd: SND.cars52, html:
       p29bg() +
       '<div style="font-size:var(--t-big);line-height:1.1;">🛺💥🛺</div>' +
       '<h2 class="p29serif" style="font-size:var(--t-disp);">Low Net</h2>' +
       '<div class="p29serif" style="font-size:var(--t-sub);color:var(--gold);font-style:italic;">Bumper carts. Last cart standing takes the prize.</div>' },
-    { ch: CH, enterSnd: SND.cartRace, beatSnd: bs, fx: 'confetti',
+    { ch: CH, enterSnd: SND.cars52, beatSnd: bs, fx: 'confetti',
       fxCols: [tcolor(prize.pid), '#ffd75e'],
       bump51: { order: field.map(d => ({ pid: d.pid, net: d.net })) },
       html:
@@ -6036,7 +6064,7 @@ function sFun30(night, funWon) {
   const CH = 'Act IV · The Special Achievements';
   const c = RC(night), round = DATA.rounds[night - 1], h = honours(night);
   const picks = pickFunAwards30(night, funWon || {});
-  const out = [{ ch: CH, snd: SND.fairy, html:
+  const out = [{ ch: CH, snd: SND.jump52, html:
     p29bg() + '<div class="checker46 thin"></div>' +
     '<div class="kick" style="margin-top:1.6cqmin;">Act IV</div>' +
     '<div style="font-size:var(--t-hero);line-height:1.1;">🏆</div>' +
@@ -6357,9 +6385,15 @@ function startFlip35(s, dir) {
   later30(() => { if (cur.slides[cur.i] === s) fin(true); }, C.totalMs);
 }
 /* CYCLE 51 — the simulation counter: starts slow, ramps up.
-   value = 10,000 * (t/T)^2.2 (ease-in), ticking faster as it climbs,
-   landing exactly on 10,000. A press finishes it instantly;
-   stepping back onto it lands it complete. */
+   CYCLE 52 — Ron: "Slow down Monte Carlo, ramp up exponentially
+   and have the process take 20 seconds total." True exponential:
+   value = 10,000 * (exp(4.6k)-1)/(exp(4.6)-1), k = t/20s — a crawl
+   for the first seconds (~50 at 2s, ~450 at 6s), then a flood
+   (~5,000 by 17s, 10,000 at exactly 20s). Crest tokens land on
+   the same curve; The Final Countdown clip (20.5s) rides it.
+   A press finishes it instantly; stepping back lands it complete.
+   Director mode waits the full 20s (+0.6s) before stepping the
+   rollout beats — dwellFor already keys off totalMs. */
 function startSim51(s, dir) {
   const el = slidesEl.querySelector('[data-c51-simcount]');
   const total = s.sim51.total, T = s.sim51.totalMs;
@@ -6377,7 +6411,7 @@ function startSim51(s, dir) {
   const step = now => {
     if (cur.slides[cur.i] !== s || s._autoDone) return;
     const k = Math.min(1, (now - t0) / T);
-    const v = total * Math.pow(k, 2.2);
+    const v = total * (Math.exp(4.6 * k) - 1) / (Math.exp(4.6) - 1);
     el.textContent = fmtN(v);
     if (v - lastTick >= 500 && k < 1) { lastTick = v; synth('tick51'); }
     if (k < 1) requestAnimationFrame(step); else fin(true);
@@ -6486,7 +6520,7 @@ function deckFor(night) {
 function sKampioenFinale34(night) {
   const h = honours(night); if (!h || !h.top) return null;
   const top = h.top, tmName = TEAM_OF[top.pid] != null ? tname(top.pid) : '';
-  return { ch: 'The Finale · De Kampioen', snd: SND.anthem, fx: 'confetti', fxCols: ['#ff7a1a', '#ffd75e', '#ffffff'], html:
+  return { ch: 'The Finale · De Kampioen', snd: SND.chariots52, fx: 'confetti', fxCols: ['#ff7a1a', '#ffd75e', '#ffffff'], html:
     p29bg() +
     '<div style="position:absolute;inset:0;background:radial-gradient(circle at 50% 38%,#ff7a1a30 0%,transparent 65%);border-radius:2cqmin;"></div>' +
     '<div style="position:absolute;top:5%;left:5%;font-size:var(--t-title);">🌷</div><div style="position:absolute;top:7%;right:6%;font-size:var(--t-title);">🌷</div>' +
@@ -6563,7 +6597,7 @@ const SND = {
   champSong:{ file: F('All-I-do-is-win.mp3'), vol: .7 },
   fail:    { file: F('priceisrightfail-sound-5sec.mp3'), vol: .85 },
   anthem:  { file: F('dutch-anthem-f1-podium (1).mp3'), vol: .6 },
-  closing: { file: F('Straight-down-the-middle-full-155sec.mp3'), vol: .5 },
+  closing: { file: F('celebration-75sec.mp3'), vol: .55 }, /* C52: Celebration replaces the silent placeholder */
   fairy:   { file: F('magic-fairy.mp3'), vol: .8 },
   whoosh:  { file: F('whoosh-wind.mp3'), vol: .9 },
   first:   { file: F('road-rash-64-first-place-5sec.mp3'), vol: .8 },
@@ -6586,6 +6620,24 @@ const SND = {
   third:   { file: F('road-rash-64-third-place.mp3'), vol: .85 },
   elimCart:{ file: F('player-eliminated.mp3'), vol: .9 },
   highScore:{ file: F('new-high-score-arcade-5sec.mp3'), vol: .8 },
+  /* CYCLE 52 — Ron supplied eight commercial tracks (his uploads,
+     same standing as the rumble clip; keep-or-pull for the public
+     app still open). Trimmed to the moment, loudness-normalised,
+     fade-outs; windows in the cycle ledger. */
+  cars52:      { file: F('cars-gary-numan-14sec.mp3'), vol: .65 },
+  thunder52:   { file: F('thunderstruck-26sec.mp3'), vol: .65 },
+  champions52: { file: F('we-are-the-champions-22sec.mp3'), vol: .65 },
+  countdown52: { file: F('final-countdown-20sec.mp3'), vol: .6 },
+  jump52:      { file: F('jump-around-13sec.mp3'), vol: .6 },
+  chariots52:  { file: F('chariots-of-fire-20sec.mp3'), vol: .65 },
+  panther52:   { file: F('pink-panther-15sec.mp3'), vol: .65 },
+  yakety52:    { file: F('yakety-sax-12sec.mp3'), vol: .55 },
+  /* CYCLE 52 (cont.) — three more Ron uploads same day. */
+  mission52:   { file: F('mission-impossible-15sec.mp3'), vol: .6 },
+  fly52:       { file: F('gonna-fly-now-20sec.mp3'), vol: .65 },
+  knee52:      { file: F('knee-deep-15sec.mp3'), vol: .6 },
+  money52:     { file: F('money-pink-floyd-20sec.mp3'), vol: .65 },
+  celebration52:{ file: F('celebration-75sec.mp3'), vol: .55 },
   bump51:  { synth: 'bump51' },
   tick51:  { synth: 'tick51' },
   rev51:   { synth: 'rev51' },
@@ -6597,22 +6649,23 @@ const AWARD_SND = {
   iceMan: { file: F('ice-ice-baby.mp3'), vol: .55 },
   photocopier: { file: F('PhotocopierSound-23sec.mp3'), vol: .75 },
   vulture: SND.skins, streak: SND.sparkle, bomber: SND.whoosh,
-  bounceBack: SND.hop, rock: SND.easy12, pinMagnet: SND.fairy,
+  bounceBack: SND.fly52, rock: SND.easy12, pinMagnet: SND.fairy,
   /* CYCLE 34 — the revived awards ride existing slots only. Robbed (and
      Faceplant) take the app's own priceisrightfail, which the library
      already carries; no new files. */
-  swiper: SND.hop, robbed: SND.fail, comeback: SND.matchWin, faceplant: SND.fail,
+  swiper: SND.panther52, robbed: SND.fail, comeback: SND.fly52, faceplant: SND.yakety52,
   jekyllHyde: SND.whoosh, birdieMachine: SND.sparkle, steadyEddie: SND.easy12,
-  blowUp: SND.elim, ballMagnet: SND.ooh, groundhog: SND.whoosh, grind: SND.first,
+  blowUp: SND.yakety52, ballMagnet: SND.ooh, groundhog: SND.whoosh, grind: SND.first,
   rollercoaster: { file: F('RollerCoasterSound-53sec.mp3'), vol: .6 },
   vulture: { file: F('cheering-5sec.mp3'), vol: .8 },
   honeyPot: SND.honey,
   firstBlood: SND.skins, lastLaugh: SND.cheer, gambler: SND.whoosh, flatline: SND.easy12,
-  bankRobber: SND.cash, collector: SND.sparkle, undertaker: SND.elim, bingoBaron: SND.hop,
-  bangoBandit: SND.fairy, bongoBoss: SND.honey, ballKeeper: SND.easy12, bogeyTrain: SND.fail,
+  bankRobber: SND.panther52, collector: SND.sparkle, undertaker: SND.elim, bingoBaron: SND.hop,
+  bangoBandit: SND.fairy, bongoBoss: SND.honey, ballKeeper: SND.easy12, bogeyTrain: SND.yakety52,
   openingAct: SND.sparkle, diplomat: SND.easy12, treasureHunter: SND.cash,
-  architect: SND.open, safeCracker: SND.honey,
+  architect: SND.open, safeCracker: SND.panther52,
   turnTerror: SND.whoosh, scavenger: SND.hop, dentist: SND.fail, escapeArtist: SND.fairy,
+  lighthouse: SND.sparkle, bookends: SND.easy12, parade: SND.cheer,
 };
 /* CYCLE 16 · I4 — TEAM WALKUPs are read from Ron's own slot assignments
    (DATA.sounds.slots, 'TEAM WALKUP:<teamId>') and honoured only when the
@@ -6628,6 +6681,10 @@ function teamWalkupSnd(teamId) {
 }
 const WALKUP = {};
 DATA.teams.forEach(tm => { const s16 = teamWalkupSnd(tm.id); if (s16) WALKUP[tm.id] = s16; });
+/* CYCLE 52 — Fore Good Knees finally gets a walkup: Ron picked
+   "Knee Deep" (Zac Brown Band). Slot assignment still wins if he
+   ever sets one in the app. */
+DATA.teams.forEach(tm => { if (!WALKUP[tm.id] && /fore good knees/i.test(tm.name)) WALKUP[tm.id] = SND.knee52; });
 let AC = null, curAudio = null, soundOn = true;
 function ac() { if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); return AC; }
 function stopSound() { if (curAudio) { try { curAudio.pause(); } catch (e) {} curAudio = null; } }
@@ -6853,7 +6910,12 @@ function render(dir) {
   // sound and confetti until the LAST beat lands: nothing pre-shown,
   // nothing pre-celebrated. Stepping BACK onto a staged slide lands it
   // complete, sound and all.
-  if (!slidesEl.querySelector('.bt') || dir < 0) {
+  if (s.loop) {
+    // CYCLE 52 — closing slideshow: the Celebration bed plays across
+    // frames (frame changes must not stop it); it restarts on the
+    // first frame of each loop pass (~80s cycle, 75s clip + fade).
+    if (s.snd) setTimeout(() => playSnd(s.snd), 80);
+  } else if (!slidesEl.querySelector('.bt') || dir < 0) {
     if (s.fx === 'confetti' && !RM) burst(s.fxCols);
     stopSound(); if (s.snd) setTimeout(() => playSnd(s.snd), 80);
   } else { stopSound(); if (s.enterSnd) setTimeout(() => playSnd(s.enterSnd), 60); } // CYCLE 28 — a staged slide may still SOUND its entrance (the face-off slide-in whoosh / a team's walkup); its celebration stays held for the last beat, as Cycle 27 ruled.
@@ -7125,7 +7187,7 @@ try { const DC = dataCheck(); const el = document.querySelector('#dataCheck'); i
 (function () {
   var API_KEY = 'AIzaSyBNc104mTZIwHbg4tYUhYNv3n2GS6Z1Ijo';
   var BASE = 'https://firestore.googleapis.com/v1/projects/dutchcup/databases/(default)/documents/leagues/dutch-cup-2024/data';
-  var CLIP_FILES = ['masters-theme-14sec.mp3','eye-of-the-tiger.mp3','golf-hit.mp3','you-win.mp3','cheering-5sec.mp3','god-save-the-king-50sec.MP3','ikoliks_aj-intro-outro-introduction-music-562831.mp3','Easy-12sec.mp3.MP3','Easy-31sec.mp3.MP3','new-high-score-arcade-5sec.mp3','T-Rex Roar-4sec.mp3','nfl-theme-song-22sec.mp3','ice-ice-baby.mp3','never-surrender.mp3','whoosh-wind.mp3','walking-on-sunshine-7sec.mp3','RollerCoasterSound-53sec.mp3','ctp-background-kevin-macleod.mp3','All-I-do-is-win.mp3','Straight-down-the-middle-full-155sec.mp3','dutch-anthem-f1-podium (1).mp3','camera_zLdd1zp.mp3','sound-frogger-hop.wav','magic-fairy.mp3','player-eliminated.mp3','road-rash-64-first-place-5sec.mp3','road-rash-64-second-place.mp3','priceisrightfail-sound-5sec.mp3','its-not-easy-being-green.mp3','PhotocopierSound-23sec.mp3','the-old-man-down-the-road-40sec.mp3','cash-register.mp3','lets-get-ready-to-rumble.mp3','cart-race-14sec.mp3','golfclap.mp3','road-rash-64-third-place.mp3'];
+  var CLIP_FILES = ['masters-theme-14sec.mp3','eye-of-the-tiger.mp3','golf-hit.mp3','you-win.mp3','cheering-5sec.mp3','god-save-the-king-50sec.MP3','ikoliks_aj-intro-outro-introduction-music-562831.mp3','Easy-12sec.mp3.MP3','Easy-31sec.mp3.MP3','new-high-score-arcade-5sec.mp3','T-Rex Roar-4sec.mp3','nfl-theme-song-22sec.mp3','ice-ice-baby.mp3','never-surrender.mp3','whoosh-wind.mp3','walking-on-sunshine-7sec.mp3','RollerCoasterSound-53sec.mp3','ctp-background-kevin-macleod.mp3','All-I-do-is-win.mp3','Straight-down-the-middle-full-155sec.mp3','dutch-anthem-f1-podium (1).mp3','camera_zLdd1zp.mp3','sound-frogger-hop.wav','magic-fairy.mp3','player-eliminated.mp3','road-rash-64-first-place-5sec.mp3','road-rash-64-second-place.mp3','priceisrightfail-sound-5sec.mp3','its-not-easy-being-green.mp3','PhotocopierSound-23sec.mp3','the-old-man-down-the-road-40sec.mp3','cash-register.mp3','lets-get-ready-to-rumble.mp3','cart-race-14sec.mp3','golfclap.mp3','road-rash-64-third-place.mp3','cars-gary-numan-14sec.mp3','thunderstruck-26sec.mp3','we-are-the-champions-22sec.mp3','final-countdown-20sec.mp3','jump-around-13sec.mp3','chariots-of-fire-20sec.mp3','pink-panther-15sec.mp3','yakety-sax-12sec.mp3','mission-impossible-15sec.mp3','gonna-fly-now-20sec.mp3','knee-deep-15sec.mp3','money-pink-floyd-20sec.mp3','celebration-75sec.mp3'];
   var bootEl = document.getElementById('dcBoot');
   function bootError(msg) {
     if (!bootEl) return;
