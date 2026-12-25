@@ -513,6 +513,98 @@
   .cf35done .cf35land{opacity:1;transform:none;}
   .cf35done .cf35stage,.cf35done .cf35name{opacity:.25;}
   @media (prefers-reduced-motion: reduce){ .cf35land{transition:none;} }
+  /* ===== CYCLE 46 · THE GREAT RACE (Iteration 1 of 10) =====
+     Ron, Dec 25 2026: standings as a horse race — positions, overtakes,
+     a pit-stop break, a photo finish. Numbers move instead of
+     accumulating; the points build is The Race Track. Conversation
+     prompts are front and centre (superseding the no-commentary rule
+     for prompts only). Dutch orange + team colours carry the theme. */
+  .checker46{height:2.2cqmin;width:100%;flex:none;
+    background:repeating-conic-gradient(#f5f2e8 0% 25%, #141126 0% 50%) 0 0/2.2cqmin 2.2cqmin;
+    box-shadow:0 .6cqmin 2cqmin rgba(0,0,0,.5);}
+  .checker46.thin{height:1.4cqmin;background-size:1.4cqmin 1.4cqmin;}
+  .race46flag{display:inline-block;margin-top:var(--sp-3);padding:var(--sp-1) var(--sp-4);
+    border-radius:99cqmin;background:linear-gradient(90deg,#ae1c28,#ff7a1a 55%,#21468b);
+    font-weight:900;letter-spacing:.22em;font-size:var(--t-body);color:#fff;
+    box-shadow:0 1cqmin 3cqmin rgba(0,0,0,.55);}
+  .prompt46{display:flex;align-items:center;gap:var(--sp-3);justify-content:center;
+    margin:var(--sp-3) auto 0;padding:var(--sp-2) var(--sp-4);max-width:128cqmin;
+    background:rgba(255,122,26,.13);border:.28cqmin dashed rgba(255,150,60,.75);
+    border-radius:2.2cqmin;font-size:var(--t-body);font-weight:700;color:#ffe9d2;line-height:1.3;}
+  .prompt46tag{flex:none;font-weight:900;letter-spacing:.14em;font-size:var(--t-kick);
+    color:#ffb066;text-transform:uppercase;}
+  .prompt46.big{font-size:var(--t-lead);padding:var(--sp-3) var(--sp-4);max-width:134cqmin;}
+  .track46{width:min(146cqmin,98%);margin:var(--sp-2) auto 0;}
+  .lane46{display:flex;align-items:center;gap:var(--sp-3);margin:.55cqmin 0;}
+  .lane46lab{width:35cqmin;flex:none;display:flex;align-items:center;gap:var(--sp-2);text-align:left;}
+  .lane46nm{font-weight:900;font-size:var(--t-body);line-height:1.05;min-width:0;}
+  .lane46faces{display:flex;flex:none;}
+  .lane46faces>*{margin-left:-1.1cqmin;}
+  .lane46faces>*:first-child{margin-left:0;}
+  .lane46road{position:relative;flex:1;height:6.6cqmin;border-radius:1.6cqmin;
+    background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.04));
+    border:1px solid rgba(255,255,255,.16);overflow:hidden;}
+  .lane46road:before{content:'';position:absolute;left:0;right:0;top:50%;height:.32cqmin;
+    transform:translateY(-50%);
+    background:repeating-linear-gradient(90deg,rgba(255,255,255,.5) 0 2.4cqmin,transparent 2.4cqmin 4.8cqmin);}
+  .lane46trail{position:absolute;left:0;top:0;bottom:0;opacity:.34;
+    animation:trail46 1.25s var(--ease-out) both;}
+  @keyframes trail46{from{width:var(--from);}to{width:var(--to);}}
+  .lane46cart{position:absolute;top:50%;transform:translate(-50%,-50%);z-index:2;
+    display:flex;align-items:center;gap:.4cqmin;padding:.35cqmin .8cqmin;border-radius:99cqmin;
+    background:rgba(10,8,30,.88);border:.32cqmin solid var(--lc,#ffd75e);
+    box-shadow:0 .8cqmin 2.4cqmin rgba(0,0,0,.6);
+    animation:cart46 1.25s var(--ease-out) both;}
+  @keyframes cart46{from{left:var(--from);}to{left:var(--to);}}
+  .lane46cart .cart46emo{font-size:var(--t-sub);line-height:1;}
+  .lane46badge{width:17cqmin;flex:none;text-align:left;}
+  .lane46pos{display:inline-block;font-weight:900;font-size:var(--t-lead);color:#241a02;
+    background:linear-gradient(180deg,#fff3b0,#ffd75e);border-radius:1.2cqmin;
+    padding:.1cqmin 1.1cqmin;box-shadow:0 .6cqmin 1.8cqmin rgba(0,0,0,.45);}
+  .lane46gap{display:block;font-size:var(--t-cap);color:var(--dim);font-weight:700;margin-top:.3cqmin;}
+  .leg46head{display:flex;align-items:center;justify-content:center;gap:var(--sp-3);flex-wrap:wrap;}
+  .leg46call{font-weight:900;font-size:var(--t-lead);color:var(--gold);margin-top:var(--sp-2);line-height:1.25;}
+  .leg46chips{display:grid;grid-template-columns:repeat(3,1fr);gap:.8cqmin 1.6cqmin;
+    width:min(146cqmin,98%);margin:var(--sp-2) auto 0;}
+  .leg46chip{display:flex;align-items:center;gap:var(--sp-2);text-align:left;
+    background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.15);
+    border-left:.55cqmin solid var(--lc,#ffd75e);border-radius:1.4cqmin;
+    padding:.55cqmin 1.2cqmin;font-size:var(--t-cap);font-weight:700;line-height:1.25;}
+  .leg46chip b{font-size:var(--t-body);}
+  .leg46chip .leg46v{margin-left:auto;font-weight:900;font-size:var(--t-body);color:var(--gold);flex:none;}
+  .drv46{width:min(142cqmin,98%);margin:var(--sp-2) auto 0;}
+  .drv46row{display:flex;align-items:center;gap:var(--sp-2);margin:.42cqmin 0;text-align:left;}
+  .drv46rk{width:4.6cqmin;flex:none;text-align:right;font-weight:900;font-size:var(--t-body);color:var(--gold);}
+  .drv46nm{width:27cqmin;flex:none;font-weight:800;font-size:var(--t-body);line-height:1.05;}
+  .drv46road{position:relative;flex:1;height:3.9cqmin;border-radius:99cqmin;
+    background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);overflow:hidden;}
+  .drv46fill{position:absolute;left:0;top:0;bottom:0;opacity:.55;border-radius:99cqmin;
+    animation:grow 1.1s var(--ease-out) both;}
+  .drv46cart{position:absolute;top:50%;transform:translate(-50%,-50%);font-size:var(--t-body);line-height:1;z-index:2;}
+  .drv46num{width:23cqmin;flex:none;font-weight:800;font-size:var(--t-body);text-align:right;}
+  .rosette46{position:relative;display:inline-block;margin-top:.4cqmin;}
+  .rosette46:before,.rosette46:after{content:'';position:absolute;top:62%;width:3.4cqmin;height:9cqmin;
+    background:linear-gradient(180deg,#ff7a1a,#ae1c28);z-index:0;border-radius:0 0 1cqmin 1cqmin;}
+  .rosette46:before{left:16%;transform:rotate(14deg);}
+  .rosette46:after{right:16%;transform:rotate(-14deg);}
+  .rosette46 .verdict38{position:relative;z-index:1;}
+  .rosette46 .face.hero img,.rosette46 .face.hero .init{width:24cqmin;height:24cqmin;
+    border-color:#ff8c2e;box-shadow:0 0 0 .7cqmin rgba(255,215,94,.85),0 0 6cqmin rgba(255,122,26,.55);}
+  .rosette46badge{position:absolute;top:-1.6cqmin;right:-2.2cqmin;z-index:2;
+    width:8.6cqmin;height:8.6cqmin;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    font-size:var(--t-num);background:radial-gradient(circle at 35% 30%,#fff3b0,#ffd75e 55%,#c99612);
+    box-shadow:0 1cqmin 3cqmin rgba(0,0,0,.55);animation:popIn .6s var(--ease-pop) .45s both;}
+  .pit46sign{font-weight:900;font-size:var(--t-big);line-height:1.05;color:#ffb066;
+    text-shadow:0 .6cqmin 3cqmin rgba(255,122,26,.45);}
+  #progFill{background:repeating-conic-gradient(#f5f2e8 0% 25%,#141126 0% 50%) 0 0/1.3cqmin 1.3cqmin;}
+  @media (prefers-reduced-motion: reduce){
+    .lane46cart,.lane46trail,.drv46fill,.rosette46badge{animation:none !important;}
+    .lane46cart{left:var(--to) !important;} .lane46trail{width:var(--to) !important;}
+  }
+  .pf46 .p29row,.pit46rows .p29row{padding:.65cqmin var(--sp-3);margin:.65cqmin auto;}
+  .pf46 .p29row img,.pit46rows .p29row img{width:6cqmin !important;height:6cqmin !important;}
+  .hp46 .hp34row{padding-top:.3cqmin;padding-bottom:.3cqmin;margin-top:.35cqmin;}
+  .hp46 .hp34row img{width:5.4cqmin !important;height:5.4cqmin !important;}
 </style>
 </head>
 <body>
@@ -521,7 +613,7 @@
 </div>
 <div id="stage">
   <div id="topbar">
-    <div class="brand">🏆 THE DUTCH CUP</div>
+    <div class="brand">🏁 THE DUTCH CUP · THE GREAT RACE</div>
     <div id="nights"></div>
     <div class="sp"></div>
     <div id="actDots" title="Where you are in the show"><div class="adot">I</div><div class="adot">II</div><div class="adot">III</div><div class="adot">IV</div><div class="adot">🏆</div></div>
@@ -545,9 +637,9 @@
 </div>
 <div id="help"><div class="box"><h3>Presenter controls</h3>
 <b>→ / Space / tap</b> — next reveal: every tap steps ONE beat, so a staged slide gives up its next reveal before the show moves on &nbsp;·&nbsp; <b>← / tap the far left</b> — one beat back<br>
-<b>1–7</b> — jump to a night &nbsp;·&nbsp; <b>O</b> — all slides at a glance &nbsp;·&nbsp; <b>D</b> — director mode (auto-advance; chatter cards still wait for you) &nbsp;·&nbsp; <b>F</b> — fullscreen &nbsp;·&nbsp; <b>M</b> — sound on/off &nbsp;·&nbsp; <b>H</b> — this help<br>
+<b>1–7</b> — jump to a night &nbsp;·&nbsp; <b>O</b> — all slides at a glance &nbsp;·&nbsp; <b>D</b> — director mode (auto-advance; the Pit Stop still waits for you) &nbsp;·&nbsp; <b>F</b> — fullscreen &nbsp;·&nbsp; <b>M</b> — sound on/off &nbsp;·&nbsp; <b>H</b> — this help<br>
 <b>The control bars stay hidden while you present</b> — they never pop up when you tap. Summon them only on purpose: press <b>H</b>, tap-and-hold anywhere on the stage, or tap the stage’s top-right corner. They fade again on their own.<br>
-<b>💬 Chatter cards</b> are your beat: the show parks on a fact worth arguing about — talk as long as the room wants, then advance.<br>
+<b>💬 Get-the-room-talking prompts</b> are your beat: fun-award reveals and key moments carry a prompt chip — talk as long as the room wants, then advance. The <b>⛽ Pit Stop</b> parks the show mid-evening for a refill and an argument.<br>
 <b>🏁 Match races run themselves</b> — about ten seconds each; tap once to finish a race instantly, again to move on. The card after each race is yours to talk over.<br>
 Sound comes from the app's own library, played from this site. The first tap or keypress wakes the audio.<br>
 This page reads the live scores straight from the same database the scoring app writes to — nothing to regenerate. Tap ⬇ DOWNLOAD SHOW (top bar) to save a fully offline copy of tonight's show.
@@ -1431,6 +1523,7 @@ function sOpener(night) {
     '<div style="position:relative;z-index:3;"><div class="kick">The Dutch Cup · Night ' + night + ' of ' + DATA.event.nights + '</div>' +
     '<h1>' + esc(r.course) + '</h1><div class="rule"></div>' +
     '<div class="sub">' + prettyDate(r.date) + ' &nbsp;·&nbsp; Par ' + par + ' &nbsp;·&nbsp; 12 players · 6 teams</div>' +
+    '<div><span class="race46flag">🏁 THE GREAT RACE · NIGHT ' + night + '</span></div>' +
     (final ? '<div style="margin-top:2.4cqmin;"><span class="pill" style="font-size:var(--t-body);">🏆 CHAMPIONSHIP NIGHT</span></div>' : '') +
     (r.completed ? '' : '<div style="margin-top:2.4cqmin;"><span class="pill">NOT YET PLAYED — PREVIEW</span></div>') + '</div>' };
 }
@@ -1750,7 +1843,9 @@ function sSkinsRace34(night) {
   out.push({ ch: 'Act I · Skins', dwell: 12000, snd: settleKind === 'kot' ? SND.cheer : SND.skins, html:
     '<div data-sk35-settle="' + settleKind + '">' + bgImg(IMG.coins, .20) +
     '<div style="position:relative;z-index:3;"><div class="kick">Act I · The Skins Game · The Settlement</div>' +
-    '<div class="sk34stage">' + finStage + '</div></div></div>' });
+    '<div class="sk34stage">' + finStage + '</div>' +
+    prompt46(settleKind === 'kot' ? 'The King of Ties takes the lot for standing in everybody else’s way. Fair — or should a pot roll on to tomorrow?' : settleKind === 'clear' ? 'Every skin found a home. Who left money on the table tonight?' : 'Skins still sitting there. Who should have taken them?') +
+    '</div></div>' });
   const skinSum = sSkinsSummary(night); if (skinSum) out.push(skinSum);
   return out;
 }
@@ -3826,7 +3921,7 @@ function teamChat29(night, ti, ctx) {
     return fire('p2', Math.round(stroke / s.tonight * 100) + '% of ' + esc(tm.name) + '’s points tonight came from plain golf. The side games were almost an afterthought.', 'Can the honest route win a Cup?');
   // P3 — side-game rich
   if (nonStroke >= 18 && nonStroke === ctx.maxNonStroke)
-    return fire('p3', 'The side games paid ' + esc(tm.name) + ' ' + fmt(nonStroke) + ' points tonight — more than anyone else took from them.', 'Is the short game worth more than the long one?');
+    return fire('p3', 'The side games paid ' + esc(tm.name) + ' ' + fmt(nonStroke) + ' points tonight — the biggest side-game haul of the night.', 'Is the short game worth more than the long one?');
   // P5 — one-man team
   const ps = tm.players.map(pid => c.players[pid]).filter(Boolean);
   const top = ps.slice().sort((a, b) => b.total - a.total)[0];
@@ -3841,21 +3936,89 @@ function teamChat29(night, ti, ctx) {
     return fire('p7', esc(tm.name) + ' took nothing from ' + zeros.map(z => z.low).join(' or ') + ' tonight — and still posted ' + fmt(s.tonight) + '.', 'Can you win a Cup leaving points on the table?');
   return null;
 }
-function sBuilds29(night) {
-  const c = RC(night), st = standings(night), h = honours(night);
+/* ═══ CYCLE 46 · THE GREAT RACE — Iteration 1 of 10 (Dec 25, 2026) ═══
+   Ron picked this from six generic mockups: standings as a horse race —
+   positions, overtakes, a pit-stop break, a photo finish. Numbers move
+   instead of accumulating; the category-by-category points build is
+   replaced by The Race Track: six lanes, carts starting from yesterday's
+   cumulative positions (Night 1: a level grid), moving in six legs as
+   tonight's points land. Movement is proportional to real cumulative
+   points; position order and gaps are visible; overtakes are called.
+   No arithmetic lines: category information rides as race commentary /
+   fact chips per leg (every team's leg points, both players' exact
+   contributions, the field-best haul), and exact totals land at the
+   Photo Finish. Fun awards + conversation prompts front and centre:
+   prompt chips supersede the old no-commentary rule for prompts only —
+   explainer text stays removed, fun-award criteria stay. No
+   guessing-who's-next games. */
+function prompt46(text, big) {
+  return '<div class="prompt46' + (big ? ' big' : '') + '" data-c46-prompt="1">' +
+    '<span class="prompt46tag">💬 Get the room talking</span><span>' + text + '</span></div>';
+}
+const PROMPT46 = {
+  metronome: 'Par after par after par — game plan, or a cry for help?',
+  iceMan: 'Ice in the veins down the stretch — who here folds on 16?',
+  fastStart: 'Out of the gate like that — where did the rest of the round go?',
+  closer: 'Finished like a freight train. Where was that on the front?',
+  bigBird: 'Birdies everywhere — skill, luck, or a hot putter with a mind of its own?',
+  photocopier: 'Same score, over and over. Is that consistency or a rut with a scorecard?',
+  rollercoaster: 'That card had everything. Which hole are we still talking about?',
+  vulture: 'Circling the par 5s all day — who got robbed out there?',
+  streak: 'A run like that — when did he know he was cooking?',
+  bomber: 'Par 5s never stood a chance. Who is taking him on tomorrow?',
+  bounceBack: 'Blow-up, then a birdie. Temper, talent, or pure spite?',
+  rock: 'The cleanest card in the field — boring golf, or beautiful golf?',
+  pinMagnet: 'Closest to the pin again and again — is the flag scared of him now?',
+  swiper: 'Stealing B’s on his worst holes — genius, or daylight robbery?',
+  robbed: 'Best gross in the group and not a B to show for it — who owes him an apology?',
+  comeback: 'Five shots better coming home. What changed at the turn — the golf or the attitude?',
+  faceplant: 'Out like a champion, home like the rest of us. What happened out there?',
+  jekyllHyde: 'Two different golfers, one scorecard. Which one shows up tomorrow?',
+  birdieMachine: 'Birdie after birdie — who was keeping count, and who stopped?',
+  steadyEddie: 'Not one double all day. Who here could actually play that boring?',
+  blowUp: 'One hole, total carnage. Walk us through it — slowly.',
+  ballMagnet: 'Down to his last ball. Who was lending, and at what interest?',
+  groundhog: 'Same score, hole after hole. Was he even looking at the card?',
+  grind: 'Fewest bogeys in the field — grinding, or just refusing to miss?',
+  par3: 'King of the short holes tonight. Who wants a rematch on the par 3s?',
+  par4: 'Owned the par 4s. Is that where this Cup is really won?',
+  par5: 'Monster on the long holes — who is still looking for their ball?',
+  playOfDay: 'The shot of the night. Who saw it, and how big has the story grown already?'
+};
+function awardPrompt46(key, pid) {
+  const t = PROMPT46[key] || 'Roast him properly — he has earned it. Who starts?';
+  return prompt46(t);
+}
+/* Fun-award hero treatment: race-day rosette — bigger face, gold ring,
+   orange ribbons, rosette badge. Criteria/evidence/reveal structure and
+   the verdict anticipation are untouched. */
+function rosette46(pid) {
+  return '<div class="rosette46"><div class="rosette46badge">🎀</div>' +
+    '<div class="verdict38">' + face(pid, true) + '</div></div>';
+}
+function raceCtx46(night) {
+  const c = RC(night), st = standings(night);
+  const morning = night > 1 ? standings(night - 1) : null;
+  const start = DATA.teams.map((tm, ti) => morning ? (morning.find(s => s.team === ti) || {}).total || 0 : 0);
+  const cats = DATA.teams.map((tm, ti) => teamCats29(c, ti));
+  const legCum = C29_CATS.map((cat, li) => DATA.teams.map((tm, ti) =>
+    start[ti] + cats[ti].slice(0, li + 1).reduce((s, x) => s + x.v, 0)));
+  const allVals = start.concat(legCum[legCum.length - 1]);
+  const scaleMin = Math.min.apply(null, allVals), scaleMax = Math.max.apply(null, allVals);
+  // lane order is fixed all race: yesterday's order (Night 1: team order)
+  const laneOrder = morning ? morning.map(s => s.team) : DATA.teams.map((tm, ti) => ti);
+  const startRank = {}; laneOrder.forEach((ti, i) => { startRank[ti] = i + 1; });
+  // chatter context (teamChat29 patterns become conversation prompts)
   const byTonight = st.slice().sort((a, b) => (b.tonight - a.tonight) || (b.total - a.total) || a.name.localeCompare(b.name));
-  const tonightRank = {}; byTonight.forEach((s, i) => { tonightRank[s.team] = i + 1; });
   const strokeByTeam = {}, nonStrokeByTeam = {}, shares = {};
   DATA.teams.forEach((tm, ti) => {
-    const cats = teamCats29(c, ti);
-    strokeByTeam[ti] = cats[0].v;
+    strokeByTeam[ti] = cats[ti][0].v;
     const s = st.find(x => x.team === ti);
-    nonStrokeByTeam[ti] = (s ? s.tonight : 0) - cats[0].v;
-    shares[ti] = s && s.tonight > 0 ? cats[0].v / s.tonight : 0;
+    nonStrokeByTeam[ti] = (s ? s.tonight : 0) - cats[ti][0].v;
+    shares[ti] = s && s.tonight > 0 ? cats[ti][0].v / s.tonight : 0;
   });
-  const ctx = {
-    st, c,
-    winnerTeam: byTonight[0].team,
+  const chatCtx = {
+    st, c, winnerTeam: byTonight[0].team,
     strokeTeam: DATA.teams.map((tm, ti) => ti).sort((a, b) => strokeByTeam[b] - strokeByTeam[a])[0],
     strokeByTeam,
     maxNonStroke: Math.max.apply(null, Object.values(nonStrokeByTeam)),
@@ -3864,91 +4027,258 @@ function sBuilds29(night) {
     maxMove: Math.max.apply(null, st.filter(s => s.prevRank).map(s => s.move).concat([0])),
     used: new Set()
   };
-  const maxCat = {};
-  C29_CATS.forEach(cat => { maxCat[cat.key] = Math.max(1, ...DATA.teams.map((t2, ti2) => teamCats29(c, ti2).find(x => x.key === cat.key).v)); });
-  const order = st.slice().sort((a, b) => (a.tonight - b.tonight) || (a.total - b.total) || a.name.localeCompare(b.name)); // weakest first, the night winner last
-  // CYCLE 34 — the two-tier build is GONE. The old `full` gate dealt a team
-  // an intro + staged build only if it ranked top-4 tonight, drew a chatter
-  // pattern, held the Kampioen or fielded a top-3 card; everyone else got a
-  // single compact slide — no entry card, no faces, no walkup moment. That
-  // is exactly what Ron hit with Fore Good Knees on the live Night 1 deck
-  // (tonight-rank 6; their full chapter hung on the P5 chatter pattern
-  // happening to fire). Now EVERY team gets the full chapter, always.
-  // The field-best haul per category (the split's old haul line, landed per
-  // category now): B's / pins / balls / skins, by count, as it always was.
-  const haulDefs34 = [
-    { key: 'bbb', get: d => d.bbb.total, val: d => d.bbbPts, phrase: n => n + ' B’s', noun: 'the B’s' },
-    { key: 'ctp', get: d => d.ctp, val: d => d.ctpPts, phrase: n => n + ' pin' + (n === 1 ? '' : 's'), noun: 'the pins' },
-    { key: 'balls', get: d => d.balls, val: d => d.ballPts, phrase: n => n + ' balls kept', noun: 'balls' },
-    { key: 'skins', get: d => d.skins, val: d => d.skinsPts, phrase: n => fmt(n) + ' skins', noun: 'skins' }
+  // field-best hauls (the old build's haul line, landed per leg now)
+  const haulDefs = [
+    { key: 'bbb', leg: 1, get: d => d.bbb.total, val: d => d.bbbPts, phrase: n => n + ' B’s', noun: 'the B’s' },
+    { key: 'ctp', leg: 2, get: d => d.ctp, val: d => d.ctpPts, phrase: n => n + ' pin' + (n === 1 ? '' : 's'), noun: 'the pins' },
+    { key: 'balls', leg: 3, get: d => d.balls, val: d => d.ballPts, phrase: n => n + ' balls kept', noun: 'balls' },
+    { key: 'skins', leg: 5, get: d => d.skins, val: d => d.skinsPts, phrase: n => fmt(n) + ' skins', noun: 'skins' }
   ];
-  const hauls34 = {};
-  haulDefs34.forEach(def => {
+  const hauls = {};
+  haulDefs.forEach(def => {
     const fieldMax = Math.max.apply(null, Object.values(c.players).map(def.get));
     if (fieldMax <= 0) return;
-    Object.values(c.players).forEach(d => { if (def.get(d) === fieldMax && (!hauls34[def.key] || def.val(d) > hauls34[def.key].val)) hauls34[def.key] = { def, pid: d.pid, val: def.val(d), n: fieldMax }; });
+    Object.values(c.players).forEach(d => {
+      if (def.get(d) === fieldMax && (!hauls[def.leg] || def.val(d) > hauls[def.leg].val))
+        hauls[def.leg] = { def, pid: d.pid, val: def.val(d), n: fieldMax };
+    });
   });
-  const out = [];
+  return { night, c, st, morning, start, cats, legCum, scaleMin, scaleMax, laneOrder, startRank, chatCtx, hauls, byTonight };
+}
+function pos46(vals, ti) { return 1 + vals.filter(v => v > vals[ti]).length; }
+function x46(R, val) {
+  const range = R.scaleMax - R.scaleMin;
+  if (range <= 0) return 4;
+  return Math.round((4 + (val - R.scaleMin) / range * 86) * 10) / 10;
+}
+function lane46(R, ti, val, fromVal, badgeHtml) {
+  const tm = DATA.teams[ti];
+  const col = isNearBlack(tm.color) ? '#cfd4dc' : tm.color;
+  const to = x46(R, val), from = x46(R, fromVal);
+  return '<div class="lane46" data-c46-lane="' + ti + '" data-c46-val="' + val + '">' +
+    '<div class="lane46lab">' + teamLogo(tm.id, 5) +
+    '<div class="lane46nm" style="color:' + txtCol40(tm.color) + ';">' + esc(tm.name) + '</div>' +
+    '<div class="lane46faces">' + tm.players.map(pid => face34(pid, 4.2)).join('') + '</div></div>' +
+    '<div class="lane46road"><div class="lane46trail" style="--from:' + from + '%;--to:' + to + '%;width:' + to + '%;background:' + col + ';"></div>' +
+    '<div class="lane46cart" style="--from:' + from + '%;--to:' + to + '%;left:' + to + '%;--lc:' + col + ';">' +
+    '<span class="cart46emo">🛺</span>' + tm.players.map(pid => face34(pid, 3.6)).join('') + '</div></div>' +
+    '<div class="lane46badge">' + badgeHtml + '</div></div>';
+}
+function track46(R, vals, fromVals, badgeFn) {
+  return '<div class="track46">' + R.laneOrder.map(ti => lane46(R, ti, vals[ti], fromVals[ti], badgeFn(ti))).join('') + '</div>';
+}
+function posBadge46(R, vals, ti) {
+  const p = pos46(vals, ti), lead = Math.max.apply(null, vals);
+  const gap = lead - vals[ti];
+  return '<span class="lane46pos">P' + p + '</span>' +
+    '<span class="lane46gap">' + (gap === 0 ? (vals.filter(v => v === lead).length > 1 ? 'level at the front' : 'out front') : fmt(gap) + ' back') + '</span>';
+}
+/* Act I — the grid, the six team introductions, and the six legs. */
+function sRace46(night) {
+  const R = raceCtx46(night), out = [];
+  const CH = 'Act I · The Great Race';
+  let oddsMorn = null;
+  if (night > 1) { try { oddsMorn = winOdds(night - 1); } catch (e) { oddsMorn = null; } }
+  // --- the starting grid (yesterday's board, as positions) ---
+  out.push({ ch: CH, snd: SND.field, html:
+    p29bg() + '<div class="checker46 thin"></div>' +
+    '<div class="kick" style="margin-top:1.6cqmin;">Act I · The Great Race · Night ' + night + '</div>' +
+    '<h2 class="p29serif" style="font-size:var(--t-title);">🏁 The Starting Grid</h2>' +
+    '<div class="sub" style="font-size:var(--t-body);">' + (night === 1 ? 'Level start — nobody has moved yet.' : 'Where yesterday left them.') + '</div>' +
+    track46(R, R.start, R.start, ti => night === 1
+      ? '<span class="lane46pos">LANE ' + R.startRank[ti] + '</span><span class="lane46gap">level start</span>'
+      : posBadge46(R, R.start, ti) + '<span class="lane46gap">' + fmt(R.start[ti]) + ' pts' + (oddsMorn ? ' · ' + fmtOdds34(oddsMorn[ti] || 0) : '') + '</span>') +
+    prompt46(night === 1 ? 'Six carts, level start. Who looks most nervous on this grid?' : 'That is the grid. Who is carrying yesterday’s baggage into today?') });
+  // --- the six team introductions (scoreless, walkups — as settled) ---
+  const order = R.st.slice().sort((a, b) => (a.tonight - b.tonight) || (a.total - b.total) || a.name.localeCompare(b.name));
   order.forEach(s => {
-    const ti = s.team, tm = DATA.teams[ti];
-    const cats = teamCats29(c, ti);
-    const isWinner = ti === ctx.winnerTeam;
-    const barCol = isNearBlack(tm.color) ? '#cfd4dc' : tm.color;
-    let run = 0; const runs = cats.map(cat => (run += cat.v));
-    const rowFor = (cat, r2) => '<div class="p29brow' + (cat.v === 0 ? ' zero' : '') + '"><div class="p29bl">' + cat.emo + ' ' + cat.lbl + '</div>' +
-      '<div class="p29bbar"><div class="p29bfill" style="width:' + (cat.v / maxCat[cat.key] * 100).toFixed(1) + '%;background:' + barCol + '"></div></div>' +
-      '<div class="p29bv">' + (cat.v > 0 ? '+' + fmt(cat.v) : 'nothing') + '</div>' +
-      '<div class="p29br">' + fmt(r2) + '</div></div>';
-    const split = splitLines29(night, ti, c, h, cats);
-    const totalBand = '<div class="p29total" style="margin-top:.4cqmin;padding-top:.4cqmin;"><div style="font-weight:800;letter-spacing:.24em;font-size:var(--t-cap);color:var(--cream);">TONIGHT</div>' +
-      '<div class="p29serif" style="font-weight:900;font-size:var(--t-title);color:var(--gold);">' + fmt(s.tonight) + '</div></div>' +
-      (split.length ? '<div class="p29split" style="font-size:var(--t-body);line-height:1.3;">' + split.map(l => '<div style="margin-top:.5cqmin;">' + l + '</div>').join('') + '</div>' : '');
-    const headSmall = '<div class="p29thead" style="margin:.2cqmin 0 .3cqmin;">' + teamLogo(tm.id, 5) +
-      '<div class="p29serif" style="font-weight:900;font-size:var(--t-num);color:' + txtCol40(tm.color) + ';">' + esc(tm.name) + '</div></div>';
+    const ti = s.team, tm = DATA.teams[ti], cats = R.cats[ti];
     let hook;
-    if (isWinner) hook = 'How ' + esc(tm.name) + ' won the night';
-    else if (s.prevRank && s.move <= -2 && s.move === ctx.minMove) hook = 'The fall — ' + esc(tm.name);
-    else if (s.prevRank && s.move >= 2 && s.move === ctx.maxMove) hook = 'The climb — ' + esc(tm.name);
+    if (ti === R.chatCtx.winnerTeam) hook = 'How ' + esc(tm.name) + ' won the night';
+    else if (s.prevRank && s.move <= -2 && s.move === R.chatCtx.minMove) hook = 'The fall — ' + esc(tm.name);
+    else if (s.prevRank && s.move >= 2 && s.move === R.chatCtx.maxMove) hook = 'The climb — ' + esc(tm.name);
     else { const topCat = cats.slice().sort((a, b) => b.v - a.v)[0]; hook = 'Built on ' + topCat.low; }
-    // CYCLE 35 — the intro page is SCORELESS (Ron's review): team name
-    // and players only — no tonight points, no totals, no hook numbers.
-    // Nothing numeric spoils the build reveal that follows.
-    out.push({ ch: 'Act I · The Night’s Points', snd: teamWalkupSnd(tm.id) || SND.swoosh, html:
-      p29bg() + 
-      '<div class="p29thead" style="margin-top:2.2cqmin;">' + teamLogo(tm.id, 17) +
+    out.push({ ch: CH, snd: teamWalkupSnd(tm.id) || SND.swoosh, html:
+      p29bg() + '<div class="checker46 thin"></div>' +
+      '<div style="margin-top:1.8cqmin;"><span class="lane46pos">LANE ' + R.startRank[ti] + ' · ON THE GRID</span></div>' +
+      '<div class="p29thead" style="margin-top:1.6cqmin;">' + teamLogo(tm.id, 17) +
       '<div style="text-align:left;"><div class="p29serif" style="font-weight:900;font-size:var(--t-disp);color:' + txtCol40(tm.color) + ';line-height:1.02;">' + esc(tm.name) + '</div>' +
       '<div class="sub" style="font-size:var(--t-body);margin-top:.6cqmin;">' + tm.players.map(pid => esc(pname(pid))).join(' · ') + '</div></div></div>' +
       '<div class="faceRow" style="margin-top:2.2cqmin;">' + tm.players.map(pid => face(pid)).join('') + '</div>' +
       '<div class="p29serif" style="font-size:var(--t-sub);color:var(--cream);margin-top:2.4cqmin;font-style:italic;">' + hook + '</div>' });
-    // CYCLE 34 — ONE BEAT PER CATEGORY, canonical order, each beat carrying
-    // every player's contribution to that category.
-    // CYCLE 35 — the contributions are full-width LINES now, one per
-    // player, colour-coded, avatar only at the left edge of his own
-    // line and the value at the right (the Cycle 34 chips put avatars
-    // between the numbers and the lines overflowed the stage).
-    const catBeats = cats.map((cat, ix) => {
-      const contribs = tm.players.map(pid => {
-        const d = c.players[pid], v = d ? (d[cat.key] || 0) : 0;
-        return '<div class="bl35line" style="border-left-color:' + tcolor(pid) + ';background:linear-gradient(90deg,' + tcolor(pid) + '26,rgba(255,255,255,.03) 70%);">' + face34(pid, 3.2) +
-          '<span class="bl35name">' + esc(pname(pid)) + '</span>' +
-          '<span class="bl35val">+' + fmt(v) + '</span></div>';
+  });
+  // --- the six legs: carts move as tonight's points land ---
+  const LEGNAME = ['Leg 1 · The Golf', 'Leg 2 · The B’s', 'Leg 3 · The Pins', 'Leg 4 · The Balls', 'Leg 5 · The Extra 9', 'Leg 6 · The Skins'];
+  C29_CATS.forEach((cat, li) => {
+    const vals = R.legCum[li], prev = li === 0 ? R.start : R.legCum[li - 1];
+    const legVals = DATA.teams.map((tm, ti) => R.cats[ti][li].v);
+    const legBest = Math.max.apply(null, legVals);
+    const legWinners = DATA.teams.map((tm, ti) => ti).filter(ti => legVals[ti] === legBest && legBest > 0);
+    // overtake callout: biggest position gain this leg
+    let climber = null;
+    DATA.teams.forEach((tm, ti) => {
+      const gain = pos46(prev, ti) - pos46(vals, ti);
+      if (gain > 0 && (!climber || gain > climber.gain)) climber = { ti, gain, from: pos46(prev, ti), to: pos46(vals, ti) };
+    });
+    let call;
+    if (climber && climber.gain >= 2)
+      call = '🚀 ' + esc(DATA.teams[climber.ti].name) + ' charge from P' + climber.from + ' to P' + climber.to + ' — the ' + cat.low + ' leg does the damage.';
+    else if (climber)
+      call = '🔀 ' + esc(DATA.teams[climber.ti].name) + ' slip past into P' + climber.to + ' on the ' + cat.low + ' leg.';
+    else if (legWinners.length === 1)
+      call = cat.emo + ' ' + esc(DATA.teams[legWinners[0]].name) + ' power the ' + cat.low + ' leg — +' + fmt(legBest) + ' and holding station.';
+    else if (legBest > 0)
+      call = cat.emo + ' Dead level on the ' + cat.low + ' leg — nobody gives an inch.';
+    else
+      call = cat.emo + ' Nothing from ' + cat.low + ' for anyone. The carts barely twitch.';
+    const haul = R.hauls[li];
+    const haulLine = haul ? '<div class="sub" style="font-size:var(--t-body);margin-top:.4cqmin;">⭐ ' +
+      esc(sname(haul.pid)) + '’s ' + haul.def.phrase(haul.n) + ' — the most anyone took from ' + haul.def.noun + ' tonight.</div>' : '';
+    const chips = DATA.teams.map((tm, ti) => ti)
+      .sort((a, b) => legVals[b] - legVals[a])
+      .map(ti => {
+        const tm = DATA.teams[ti];
+        const col = isNearBlack(tm.color) ? '#cfd4dc' : tm.color;
+        const contribs = tm.players.map(pid => esc(sname(pid)) + ' +' + fmt((R.c.players[pid] || {})[cat.key] || 0)).join(' · ');
+        return '<div class="leg46chip" style="--lc:' + col + ';">' + tm.players.map(pid => face34(pid, 3.4)).join('') +
+          '<span><b>' + esc(tm.name) + '</b><br>' + contribs + '</span>' +
+          '<span class="leg46v">+' + fmt(legVals[ti]) + '</span></div>';
       }).join('');
-      const haulKey34 = { bbbPts: 'bbb', ctpPts: 'ctp', ballPts: 'balls', skinsPts: 'skins' }[cat.key];
-      const haul = haulKey34 && hauls34[haulKey34] && tm.players.indexOf(hauls34[haulKey34].pid) >= 0
-        ? '<div class="cat34haul">' + esc(sname(hauls34[haulKey34].pid)) + '’s ' + hauls34[haulKey34].def.phrase(hauls34[haulKey34].n) + ' — the most anyone took from ' + hauls34[haulKey34].def.noun + ' tonight.</div>' : '';
-      return '<div class="bt b35beat" data-b="' + (ix + 1) + '" style="width:100%">' + rowFor(cat, runs[ix]) + '<div class="bl35">' + contribs + '</div>' + haul + '</div>';
-    }).join('');
-    out.push({ ch: 'Act I · The Night’s Points', beatSnd: { 1: SND.skins, 2: SND.skins, 3: SND.skins, 4: SND.skins, 5: SND.skins, 6: SND.skins, 7: isWinner ? SND.cheer : SND.sparkle },
-      fx: isWinner ? 'confetti' : undefined, fxCols: [tm.color, '#ffd75e'], html:
-      // CYCLE 35 — the build slide drops its kick line (the team head
-      // names the chapter's subject; the slide is the tallest in the
-      // show and every line of height counts).
-      p29bg() + headSmall + catBeats +
-      '<div class="bt" data-b="7" style="width:100%">' + totalBand + '</div>' });
-    // CYCLE 35 — no chatter card follows a build anymore (item 5).
+    out.push({ ch: CH, enterSnd: SND.whoosh, beatSnd: { 1: SND.skins }, html:
+      p29bg() +
+      '<div class="leg46head"><span class="kick">Act I · The Great Race</span>' +
+      '<span class="lane46pos">' + LEGNAME[li].toUpperCase() + '</span></div>' +
+      '<h2 class="p29serif" style="font-size:var(--t-title);margin:.4cqmin 0 0;">' + cat.emo + ' ' + cat.lbl + '</h2>' +
+      track46(R, vals, prev, ti => posBadge46(R, vals, ti)) +
+      '<div class="bt" data-b="1" style="width:100%;">' +
+      '<div class="leg46call">' + call + '</div>' + haulLine +
+      '<div class="leg46chips">' + chips + '</div>' +
+      (li === C29_CATS.length - 1 ? prompt46('That is the race run. Who looked strongest coming home — and who was hanging on?') : '') +
+      '</div>' });
   });
   return out;
 }
+/* The Landing becomes the Photo Finish: positions, gaps, exact totals,
+   tonight's totals, Monte Carlo odds — numbers land as the punchline. */
+function sPhotoFinish46(night) {
+  const R = raceCtx46(night), st = R.st, out = [];
+  const CH = 'Act I · Photo Finish';
+  const final = night === DATA.event.nights;
+  let oddsMorn = null, oddsNow = null;
+  try { oddsNow = winOdds(night); if (night > 1) oddsMorn = winOdds(night - 1); } catch (e) { oddsMorn = null; oddsNow = null; }
+  const oddsHtml = s => {
+    if (!oddsNow) return '';
+    if (!oddsMorn) return '<span class="p29odds" title="Win probability">' + fmtOdds34(oddsNow[s.team] || 0) + '</span>';
+    const from = oddsMorn[s.team] || 0, to = oddsNow[s.team] || 0, d = Math.round((to - from) * 10) / 10;
+    const chip = d > 0.05 ? '<span class="p29oddsD up">▲ ' + d.toFixed(1) + '</span>' : d < -0.05 ? '<span class="p29oddsD dn">▼ ' + Math.abs(d).toFixed(1) + '</span>' : '<span class="p29oddsD flat">—</span>';
+    return '<span class="p29odds" title="Win probability" data-odds-from="' + from + '" data-odds-to="' + to + '">' + fmtOdds34(from) + '</span>' + chip;
+  };
+  const landOrder = st.slice().sort((a, b) => (a.tonight - b.tonight) || (a.total - b.total) || a.name.localeCompare(b.name));
+  if (final) { const ci = landOrder.findIndex(s => s.team === st[0].team); if (ci >= 0) landOrder.push(landOrder.splice(ci, 1)[0]); }
+  const beatOf = {}; landOrder.forEach((s, i) => { beatOf[s.team] = i + 1; });
+  const rows = st.map((s, ix29) => '<div class="p29row' + (s.rank === 1 ? ' first' : '') + '" style="--i:' + ix29 + '"><div class="p29rk">' + s.rank + '</div>' + teamLogo(DATA.teams[s.team].id, 7.5) +
+    '<div class="p29nm">' + esc(s.name) + (night > 1 ? '<div class="p29old">was ' + fmt(R.start[s.team]) + '</div>' : '') + '</div>' +
+    '<div class="bt" data-b="' + beatOf[s.team] + '" style="display:flex;align-items:center;gap:1.6cqmin;justify-content:flex-end;">' +
+    '<span class="p29ton">+' + fmt(s.tonight) + ' tonight</span><span class="p29tot">' + fmt(s.total) + '</span>' + oddsHtml(s) +
+    '<span style="font-size:var(--t-body);">' + moveHtml(s.move) + '</span>' +
+    '<span class="p29gap">' + (s.rank === 1 ? '— LEAD' : fmt(st[0].total - s.total) + ' back') + '</span></div></div>').join('');
+  let headMain, headSub;
+  if (night === 1) {
+    const gap = st[0].total - st[1].total;
+    headMain = 'THE FIRST BOARD OF THE WEEK';
+    headSub = esc(st[0].name) + ' lead it — ' + fmt(gap) + ' in front of ' + esc(st[1].name) + '.';
+  } else {
+    const morning = R.morning;
+    const g0 = morning[0].total - morning[1].total, g1 = st[0].total - st[1].total;
+    const leaderChanged = st[0].team !== morning[0].team;
+    if (final) { headMain = '🏆 ' + esc(st[0].name).toUpperCase() + ' WIN THE DUTCH CUP'; headSub = 'By ' + fmt(g1) + ' points from ' + esc(st[1].name) + '.'; }
+    else if (leaderChanged) { headMain = 'A NEW NAME ON TOP — ' + esc(st[0].name).toUpperCase(); headSub = esc(morning[0].name) + ' led this morning. Not anymore.'; }
+    else if (g1 < g0) { headMain = 'THE LEAD WAS ' + fmt(g0) + '. IT’S ' + fmt(g1) + ' NOW.'; headSub = esc(st[0].name) + ' still lead — but the night belonged to someone else.'; }
+    else if (g1 > g0) { headMain = esc(st[0].name).toUpperCase() + ' PULL AWAY'; headSub = 'The lead grows from ' + fmt(g0) + ' to ' + fmt(g1) + '.'; }
+    else { headMain = 'THE LEAD HOLDS AT ' + fmt(g1); headSub = 'Nothing gave at the top tonight.'; }
+  }
+  // conversation prompt: the strongest teamChat29 pattern, else the gap
+  let chat = null;
+  const chatOrder = R.byTonight.map(s => s.team);
+  for (const ti of chatOrder) { chat = teamChat29(night, ti, R.chatCtx); if (chat) break; }
+  const promptText = chat ? chat.text + (chat.sub ? ' <b>' + chat.sub + '</b>' : '')
+    : 'Look at those gaps. Who is actually still in this race — and who is just making up the numbers?';
+  const bs = {}; for (let i = 1; i <= 6; i++) bs[i] = SND.skins; bs[7] = final ? SND.champSong : SND.cheer;
+  out.push({ ch: CH, beatSnd: bs, fx: 'confetti', fxCols: [st[0].color, '#ffd75e'], html:
+    p29bg() + '<div class="checker46"></div>' +
+    '<div class="kick" style="margin-top:1.4cqmin;">Act I · Photo Finish · Night ' + night + '</div>' +
+    '<h2 class="p29serif" style="font-size:var(--t-title);">📸 The Photo Finish</h2><div class="pf46" style="width:100%;">' + rows + '</div>' +
+    '<div class="bt" data-b="7" style="text-align:center;margin-top:1.6cqmin;width:100%;">' +
+    '<div class="p29serif" style="font-weight:900;font-size:var(--t-num);color:var(--gold);">' + headMain + '</div>' +
+    '<div class="sub" style="font-size:var(--t-body);margin-top:.6cqmin;">' + headSub + '</div>' +
+    prompt46(promptText) + '</div>' });
+  if (final) {
+    const tm = DATA.teams[st[0].team];
+    out.push({ ch: CH, snd: SND.champSong, fx: 'confetti', fxCols: [st[0].color, '#ffd75e', '#ffffff'], html:
+      p29bg() + '<div class="checker46"></div>' +
+      '<div class="kick" style="margin-top:1.4cqmin;">Photo Finish · Champions</div>' +
+      '<div style="margin-top:1cqmin;">' + teamLogo(tm.id, 20) + '</div>' +
+      '<div class="p29serif" style="font-weight:900;font-size:var(--t-big);color:' + txtCol40(st[0].color) + ';margin-top:1.6cqmin;">' + esc(st[0].name) + '</div>' +
+      '<div style="font-weight:900;font-size:var(--t-sub);letter-spacing:.3em;color:var(--gold);">🏆 DUTCH CUP CHAMPIONS</div>' +
+      '<div class="faceRow" style="margin-top:2cqmin;">' + tm.players.map(pid => face(pid, true)).join('') + '</div>' +
+      prompt46('Champions. Somebody make the speech — and somebody else fact-check it.') });
+  }
+  return out;
+}
+/* Individual scores get race treatment: every player on the track,
+   exact tonight + cumulative totals at the end of his lane. */
+function sDrivers46(night) {
+  const c = RC(night);
+  const inds = indStandings(night).filter(x => c.players[x.pid]);
+  if (!inds.length) return [];
+  const maxTotal = Math.max.apply(null, inds.map(x => x.total).concat([1]));
+  const minTotal = Math.min.apply(null, inds.map(x => x.total));
+  const rows = inds.map((x, ix29) => {
+    const d = c.players[x.pid];
+    const pct = Math.round((6 + (x.total - minTotal) / Math.max(1, maxTotal - minTotal) * 88) * 10) / 10;
+    const col = isNearBlack(tcolor(x.pid)) ? '#cfd4dc' : tcolor(x.pid);
+    const beat = x.rank > 6 ? 1 : 2;
+    return '<div class="bt drv46row" data-b="' + beat + '" data-c46-driver="' + x.pid + '" style="--i:' + ix29 + '">' +
+      '<div class="drv46rk">' + x.rank + '</div>' + face34(x.pid, 4.6) +
+      '<div class="drv46nm">' + esc(pname(x.pid)) + '<div style="font-size:var(--t-cap);color:var(--dim);font-weight:700;">' + esc(tname(x.pid)) + '</div></div>' +
+      '<div class="drv46road"><div class="drv46fill" style="width:' + pct + '%;background:' + col + ';"></div>' +
+      '<div class="drv46cart" style="left:' + pct + '%;">🛺</div></div>' +
+      '<div class="drv46num">+' + fmt(d.total) + ' · <span style="color:var(--gold);">' + fmt(x.total) + '</span> ' + moveHtml(x.move) + '</div></div>';
+  }).join('');
+  const top = inds[0], second = inds[1];
+  const promptText = second
+    ? esc(sname(top.pid)) + ' leads the drivers by ' + fmt(top.total - second.total) + '. Is he the best golfer here — or just the best at collecting points?'
+    : 'One man out front. Who is coming for him tomorrow?';
+  return [{ ch: 'Act I · Drivers’ Championship', enterSnd: SND.whoosh, beatSnd: { 1: SND.skins, 2: SND.cheer }, html:
+    p29bg() + '<div class="checker46 thin"></div>' +
+    '<div class="kick" style="margin-top:1.4cqmin;">Act I · The Great Race</div>' +
+    '<h2 class="p29serif" style="font-size:var(--t-title);">🏎️ The Drivers’ Championship</h2>' +
+    '<div class="drv46">' + rows + '</div>' +
+    '<div class="bt" data-b="3" style="width:100%;">' + prompt46(promptText) + '</div>' }];
+}
+/* The Pit Stop: mid-show break after the match segment — a standings
+   snapshot, one big conversation prompt, room to breathe. Holds in
+   director mode like the old chatter cards did. */
+function sPitStop46(night) {
+  const st = standings(night);
+  let odds = null; try { odds = winOdds(night); } catch (e) { odds = null; }
+  const gap = st[0].total - st[1].total;
+  const promptText = gap <= 10
+    ? 'Only ' + fmt(gap) + ' between ' + esc(st[0].name) + ' and ' + esc(st[1].name) + '. Refill, stretch, argue: who is really winning this Cup?'
+    : esc(st[0].name) + ' are ' + fmt(gap) + ' clear. Refill, stretch, argue: is this already over — or is somebody about to do something stupid and brilliant?';
+  return [{ ch: 'Pit Stop', hold: true, snd: SND.bed, html:
+    p29bg() + '<div class="checker46"></div>' +
+    '<div class="kick" style="margin-top:1.6cqmin;">Halfway · Take Five</div>' +
+    '<div class="pit46sign">⛽ THE PIT STOP</div>' +
+    '<div class="pit46rows" style="width:100%;margin-top:1.2cqmin;">' + boardRows29(st, true, odds) + '</div>' +
+    prompt46(promptText, true) }];
+}
+
+/* CYCLE 46 — sBuilds29 (the category-by-category points build) is
+   DELETED: The Race Track (sRace46 above) replaces it. Every number
+   it showed survives — per-player category values in the leg
+   commentary chips, tonight/cumulative totals at the Photo Finish,
+   individual totals on the Drivers’ Championship. */
 /* CYCLE 34 — a chip-sized face (photo or initials) for contribution chips,
    Honey Pot rows and the skins race stage. */
 function face34(pid, size) {
@@ -3983,83 +4313,9 @@ function sOddsChat29(oddsNight, morningFrame) {
   const text = (morningFrame ? 'This morning, the maths said: ' : 'The maths, for what it’s worth: ') + top3 + '.' + (dead ? ' Everyone else is playing for pride.' : '');
   return chat29('The Landing', text, morningFrame ? 'That was this morning. Now watch the board.' : 'One night left. Who’s still alive?');
 }
-function sLanding29(night) {
-  const st = standings(night), out = [];
-  const final = night === DATA.event.nights;
-  if (night === 1) {
-    // No morning board exists — the first board of the week is born here.
-    const beatOf = {};
-    st.slice().sort((a, b) => (a.tonight - b.tonight) || (a.total - b.total) || a.name.localeCompare(b.name)).forEach((s, i) => { beatOf[s.team] = i + 1; });
-    // CYCLE 34 — Night 1 has no morning board and no morning odds: the
-    // engine's Monte Carlo cannot run on zero played rounds (standings(0)
-    // throws inside RC(0) before winOdds' own !upto fallback can run — the
-    // fallback would have given the nominal leader 100%, which before a
-    // ball is struck is meaningless anyway). Each team's win probability
-    // (winOdds(1)) simply appears as its points land on the First Board.
-    let odds1 = null; try { odds1 = winOdds(1); } catch (e) { odds1 = null; }
-    const rows = st.map((s, ix29) => '<div class="p29row' + (s.rank === 1 ? ' first' : '') + '" style="--i:' + ix29 + '"><div class="p29rk">' + s.rank + '</div>' + teamLogo(DATA.teams[s.team].id, 7.5) +
-      '<div class="p29nm">' + esc(s.name) + '</div>' +
-      '<div class="bt" data-b="' + beatOf[s.team] + '" style="display:flex;align-items:center;gap:1.6cqmin;justify-content:flex-end;"><span class="p29ton">+' + fmt(s.tonight) + ' tonight</span><span class="p29tot">' + fmt(s.total) + '</span>' +
-      (odds1 ? '<span class="p29odds" title="Win probability">' + fmtOdds34(odds1[s.team] || 0) + '</span>' : '') + '</div></div>').join('');
-    const gap = st[0].total - st[1].total;
-    out.push({ ch: 'The Landing', beatSnd: { 1: SND.skins, 2: SND.skins, 3: SND.skins, 4: SND.skins, 5: SND.skins, 6: SND.skins, 7: SND.cheer }, fx: 'confetti', fxCols: [st[0].color, '#ffd75e'], html:
-      p29bg() + '<div class="kick">The Landing · Night 1</div><h2 class="p29serif" style="font-size:var(--t-title);">The First Board</h2>' + rows +
-      '<div class="bt" data-b="7" style="text-align:center;margin-top:2.2cqmin;"><div class="p29serif" style="font-weight:900;font-size:var(--t-num);color:var(--gold);">THE FIRST BOARD OF THE WEEK</div>' +
-      '<div class="sub" style="font-size:var(--t-body);margin-top:.6cqmin;">' + esc(st[0].name) + ' lead it — ' + fmt(gap) + ' in front of ' + esc(st[1].name) + '.</div></div>' });
-    return out;
-  }
-  const morning = standings(night - 1);
-  // CYCLE 34 — the Monte Carlo moves onto the Landing boards themselves:
-  // the morning board carries winOdds(night − 1); as each team's points
-  // land, its probability counts up (or down) to winOdds(night) with a
-  // ▲/▼ delta chip in percentage points. A win % is not a points total,
-  // so the Landing-only law for cumulative points is untouched.
-  let oddsMorn = null, oddsNow = null;
-  try { oddsMorn = winOdds(night - 1); oddsNow = winOdds(night); } catch (e) { oddsMorn = null; oddsNow = null; }
-  const oddsHtml34 = s => {
-    if (!oddsMorn || !oddsNow) return '';
-    const from = oddsMorn[s.team] || 0, to = oddsNow[s.team] || 0, d = Math.round((to - from) * 10) / 10;
-    const chip = d > 0.05 ? '<span class="p29oddsD up">▲ ' + d.toFixed(1) + '</span>' : d < -0.05 ? '<span class="p29oddsD dn">▼ ' + Math.abs(d).toFixed(1) + '</span>' : '<span class="p29oddsD flat">—</span>';
-    return '<span class="p29odds" title="Win probability" data-odds-from="' + from + '" data-odds-to="' + to + '">' + fmtOdds34(from) + '</span>' + chip;
-  };
-  out.push({ ch: 'The Landing', snd: SND.bed, html:
-    p29bg() + '<div class="kick">The Landing · This Morning</div><h2 class="p29serif" style="font-size:var(--t-title);">Where the day began</h2>' +
-    boardRows29(morning, true, oddsMorn) });
-  const mTot = {}; morning.forEach(s => { mTot[s.team] = s.total; });
-  const landOrder = st.slice().sort((a, b) => (a.tonight - b.tonight) || (a.total - b.total) || a.name.localeCompare(b.name));
-  if (final) { const ci = landOrder.findIndex(s => s.team === st[0].team); if (ci >= 0) landOrder.push(landOrder.splice(ci, 1)[0]); } // the champions' total falls last
-  const beatOf = {}; landOrder.forEach((s, i) => { beatOf[s.team] = i + 1; });
-  const rows = st.map((s, ix29) => '<div class="p29row' + (s.rank === 1 ? ' first' : '') + '" style="--i:' + ix29 + '"><div class="p29rk">' + s.rank + '</div>' + teamLogo(DATA.teams[s.team].id, 7.5) +
-    '<div class="p29nm">' + esc(s.name) + '<div class="p29old">was ' + fmt(mTot[s.team]) + '</div></div>' +
-    '<div class="bt" data-b="' + beatOf[s.team] + '" style="display:flex;align-items:center;gap:1.6cqmin;justify-content:flex-end;"><span class="p29ton">+' + fmt(s.tonight) + '</span><span class="p29tot">' + fmt(s.total) + '</span>' + oddsHtml34(s) + '<span style="font-size:var(--t-body);">' + moveHtml(s.move) + '</span></div></div>').join('');
-  const g0 = morning[0].total - morning[1].total, g1 = st[0].total - st[1].total;
-  const leaderChanged = st[0].team !== morning[0].team;
-  let headMain, headSub;
-  if (final) { headMain = '🏆 ' + esc(st[0].name).toUpperCase() + ' WIN THE DUTCH CUP'; headSub = 'By ' + fmt(g1) + ' points from ' + esc(st[1].name) + '.'; }
-  else if (leaderChanged) { headMain = 'A NEW NAME ON TOP — ' + esc(st[0].name).toUpperCase(); headSub = esc(morning[0].name) + ' led this morning. Not anymore.'; }
-  else if (g1 < g0) { headMain = 'THE LEAD WAS ' + fmt(g0) + '. IT’S ' + fmt(g1) + ' NOW.'; headSub = esc(st[0].name) + ' still lead — but the night belonged to someone else.'; }
-  else if (g1 > g0) { headMain = esc(st[0].name).toUpperCase() + ' PULL AWAY'; headSub = 'The lead grows from ' + fmt(g0) + ' to ' + fmt(g1) + '.'; }
-  else { headMain = 'THE LEAD HOLDS AT ' + fmt(g1); headSub = 'Nothing gave at the top tonight.'; }
-  const bs = {}; for (let i = 1; i <= 6; i++) bs[i] = SND.skins; bs[7] = final ? SND.champSong : SND.cheer;
-  out.push({ ch: 'The Landing', beatSnd: bs, fx: final ? 'confetti' : undefined, fxCols: [st[0].color, '#ffd75e'], html:
-    p29bg() + '<div class="kick">The Landing · Night ' + night + '</div><h2 class="p29serif" style="font-size:var(--t-title);">Tonight’s points land</h2>' + rows +
-    '<div class="bt" data-b="7" style="text-align:center;margin-top:2cqmin;"><div class="p29serif" style="font-weight:900;font-size:var(--t-num);color:var(--gold);">' + headMain + '</div>' +
-    '<div class="sub" style="font-size:var(--t-body);margin-top:.6cqmin;">' + headSub + '</div></div>' });
-  if (final) {
-    const tm = DATA.teams[st[0].team];
-    out.push({ ch: 'The Landing', snd: SND.champSong, fx: 'confetti', fxCols: [st[0].color, '#ffd75e', '#ffffff'], html:
-      p29bg() + '<div class="kick">The Landing · Champions</div>' +
-      '<div style="margin-top:1cqmin;">' + teamLogo(tm.id, 20) + '</div>' +
-      '<div class="p29serif" style="font-weight:900;font-size:var(--t-big);color:' + txtCol40(st[0].color) + ';margin-top:1.6cqmin;">' + esc(st[0].name) + '</div>' +
-      '<div style="font-weight:900;font-size:var(--t-sub);letter-spacing:.3em;color:var(--gold);">🏆 DUTCH CUP CHAMPIONS</div>' +
-      '<div class="faceRow" style="margin-top:2cqmin;">' + tm.players.map(pid => face(pid, true)).join('') + '</div>' });
-    return out;
-  }
-  // CYCLE 35 — no Landing chatter card and no odds chatter card: the
-  // board lands, and the show moves on (item 5).
-  return out;
-}
-
+/* CYCLE 46 — sLanding29 (the Landing boards) is DELETED: the morning
+   board is the Starting Grid (sRace46), the landed board is the Photo
+   Finish (sPhotoFinish46). Same rows, numbers, odds and headlines. */
 /* ---------- Act II: the skins chatter card (the segment's one conversation) ---------- */
 function sSkinsChat29(night) {
   const c = RC(night); if (!c.skinsEnabled || !c.skinsLog) return null;
@@ -4994,7 +5250,8 @@ function sBracketOutro42(night) {
   const out = [{ ch: 'Act II · Match Play', snd: SND.swoosh, bracket42: true, html:
     '<div class="brk42bg"></div><div class="brk42wrap">' +
     '<div class="brk42flag"><i style="background:#ae1c28;"></i><i style="background:#fff;"></i><i style="background:#21468b;"></i></div>' +
-    '<div class="brk42head"><div class="brk42title">🏆 THE BRACKET — AFTER TONIGHT</div></div>' +
+    '<div class="brk42head"><div class="brk42title">🏆 THE BRACKET — AFTER TONIGHT</div>' +
+    prompt46('That is the bracket after tonight. Whose road just got brutal — and who is quietly delighted?') + '</div>' +
     bracketTree42(night, night, 'outro') +
     '</div>' }];
   // the crowning: a man whose win has no destination match is the
@@ -5220,9 +5477,11 @@ function sFun30(night, funWon) {
   const c = RC(night), round = DATA.rounds[night - 1], h = honours(night);
   const picks = pickFunAwards30(night, funWon || {});
   const out = [{ ch: CH, snd: SND.fairy, html:
-    p29bg() + '<div class="kick">Act IV</div>' +
-    '<div style="font-size:var(--t-hero);line-height:1.1;">🏆</div>' +
-    '<h1 class="p29serif" style="font-size:var(--t-hero);">The Fun Awards</h1>' }];
+    p29bg() + '<div class="checker46 thin"></div>' +
+    '<div class="kick" style="margin-top:1.6cqmin;">Act IV · Rosettes Ready</div>' +
+    '<div style="font-size:var(--t-hero);line-height:1.1;">🎀🏆</div>' +
+    '<h1 class="p29serif" style="font-size:var(--t-hero);">The Fun Awards</h1>' +
+    prompt46('Rosettes out. Roast responsibly — everybody here has to play golf together tomorrow.', true) }];
   // CYCLE 32 — Low Net opens the act with its own countdown reveal
   // (it left the undercard; it lives here and nowhere else).
   out.push(...sLowNet32(night));
@@ -5250,8 +5509,9 @@ function sFun30(night, funWon) {
       p29bg() + 
       '<div style="font-size:var(--t-title);line-height:1.1;">' + emo + '</div>' +
       '<h2 class="p29serif" style="font-size:var(--t-title);">' + ttl + '</h2>' +
-      '<div class="verdict38" style="margin-top:.6cqmin;">' + face(winnerPid, true) + '</div>' +
+      rosette46(winnerPid) +
       '<div class="sub" style="font-size:var(--t-lead);margin-top:1cqmin;">' + esc(line) + '</div>' +
+      awardPrompt46(key, winnerPid) +
       '<span style="display:none;" data-c29-award="' + key + '" data-c29-winner="' + winnerPid + '"></span>' });
     headlined.add(winnerPid);
     // CYCLE 34 — NO commentary card follows an individual fun award
@@ -5372,7 +5632,8 @@ function sHoneyPot34(night) {
     // Ron's fun-award exception puts the criteria line here (the
     // week board below stays explainer-free).
     '<div class="sub" data-c45-crit="honeyPot" style="font-size:var(--t-body);text-align:center;margin:.6cqmin auto 1.4cqmin;max-width:112cqmin;">' + CRIT45.honeyPot + '</div>' +
-    '<div style="width:min(104cqmin,94%);margin:0 auto;" data-hp35-tonight="' + pots.map(p => p.pid + ':' + p.holes.length).join(',') + '" data-hp35-week="' + week.map(w => w.pid + ':' + w.total).join(',') + '">' + rows + '</div>' }];
+    '<div class="hp46" style="width:min(104cqmin,94%);margin:0 auto;" data-hp35-tonight="' + pots.map(p => p.pid + ':' + p.holes.length).join(',') + '" data-hp35-week="' + week.map(w => w.pid + ':' + w.total).join(',') + '">' + rows + '</div>' +
+    prompt46('Sweeping all three B’s on one hole — artistry, or the group just gave up?') }];
   // the week board: every holder's running total, biggest first —
   // shown whenever the week is bigger than tonight (Night 1's week
   // IS tonight, and the totals already ride on the rows above).
@@ -5440,7 +5701,8 @@ function undercard30(night, demotedPars, includePotd) {
     : '<div class="p29ucards">' + take.map(cardHtml).join('') + '</div>';
   return [{ ch: 'Act IV · The Fun Awards', snd: SND.sparkle, html:
     p29bg() + '<div class="kick">Act IV · The Fun Awards · The Undercard</div><h2 class="p29serif" style="font-size:var(--t-num);">The rest of tonight’s honours</h2>' +
-    '<div style="width:min(126cqmin,96%);margin-top:1.6cqmin;">' + body + '</div>' }];
+    '<div style="width:min(126cqmin,96%);margin-top:1.6cqmin;">' + body + '</div>' +
+    prompt46('The undercard. Which of these deserved a rosette of its own?') }];
 }
 function sWeekAwards30(night) {
   const CH = 'Act IV · The Week’s Awards';
@@ -5455,8 +5717,9 @@ function sWeekAwards30(night) {
     out.push({ ch: CH, snd: SND.sparkle, html:
       p29bg() + '<div style="font-size:var(--t-title);line-height:1.1;">' + L.emo + '</div>' +
       '<h2 class="p29serif" style="font-size:var(--t-title);">' + esc(L.lbl) + '</h2>' +
-      '<div class="verdict38" style="margin-top:.6cqmin;">' + face(L.d.pid, true) + '</div>' +
+      rosette46(L.d.pid) +
       '<div class="sub" style="font-size:var(--t-lead);margin-top:1cqmin;">' + lineFor(L.lbl, L.d.v) + '</div>' +
+      prompt46('A whole week of that. Legend status — or a warning to the rest of us?') +
       '<span style="display:none;" data-c29-week="' + esc(L.lbl) + '" data-c29-winner="' + L.d.pid + '"></span>' });
   });
   const skTot = {}; DATA.players.forEach(p => { skTot[p.id] = 0; });
@@ -5465,8 +5728,9 @@ function sWeekAwards30(night) {
   if (skKing && skKing.v > 0) out.push({ ch: CH, snd: SND.skins, html:
     p29bg() + '<div style="font-size:var(--t-title);line-height:1.1;">💰</div>' +
     '<h2 class="p29serif" style="font-size:var(--t-title);">SKINS KING OF THE WEEK</h2>' +
-    '<div class="verdict38" style="margin-top:.6cqmin;">' + face(skKing.pid, true) + '</div>' +
+    rosette46(skKing.pid) +
     '<div class="sub" style="font-size:var(--t-lead);margin-top:1cqmin;">' + fmt(skKing.v) + ' skins banked across the week</div>' +
+    prompt46('Skins King of the week. Who funded the crown — confess now.') +
     '<span style="display:none;" data-c29-week="SKINS KING" data-c29-winner="' + skKing.pid + '"></span>' });
   const R = weekRecords(night);
   if (R.team && R.player && R.net) {
@@ -5592,8 +5856,9 @@ function deckFor(night) {
   // CYCLE 35 — the Pot slide is GONE (Ron's review: no "Tonight's pot"
   // line, no "six ways to earn" list): the opener goes straight into
   // Act I. Every chat29 chatter card is gone from the show with it.
-  out.push(...sBuilds29(night));
-  out.push(...sLanding29(night));
+  out.push(...sRace46(night));
+  out.push(...sPhotoFinish46(night));
+  out.push(...sDrivers46(night));
   const act2 = [];
   act2.push(...sSkinsRace34(night));
   act2.push(...sCTPE9(night));
@@ -5608,6 +5873,8 @@ function deckFor(night) {
   if (night === 5) act2.push(...sWinnersFinal29(night));
   act2.push(...sMatches30(night));
   act2.push(...sBracketOutro42(night));
+  // CYCLE 46 — the Pit Stop break: mid-show, after the match segment.
+  act2.push(...sPitStop46(night));
   act2.forEach(s => { if (s.ch) s.ch = s.ch.replace(/^Act I · /, 'Act II · '); });
   out.push(...act2);
   out.push(...sRaces30(night));
@@ -5649,7 +5916,8 @@ function sKampioenFinale34(night) {
     '<div class="verdict38"><div style="margin-top:1.4cqmin;">' + face(top.pid, true) + '</div>' +
     '<div style="font-weight:900;font-size:var(--t-title);margin-top:1cqmin;">' + esc(pname(top.pid)) + '</div>' +
     '<div class="sub" style="font-size:var(--t-lead);">' + (tmName ? esc(tmName) + ' · ' : '') + fmt(top.total) + ' points tonight — the biggest card of the night</div></div>' +
-    '<div style="font-size:var(--t-sub);margin-top:1.4cqmin;">🌷 🌷 🌷</div></div>' };
+    '<div style="font-size:var(--t-sub);margin-top:1.4cqmin;">🌷 🌷 🌷</div>' +
+    prompt46('The biggest card of the night. Bow, applaud, or demand a recount?') + '</div>' };
 }
 /* CYCLE 34 — THE CLOSING SLIDESHOW: every deck, full or preview, ends
    here, after the Holding Board. Today's round photos first (captioned
