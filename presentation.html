@@ -739,6 +739,60 @@
     78%{opacity:1;}
     100%{transform:translateY(var(--land,20cqmin)) rotate(10deg) scale(1);opacity:0;}}
   @media (prefers-reduced-motion: reduce){ .mc49fill,.mc50token{animation:none;} .mc50token{display:none;} }
+
+  /* ===== CYCLE 51 · THE GREAT RACE, ITERATION 6 =====
+     Ron: Low Net as bumper cars (golf carts, winner last standing;
+     a prior winner wins, then gets bumped out by the next best);
+     Drivers' Championship burn-up 7->4, top three identified,
+     Kampioen, then back to the champion chart, then 3, then 2;
+     Monte Carlo retitled Dutch Cup Simulation Results with a
+     running counter that starts slow and ramps up; sound focus. */
+  .bump51wrap{width:100%;}
+  .bump51{position:relative;width:min(172cqmin,98%);height:50cqmin;margin:1.2cqmin auto 0;
+    border:.55cqmin solid rgba(255,215,94,.75);border-radius:3.2cqmin;overflow:hidden;
+    background:radial-gradient(ellipse at 50% 42%,#2a2560 0%,#171238 62%,#0d0a26 100%);
+    box-shadow:inset 0 0 7cqmin rgba(0,0,0,.65),0 1.6cqmin 4cqmin rgba(0,0,0,.5);}
+  .bump51:before{content:'';position:absolute;inset:2.2cqmin;border:.32cqmin dashed rgba(255,255,255,.4);border-radius:2.4cqmin;}
+  .bump51layer{position:absolute;inset:0;isolation:isolate;background:radial-gradient(ellipse at 50% 42%,#2a2560 0%,#171238 62%,#0d0a26 100%);}
+  .bump51cart{position:absolute;width:23cqmin;transform:translate(-50%,-50%);z-index:2;
+    display:flex;align-items:center;gap:.7cqmin;padding:.55cqmin 1cqmin;border-radius:99cqmin;
+    background:rgba(10,8,30,.9);border:.38cqmin solid var(--lc,#ffd75e);
+    box-shadow:0 .9cqmin 2.6cqmin rgba(0,0,0,.6);text-align:left;}
+  .bump51cart .emo51{font-size:var(--t-sub);line-height:1;flex:none;}
+  .bump51cart .nm51{font-weight:900;font-size:var(--t-cap);line-height:1.08;min-width:0;}
+  .bump51cart .net51{margin-left:auto;flex:none;font-weight:900;font-size:var(--t-body);color:var(--gold);
+    background:rgba(255,215,94,.14);border:1px solid rgba(255,215,94,.5);border-radius:1cqmin;padding:.05cqmin .7cqmin;}
+  .bump51cart.out51{opacity:.42;filter:grayscale(1);z-index:1;}
+  .bump51cart.win51{border-color:var(--gold);box-shadow:0 0 0 .5cqmin rgba(255,215,94,.85),0 0 6cqmin rgba(255,215,94,.65);z-index:4;}
+  .bump51cart .boom51{position:absolute;top:-2.6cqmin;right:-1cqmin;font-size:var(--t-sub);line-height:1;}
+  .bump51cart .crown51{position:absolute;top:-3.4cqmin;left:50%;transform:translateX(-50%) rotate(-8deg);font-size:var(--t-num);line-height:1;}
+  .bt:not(.btOff) .just51{animation:bump51hit .85s var(--ease-pop) both;}
+  @keyframes bump51hit{0%{transform:translate(-50%,-50%) scale(1.25) rotate(-7deg);}45%{transform:translate(-58%,-38%) scale(1.05) rotate(9deg);}100%{transform:translate(-50%,-50%) scale(1) rotate(0);}}
+  .bt:not(.btOff) .win51{animation:bump51win 1s var(--ease-pop) both;}
+  @keyframes bump51win{0%{transform:translate(-50%,-50%) scale(.8);}55%{transform:translate(-50%,-58%) scale(1.22);}100%{transform:translate(-50%,-50%) scale(1.12);}}
+  .bump51cap{position:absolute;left:50%;transform:translateX(-50%);bottom:1.4cqmin;z-index:6;width:max-content;max-width:96%;padding:.8cqmin 2.4cqmin;border-radius:2cqmin;background:rgba(10,8,30,.88);border:1px solid rgba(255,215,94,.45);}
+  .burn51{position:relative;}
+  .bt:not(.btOff).burn51{animation:burn51in .9s var(--ease-pop) both;}
+  @keyframes burn51in{0%{transform:translateX(-6cqmin) scale(.96);filter:brightness(2.2) saturate(2);}55%{transform:translateX(1cqmin) scale(1.03);}100%{transform:none;filter:none;}}
+  .burn51 .flame51{font-size:var(--t-sub);line-height:1;flex:none;}
+  .top351{display:flex;gap:3cqmin;justify-content:center;align-items:flex-end;margin-top:3cqmin;width:100%;}
+  .top351cart{display:flex;flex-direction:column;align-items:center;gap:.8cqmin;padding:1.6cqmin 2cqmin;
+    border:.42cqmin solid var(--lc,#ffd75e);border-radius:2.4cqmin;background:rgba(10,8,30,.72);
+    box-shadow:0 1.4cqmin 4cqmin rgba(0,0,0,.55);}
+  .bt:not(.btOff).top351cart{animation:bump51win .9s var(--ease-pop) both;}
+  .spot51{position:absolute;left:50%;bottom:3.5cqmin;transform:translateX(-50%);z-index:5;
+    display:flex;align-items:center;gap:1.6cqmin;padding:1.2cqmin 2.6cqmin;border-radius:99cqmin;
+    background:rgba(10,8,30,.94);border:.45cqmin solid var(--gold);
+    box-shadow:0 1.6cqmin 5cqmin rgba(0,0,0,.65);white-space:nowrap;}
+  .bt:not(.btOff).spot51{animation:spot51in .8s var(--ease-pop) both;}
+  @keyframes spot51in{0%{transform:translateX(-50%) translateY(4cqmin) scale(.9);opacity:0;}100%{transform:translateX(-50%);opacity:1;}}
+  .sim51count{font-weight:900;font-size:var(--t-num);color:var(--gold);letter-spacing:.04em;
+    font-variant-numeric:tabular-nums;text-shadow:0 .5cqmin 2cqmin rgba(255,183,49,.4);}
+  .mc50token{animation-iteration-count:1;}
+  @media (prefers-reduced-motion: reduce){
+    .bt:not(.btOff) .just51,.bt:not(.btOff) .win51,.bt:not(.btOff).burn51,
+    .bt:not(.btOff).top351cart,.bt:not(.btOff).spot51{animation:none;}
+  }
 </style>
 </head>
 <body>
@@ -1268,18 +1322,22 @@ const FUN_AWARDS = [
   { key: 'firstBlood', emo: '🩸', ttl: 'FIRST BLOOD', metric: (d, round) => { const h = H49.firstBirdie(d, round); return h ? 19 - h : 0; }, fmt: (d, round) => 'First gross birdie of the day — hole ' + H49.firstBirdie(d, round) + ', before anyone else drew blood' },
   { key: 'iceMan', emo: '🧊', ttl: 'ICE MAN', metric: d => -d.last3Net, fmt: d => 'Net ' + d.last3Net + ' over the last three holes' },
   { key: 'fastStart', emo: '🚀', ttl: 'FAST STARTER', metric: d => -d.frontNet, fmt: d => 'Front nine in net ' + d.frontNet },
+  { key: 'turnTerror', emo: '🌀', ttl: 'THE TURN TERROR', metric: (d, round) => 10 - ((d.nets[8] - round.pars[8]) + (d.nets[9] - round.pars[9]) + (d.nets[10] - round.pars[10])), fmt: (d, round) => { const diff = (d.nets[8] - round.pars[8]) + (d.nets[9] - round.pars[9]) + (d.nets[10] - round.pars[10]); return 'Net ' + fmtNP(diff) + ' through the turn — holes 9, 10 and 11 never stood a chance'; } },
   { key: 'openingAct', emo: '🎭', ttl: 'THE OPENING ACT', metric: (d, round) => 10 - ((d.nets[0] - round.pars[0]) + (d.nets[1] - round.pars[1]) + (d.nets[2] - round.pars[2])), fmt: (d, round) => { const diff = (d.nets[0] - round.pars[0]) + (d.nets[1] - round.pars[1]) + (d.nets[2] - round.pars[2]); return 'Net ' + fmtNP(diff) + ' through three holes — the show started with him'; } },
   { key: 'closer', emo: '🎬', ttl: 'THE CLOSER', metric: d => -d.backNet, fmt: d => 'Back nine in net ' + d.backNet },
   { key: 'lastLaugh', emo: '😂', ttl: 'THE LAST LAUGH', metric: (d, round) => { const sc = H49.gross(d, round), diff = round.pars[17] - (d.nets[17] || 99); return diff > 0 ? diff * 10 + (round.pars[17] - (sc[17] || round.pars[17])) : 0; }, fmt: (d, round) => 'Net ' + d.nets[17] + ' on the last hole — walked off laughing' },
   { key: 'bigBird', emo: '🦅', ttl: 'BIG BIRD', metric: d => d.gb * 2 + d.ge * 3, fmt: d => d.gb + ' birdies' + (d.ge ? ' and ' + d.ge + ' eagle' + (d.ge > 1 ? 's' : '') : '') + ' (gross)' },
   { key: 'photocopier', emo: '🖨️', ttl: 'THE PHOTOCOPIER', metric: d => d.modeScore.count, fmt: d => 'Shot ' + d.modeScore.score + ' on ' + d.modeScore.count + ' different holes' },
   { key: 'flatline', emo: '📏', ttl: 'THE FLATLINE', metric: (d, round) => { const r = H49.range(d, round); return r <= 5 ? 20 - r : 0; }, fmt: (d, round) => 'Every gross score inside a ' + H49.range(d, round) + '-shot band — metronome with a pulse' },
+  { key: 'dentist', emo: '🦷', ttl: 'THE DENTIST', metric: (d, round) => { const sc = H49.gross(d, round); const n = sc.filter((g, i) => g === round.pars[i] + 1).length; return n >= 6 ? n : 0; }, fmt: (d, round) => { const sc = H49.gross(d, round); const n = sc.filter((g, i) => g === round.pars[i] + 1).length; return n + ' gross bogeys — drilled one shot over, hole after hole'; } },
   { key: 'rollercoaster', emo: '🎢', ttl: 'ROLLERCOASTER', metric: d => d.variance, fmt: d => 'Front net ' + d.frontNet + ' · back net ' + d.backNet },
   { key: 'gambler', emo: '🎲', ttl: 'THE GAMBLER', metric: (d, round) => { const g = H49.gambler(d, round); return g.b >= 1 && g.x >= 1 ? g.b + g.x : 0; }, fmt: (d, round) => { const g = H49.gambler(d, round); return g.b + ' gross birdies, ' + g.x + ' doubles or worse — all in, every hole'; } },
   { key: 'vulture', emo: '🦅', ttl: 'THE VULTURE', metric: (d, round) => { const n = DATA.rounds.indexOf(round) + 1; return RC(n).skinsLog.filter(l => l.winner === d.pid && l.hole >= 16).length; }, fmt: (d, round) => { const n = DATA.rounds.indexOf(round) + 1; const hs = RC(n).skinsLog.filter(l => l.winner === d.pid && l.hole >= 16).map(l => l.hole); return 'Circled late and struck — skins on ' + hs.map(h => 'hole ' + h).join(' and '); } },
   { key: 'bankRobber', emo: '🏦', ttl: 'THE BANK ROBBER', metric: (d, round) => { const w = H49.skinsPot(d, round); return w && w.pot >= 2 ? w.pot : 0; }, fmt: (d, round) => { const w = H49.skinsPot(d, round); return 'Took the biggest skins pot — ' + w.pot + ' skins on hole ' + w.hole; } },
   { key: 'streak', emo: '🔥', ttl: 'THE STREAK', metric: d => d.bestStreak, fmt: d => d.bestStreak + ' holes in a row at net par or better' },
   { key: 'diplomat', emo: '🤝', ttl: 'THE DIPLOMAT', metric: (d, round) => { const t = RC(DATA.rounds.indexOf(round) + 1).tieCounts[d.pid] || 0; return t >= 3 ? t : 0; }, fmt: (d, round) => { const t = RC(DATA.rounds.indexOf(round) + 1).tieCounts[d.pid] || 0; return 'Shared the low net on ' + t + ' holes — nobody could shake him, he shook nobody'; } },
+  { key: 'escapeArtist', emo: '🪂', ttl: 'THE ESCAPE ARTIST', metric: (d, round) => { const sc = H49.gross(d, round); let n = 0; for (let i = 0; i < 18; i++) if (sc[i] >= round.pars[i] + 2 && d.nets[i] <= round.pars[i]) n++; return n >= 1 ? n * 100 - d.net : 0; }, fmt: (d, round) => { const sc = H49.gross(d, round); let n = 0; for (let i = 0; i < 18; i++) if (sc[i] >= round.pars[i] + 2 && d.nets[i] <= round.pars[i]) n++; return n + ' hole' + (n > 1 ? 's' : '') + ' where the gross said disaster and the net walked away clean'; } },
+  { key: 'scavenger', emo: '🦝', ttl: 'THE SCAVENGER', metric: d => d.bbb.total >= 15 ? d.bbb.total : 0, fmt: d => d.bbb.total + ' B points gathered up — nothing left on the ground' },
   { key: 'collector', emo: '🧺', ttl: 'THE COLLECTOR', metric: d => { const n = H49.cats(d); return n >= 3 ? n : 0; }, fmt: d => 'Scored in ' + H49.cats(d) + ' of the five extra games — B’s, pins, balls, Extra 9, skins' },
   { key: 'treasureHunter', emo: '🪙', ttl: 'THE TREASURE HUNTER', metric: d => { const v = d.bbbPts + d.ctpPts + d.ballPts + d.e9Pts + d.skinsPts; return v >= 8 ? v : 0; }, fmt: d => fmt(d.bbbPts + d.ctpPts + d.ballPts + d.e9Pts + d.skinsPts) + ' points dug out of the extra games — B’s, pins, balls, Extra 9 and skins' },
   { key: 'bomber', emo: '💣', ttl: 'THE BOMBER', metric: (d, round) => { let n = 0; for (let i = 0; i < 18; i++) { if (round.pars[i] === 5 && (d.nets[i] + strokesOn(d.hcp, round.sis[i])) <= 4) n++; } return n; }, fmt: (d, round) => { let n = 0; for (let i = 0; i < 18; i++) { if (round.pars[i] === 5 && (d.nets[i] + strokesOn(d.hcp, round.sis[i])) <= 4) n++; } return 'Birdied ' + n + ' of the par 5s — the long holes feared him'; } },
@@ -1428,6 +1486,10 @@ const CRIT45 = {
   treasureHunter: 'Most points from the extra games — B’s, pins, balls, Extra 9 and skins combined. Needs at least 8.',
   architect: 'Most gross pars on the card — at least 4.',
   safeCracker: 'A net birdie or better on the hardest hole on the card (stroke index 1).',
+  turnTerror: 'Lowest net score against par through the turn — holes 9, 10 and 11.',
+  scavenger: 'Most total B points on the day — at least 15.',
+  dentist: 'Most gross bogeys, exactly one over par — at least 6.',
+  escapeArtist: 'Holes where the gross was double bogey or worse but the net still made par or better.',
   par3: 'Lowest net total across the par 3s.',
   par4: 'Lowest net total across the par 4s.',
   par5: 'Lowest net total across the par 5s.',
@@ -4427,9 +4489,16 @@ function sOdds49(night) {
     const mosaic = '<div class="mc50mosaic" data-c50-mosaic="' + ti + '">' +
       Array.from({ length: 32 }, () => icon50(tm, 'mc50icon', '')).join('') + '</div>';
     const land = (34 * (1 - h / 100)).toFixed(1);
-    const tokens = Array.from({ length: 9 }, (x, k) =>
-      icon50(tm, 'mc50token', 'left:' + (4 + (k % 4) * 24) + '%;--land:' + land + 'cqmin;animation-delay:' +
-        (k * 0.32 + ti * 0.07).toFixed(2) + 's;')).join('');
+    // CYCLE 51 — the fall starts slow and ramps up with the counter:
+    // token i of 54 lands at T*(i/54)^(1/2.2), the inverse of the
+    // counter's ease-in curve, so arrivals accelerate together.
+    const tokens = Array.from({ length: 9 }, (x, k) => {
+      const gi = k * 6 + ti;
+      const delay = (6.4 * Math.pow(gi / 54, 1 / 2.2)).toFixed(2);
+      const dur = (2.6 - 1.5 * (gi / 54)).toFixed(2);
+      return icon50(tm, 'mc50token', 'left:' + (4 + (k % 4) * 24) + '%;--land:' + land +
+        'cqmin;animation-delay:' + delay + 's;animation-duration:' + dur + 's;');
+    }).join('');
     return '<div class="mc49col">' +
       '<div class="bt" data-b="' + beatOf[ti] + '" data-c49-odds="' + ti + '" data-c49-odds-val="' + v + '"' +
       (from != null ? ' data-c49-odds-from="' + from + '"' : '') + '>' +
@@ -4439,13 +4508,14 @@ function sOdds49(night) {
       '<div style="margin-top:.8cqmin;">' + teamLogo(tm.id, 6.5) + '</div>' +
       '<div class="mc49name" style="color:' + txtCol40(tm.color) + ';">' + esc(tm.name) + '</div></div>';
   }).join('');
-  const bs = {}; for (let i = 1; i <= 6; i++) bs[i] = SND.skins; bs[7] = SND.cheer;
-  return [{ ch: 'The Finale · Win Odds', beatSnd: bs, fx: 'confetti',
-    fxCols: [DATA.teams[fav].color, '#ffd75e', '#ffffff'], snd: SND.cheer, html:
+  const bs = {}; for (let i = 1; i <= 6; i++) bs[i] = SND.skins; bs[7] = SND.champSong;
+  return [{ ch: 'The Finale · Win Odds', enterSnd: SND.whoosh, beatSnd: bs, fx: 'confetti',
+    fxCols: [DATA.teams[fav].color, '#ffd75e', '#ffffff'], snd: SND.cheer,
+    sim51: { total: 10000, totalMs: 6800 }, html:
     p29bg() + '<div class="checker46 thin"></div>' +
     '<div class="kick" style="margin-top:1.4cqmin;">The Finale · Win Odds · Night ' + night + '</div>' +
-    '<h2 class="p29serif" style="font-size:var(--t-title);">🎲 10,000 Finishes</h2>' +
-    '<div class="sub" style="font-size:var(--t-body);">Who wins the Cup?</div>' +
+    '<h2 class="p29serif" style="font-size:var(--t-title);">🎲 Dutch Cup Simulation Results</h2>' +
+    '<div class="sim51count" data-c51-simcount="1">Simulation… 0 of 10,000</div>' +
     '<div class="mc49" data-c49-montecarlo="1" data-c50-icons="1">' + cols + '</div>' +
     '<div class="bt" data-b="7" style="text-align:center;margin-top:1.8cqmin;width:100%;">' +
     '<div class="p29serif" style="font-weight:900;font-size:var(--t-num);color:var(--gold);">' +
@@ -4559,35 +4629,90 @@ function sPhotoFinish46(night) {
 }
 /* Individual scores get race treatment: every player on the track,
    exact tonight + cumulative totals at the end of his lane. */
-function sDrivers46(night) {
+function drvRow51(x, d, pct, extraCls, beat) {
+  const ix29 = x.rank;
+  const col = isNearBlack(tcolor(x.pid)) ? '#cfd4dc' : tcolor(x.pid);
+  return '<div class="' + (beat ? 'bt ' : '') + 'drv46row ' + (extraCls || '') + '" data-c46-driver="' + x.pid +
+    '" data-c51-rank="' + x.rank + '" style="--i:' + ix29 + '"' + (beat ? ' data-b="' + beat + '"' : '') + '>' +
+    '<div class="drv46rk">' + x.rank + '</div>' + face34(x.pid, 4.6) +
+    '<div class="drv46nm">' + esc(pname(x.pid)) + '<div style="font-size:var(--t-cap);color:var(--dim);font-weight:700;">' + esc(tname(x.pid)) + '</div></div>' +
+    '<div class="drv46road"><div class="drv46fill" style="width:' + pct + '%;background:' + col + ';"></div>' +
+    '<div class="drv46cart" style="left:' + pct + '%;">🛺</div></div>' +
+    '<div class="drv46num">+' + fmt(d.total) + ' · <span style="color:var(--gold);">' + fmt(x.total) + '</span> ' + moveHtml(x.move) + '</div></div>';
+}
+function drvCtx51(night) {
   const c = RC(night);
   const inds = indStandings(night).filter(x => c.players[x.pid]);
-  if (!inds.length) return [];
+  if (!inds.length) return null;
   const maxTotal = Math.max.apply(null, inds.map(x => x.total).concat([1]));
   const minTotal = Math.min.apply(null, inds.map(x => x.total));
-  const rows = inds.map((x, ix29) => {
-    const d = c.players[x.pid];
-    const pct = Math.round((6 + (x.total - minTotal) / Math.max(1, maxTotal - minTotal) * 88) * 10) / 10;
-    const col = isNearBlack(tcolor(x.pid)) ? '#cfd4dc' : tcolor(x.pid);
-    const beat = x.rank > 6 ? 1 : 2;
-    return '<div class="bt drv46row" data-b="' + beat + '" data-c46-driver="' + x.pid + '" style="--i:' + ix29 + '">' +
-      '<div class="drv46rk">' + x.rank + '</div>' + face34(x.pid, 4.6) +
-      '<div class="drv46nm">' + esc(pname(x.pid)) + '<div style="font-size:var(--t-cap);color:var(--dim);font-weight:700;">' + esc(tname(x.pid)) + '</div></div>' +
-      '<div class="drv46road"><div class="drv46fill" style="width:' + pct + '%;background:' + col + ';"></div>' +
-      '<div class="drv46cart" style="left:' + pct + '%;">🛺</div></div>' +
-      '<div class="drv46num">+' + fmt(d.total) + ' · <span style="color:var(--gold);">' + fmt(x.total) + '</span> ' + moveHtml(x.move) + '</div></div>';
-  }).join('');
-  const top = inds[0], second = inds[1];
-  const promptText = second
-    ? esc(sname(top.pid)) + ' leads the drivers, ' + esc(sname(second.pid)) + ' right behind him. Who is taking him down tomorrow?'
-    : 'One man out front. Who is coming for him tomorrow?';
-  return [{ ch: 'The Finale · Drivers’ Championship', enterSnd: SND.whoosh, beatSnd: { 1: SND.skins, 2: SND.cheer }, html:
-    p29bg() + '<div class="checker46 thin"></div>' +
-    '<div class="kick" style="margin-top:1.4cqmin;">The Finale · Individual Honours</div>' +
-    '<h2 class="p29serif" style="font-size:var(--t-title);">🏎️ The Drivers’ Championship</h2>' +
-    '<div class="drv46">' + rows + '</div>' +
-    '' }];
+  const pctOf = x => Math.round((6 + (x.total - minTotal) / Math.max(1, maxTotal - minTotal) * 88) * 10) / 10;
+  return { c, inds, pctOf };
 }
+/* CYCLE 51 — Ron's Iteration 6: "Burn up the Drivers championship
+   from 7 to 4 and then show champion golfer of the day after
+   identifying the three top players. After this flip back to the
+   drivers championship graphic and show the champion chart and then
+   number 3 then 2." So: (1) the burn-up — 8-12 already on the
+   board, positions 7, 6, 5, 4 burn in one click each; (2) the
+   three top players identified (faces and names, order held);
+   (3) De Kampioen Golfer van de Dag (existing finale slide, title
+   law untouched); (4) back to the full champion chart, champion
+   highlighted, then spotlight number 3, then number 2. Every
+   individual score stays on the chart. */
+function sDrivers46(night) {
+  const X = drvCtx51(night); if (!X) return [];
+  const { c, inds, pctOf } = X;
+  const CH = 'The Finale · Drivers’ Championship';
+  const lower = inds.filter(x => x.rank >= 8)
+    .map(x => drvRow51(x, c.players[x.pid], pctOf(x), '', 0)).join('');
+  const burn = [7, 6, 5, 4].map((rank, i) => {
+    const x = inds.find(y => y.rank === rank); if (!x) return '';
+    return drvRow51(x, c.players[x.pid], pctOf(x), 'burn51', i + 1)
+      .replace('<div class="drv46rk">', '<span class="flame51">🔥</span><div class="drv46rk">');
+  }).join('');
+  const top3 = inds.slice(0, 3);
+  const topCards = top3.map((x, i) =>
+    '<div class="bt top351cart" data-b="' + (i + 1) + '" data-c51-top3="' + x.pid + '" style="--lc:' +
+    (isNearBlack(tcolor(x.pid)) ? '#cfd4dc' : tcolor(x.pid)) + ';">' +
+    '<div style="font-size:var(--t-num);line-height:1;">🛺</div>' + face(x.pid, true) +
+    '<div class="pill" style="font-size:var(--t-body);">TOP THREE</div></div>').join('');
+  return [
+    { ch: CH, enterSnd: SND.rev51, beatSnd: { 1: SND.bump51, 2: SND.bump51, 3: SND.bump51, 4: SND.highScore }, html:
+      p29bg() + '<div class="checker46 thin"></div>' +
+      '<div class="kick" style="margin-top:1.4cqmin;">The Finale · Individual Honours</div>' +
+      '<h2 class="p29serif" style="font-size:var(--t-title);">🏎️ The Drivers’ Championship</h2>' +
+      '<div class="drv46" data-c51-burnup="1">' + burn + lower + '</div>' },
+    { ch: CH, enterSnd: SND.whoosh, beatSnd: { 1: SND.skins, 2: SND.skins, 3: SND.highScore }, html:
+      p29bg() + '<div class="checker46 thin"></div>' +
+      '<div class="kick" style="margin-top:1.4cqmin;">The Drivers’ Championship</div>' +
+      '<h2 class="p29serif" style="font-size:var(--t-title);">🏁 The Top Three</h2>' +
+      '<div class="top351">' + topCards + '</div>' }
+  ];
+}
+function sDriversChart51(night) {
+  const X = drvCtx51(night); if (!X) return [];
+  const { c, inds, pctOf } = X;
+  const champ = inds[0], third = inds[2], second = inds[1];
+  const rows = inds.map(x => drvRow51(x, c.players[x.pid], pctOf(x),
+    x.rank === 1 ? 'win51row' : '', 0)
+    .replace('class="drv46row win51row"', 'class="drv46row" style="background:rgba(255,215,94,.14);border:1px solid var(--gold);border-radius:1.4cqmin;padding:.2cqmin .8cqmin;"'))
+    .join('');
+  const spot = (x, beat, medal) => x ?
+    '<div class="bt spot51" data-b="' + beat + '" data-c51-spot="' + x.rank + '">' +
+    '<span style="font-size:var(--t-num);line-height:1;">' + medal + '</span>' + face34(x.pid, 6.4) +
+    '<span style="font-weight:900;font-size:var(--t-sub);">#' + x.rank + ' · ' + esc(pname(x.pid)) + '</span>' +
+    '<span style="font-weight:900;font-size:var(--t-sub);color:var(--gold);">' + fmt(x.total) + '</span></div>' : '';
+  return [{ ch: 'The Finale · Drivers’ Championship', enterSnd: SND.golfClap,
+    beatSnd: { 1: SND.third, 2: SND.second }, fx: 'confetti', fxCols: [tcolor(champ.pid), '#ffd75e'],
+    html:
+    p29bg() + '<div class="checker46 thin"></div>' +
+    '<div class="kick" style="margin-top:1.4cqmin;">The Drivers’ Championship · The Champion Chart</div>' +
+    '<h2 class="p29serif" style="font-size:var(--t-title);">👑 ' + esc(pname(champ.pid)) + ' — ' + fmt(champ.total) + '</h2>' +
+    '<div class="drv46" data-c51-chart="1" data-c51-champ="' + champ.pid + '">' + rows + '</div>' +
+    spot(third, 1, '🥉') + spot(second, 2, '🥈') }];
+}
+
 /* The Pit Stop: mid-show break after the match segment — a standings
    snapshot, one big conversation prompt, room to breathe. Holds in
    director mode like the old chatter cards did. */
@@ -4797,6 +4922,20 @@ function awardEvidence29(key, d, round, c) {
   if (key === 'safeCracker') { const i = round.sis.indexOf(1);
     return holeChips29([{ m: scores[i], s: 'HOLE ' + (i + 1) + ' · PAR ' + pars[i] + ' · SI 1', hot: true }]) +
       statBlocks29([{ v: d.nets[i], l: 'NET ON THE HARDEST HOLE', hot: true }, { v: fmtNP(d.nets[i] - pars[i]), l: 'NET TO PAR' }]); }
+  /* CYCLE 51 — evidence for the four new Special Achievements. */
+  if (key === 'turnTerror')
+    return holeChips29([8, 9, 10].map(i => ({ m: d.nets[i], s: 'HOLE ' + (i + 1) + ' · NET', hot: d.nets[i] < pars[i] }))) +
+      statBlocks29([{ v: fmtNP((d.nets[8] - pars[8]) + (d.nets[9] - pars[9]) + (d.nets[10] - pars[10])), l: 'NET TO PAR · THE TURN', hot: true }]);
+  if (key === 'scavenger')
+    return statBlocks29([{ v: d.bbb.bingo, l: '🚩 BINGO' }, { v: d.bbb.bango, l: '🎯 BANGO' },
+      { v: d.bbb.bongo, l: '🕳️ BONGO' }, { v: d.bbb.total, l: 'THE HAUL', hot: true }]);
+  if (key === 'dentist') { const items = [];
+    scores.forEach((g, i) => { if (g === pars[i] + 1) items.push({ m: g, s: 'HOLE ' + (i + 1) + ' · PAR ' + pars[i], hot: true }); });
+    if (items.length && items.length <= 12) return holeChips29(items);
+    return statBlocks29([{ v: items.length, l: 'GROSS BOGEYS', hot: true }]); }
+  if (key === 'escapeArtist') { const items = [];
+    scores.forEach((g, i) => { if (g >= pars[i] + 2 && d.nets[i] <= pars[i]) items.push({ m: g + '→' + d.nets[i], s: 'HOLE ' + (i + 1) + ' · PAR ' + pars[i], hot: true }); });
+    if (items.length) return holeChips29(items); }
   if (key === 'par3' || key === 'par4' || key === 'par5') {
     const p = +key.slice(3), items = [];
     pars.forEach((pp, i) => { if (pp === p) items.push({ m: fmtNP(d.nets[i] - p), s: 'HOLE ' + (i + 1), hot: d.nets[i] < p }); });
@@ -5768,46 +5907,99 @@ function lowNetWinNight32(night, pid) {
 function sLowNet32(night) {
   const CH = 'Act IV · Low Net';
   const h = honours(night); if (!h || !h.lowNet) return [];
-  // CYCLE 35 — the countdown is replaced by Ron's coin flip: the field
-  // runs from #12 (worst net) to #1 (lowest net); each man's avatar
-  // spins like a flipping coin to reveal his net on the reverse, then
-  // flips again to the next man's avatar. ~1.05 s per man, auto-play.
-  const field = Object.values(RC(night).players).slice().sort((a, b) => b.net - a.net);
+  /* CYCLE 51 — Ron's Iteration 6: "Do low net in a bumper car type
+     graphic using golf carts with the low net winner eventually
+     winning the competition. If the low net has already won have
+     them win and then get bumped out by the next best." The coin
+     flip is retired. All twelve carts start in the arena (net on
+     every cart — no number lost); Ron's clicks bump the field out
+     worst-net-first in waves until the real low-net cart is last
+     standing and crowned. The no-repeat law is untouched: when the
+     real winner already banked the prize on a prior night, he wins
+     the arena first, then the next-best eligible cart rolls back in
+     and bumps him out on the final click and takes the prize. The
+     outcome is lowNetPrizePick's, exactly as before. */
+  const field = Object.values(RC(night).players).slice()
+    .sort((a, b) => (a.net - b.net) || pname(a.pid).localeCompare(pname(b.pid)));
   if (!field.length) return [];
-  const order = field.map(d => ({ pid: d.pid, net: d.net }));
-  const stepMs = 1050;
-  const totalMs = 350 + order.length * stepMs + 500;
   const real = h.lowNet, prize = h.lowNetPrize, inel = h.lowNetIneligible;
-  const out = [];
-  out.push({ ch: CH, snd: SND.pulse, html:
-    p29bg() + 
-    '<div style="font-size:var(--t-big);line-height:1.1;">🏅</div>' +
-    '<h2 class="p29serif" style="font-size:var(--t-disp);">Low Net</h2>' });
-  out.push({ ch: CH, flip35: { order, stepMs, totalMs, fxCols: [tcolor(real.pid), '#ffd75e'] }, html:
-    '<div class="cf35" data-cf35-order="' + order.map(o => o.pid + ':' + o.net).join(',') + '" data-c32-real="' + real.pid + '" data-c32-prize="' + prize.pid + '">' +
-    p29bg() + '<div class="kick">' + CH + ' · The Coin Flip</div>' +
-    '<div class="cf35stage"><div class="cf35coin"><div class="cf35face cf35front">' + face(order[0].pid, true, true) + '</div><div class="cf35face cf35back"><div class="cf35net">' + order[0].net + '</div></div></div></div>' +
-    '<div class="cf35name">' + esc(pname(order[0].pid)) + '</div>' +
-    '<div>' + order.map(() => '<span class="c32dot"></span>').join('') + '</div>' +
-    '<div class="cf35land">' +
-      '<div style="margin-top:1.4cqmin;">' + face(real.pid, true) + '</div>' +
-      '<div class="p29serif" style="font-weight:900;font-size:var(--t-title);color:var(--gold);margin-top:.6cqmin;">NET ' + real.net + '</div>' +
-      '<div style="margin-top:1cqmin;"><span class="pill" style="font-size:var(--t-body);">' + (inel ? 'THE REAL LOW NET OF THE NIGHT' : '🏆 PRIZE WINNER — THE LOW NET OF THE NIGHT') + '</span></div>' +
-    '</div></div>' });
+  const wonNight = inel ? lowNetWinNight32(night, real.pid) : 0;
+  // arena slots, 4 x 3, shuffled-looking but fixed (best carts centre-ish)
+  const slots = [[16,20],[38,15],[62,15],[84,20],[14,46],[37,41],[63,41],[86,46],[16,70],[38,65],[62,65],[84,70]];
+  const slotOf = {}; field.forEach((d, i) => { slotOf[d.pid] = slots[(i * 5 + 2) % 12]; });
+  const cart = (d, cls, extra) => {
+    const [x, y] = slotOf[d.pid];
+    return '<div class="bump51cart ' + cls + '" data-c51-cart="' + d.pid + '" style="left:' + x + '%;top:' + y + '%;--lc:' +
+      (isNearBlack(tcolor(d.pid)) ? '#cfd4dc' : tcolor(d.pid)) + ';">' + (extra || '') +
+      '<span class="emo51">🛺</span>' + face34(d.pid, 5.2) +
+      '<span class="nm51">' + esc(sname(d.pid)) + '</span>' +
+      '<span class="net51">' + d.net + '</span></div>';
+  };
+  // elimination waves, worst net first; the runner-up goes last
+  const waves = [field.slice(8), field.slice(4, 8), field.slice(2, 4), field.slice(1, 2)];
+  const outSet = new Set();
+  const layer = (beat, justOut, winnerPid, caption) => {
+    const carts = field.map(d => {
+      if (String(d.pid) === String(winnerPid))
+        return cart(d, 'win51', '<span class="crown51">👑</span>');
+      if (outSet.has(d.pid))
+        return cart(d, 'out51' + (justOut.includes(d.pid) ? ' just51' : ''),
+          justOut.includes(d.pid) ? '<span class="boom51">💥</span>' : '');
+      return cart(d, '');
+    }).join('');
+    return '<div class="' + (beat ? 'bt ' : '') + 'bump51layer" data-c51-layer="' + beat + '"' +
+      (beat ? ' data-b="' + beat + '"' : '') + ' style="z-index:' + (beat + 1) + ';">' + carts +
+      (caption ? '<div class="bump51cap">' + caption + '</div>' : '') + '</div>';
+  };
+  const layers = [layer(0, [], null,
+    '<div class="p29serif" style="font-weight:900;font-size:var(--t-sub);">🛺 Twelve carts. One prize.</div>')];
+  waves.forEach((wave, wi) => {
+    wave.forEach(d => outSet.add(d.pid));
+    const last = wi === waves.length - 1;
+    layers.push(layer(wi + 1, wave.map(d => d.pid), last ? real.pid : null,
+      last
+        ? '<div class="p29serif" style="font-weight:900;font-size:var(--t-num);color:var(--gold);">🏆 ' +
+          esc(pname(real.pid)).toUpperCase() + ' — NET ' + real.net + '</div>' +
+          '<div><span class="pill" style="font-size:var(--t-body);">' +
+          (inel ? 'LAST CART STANDING' : '🏆 PRIZE WINNER — THE LOW NET OF THE NIGHT') + '</span></div>'
+        : '<div class="p29serif" style="font-weight:900;font-size:var(--t-sub);">💥 ' +
+          wave.map(d => esc(sname(d.pid)) + ' ' + d.net).join(' · ') + ' — bumped out</div>'));
+  });
   if (inel) {
-    const wonNight = lowNetWinNight32(night, real.pid);
-    out.push({ ch: CH, fx: 'confetti', fxCols: [tcolor(prize.pid), '#ffd75e'], snd: SND.first, html:
-      p29bg() + '<div class="kick">' + CH + ' · The Prize</div>' +
-      '<div style="display:flex;align-items:center;justify-content:center;gap:2.4cqmin;margin-top:2.2cqmin;opacity:.55;filter:grayscale(1);">' + face(real.pid, false, true) +
-      '<div style="text-align:left;"><div style="font-weight:900;font-size:var(--t-lead);">' + esc(pname(real.pid)) + ' — net ' + real.net + '</div>' +
-      '<div class="sub" style="font-size:var(--t-body);">He took the Low Net prize on Night ' + wonNight + '.</div></div></div>' +
-      '<div style="font-size:var(--t-num);margin:1cqmin 0;">⬇️</div>' +
-      '<div class="verdict38">' + face(prize.pid, true) + '</div>' +
-      '<div class="p29serif" style="font-weight:900;font-size:var(--t-title);color:var(--gold);margin-top:.6cqmin;">NET ' + prize.net + '</div>' +
-      '<div style="margin-top:1cqmin;"><span class="pill" style="font-size:var(--t-body);">🏆 PRIZE WINNER</span></div>' +
-      '<span style="display:none;" data-c32-passdown="' + prize.pid + '"></span>' });
+    // the next-best eligible cart rolls back in and bumps the winner out
+    outSet.delete(prize.pid); outSet.add(real.pid);
+    const carts = field.map(d => {
+      if (String(d.pid) === String(prize.pid)) return cart(d, 'win51', '<span class="crown51">👑</span>');
+      if (String(d.pid) === String(real.pid)) return cart(d, 'out51 just51', '<span class="boom51">💥</span>');
+      return cart(d, 'out51');
+    }).join('');
+    layers.push('<div class="bt bump51layer" data-c51-layer="5" data-b="5" style="z-index:6;" data-c32-passdown="' + prize.pid + '">' + carts +
+      '<div class="bump51cap">' +
+      '<div class="p29serif" style="font-weight:900;font-size:var(--t-num);color:var(--gold);">💥 ' +
+      esc(sname(prize.pid)).toUpperCase() + ' BUMPS HIM OUT — NET ' + prize.net + '</div>' +
+      '<div class="sub" style="font-size:var(--t-body);">' + esc(pname(real.pid)) +
+      ' took the Low Net prize on Night ' + wonNight + '.</div>' +
+      '<div style="margin-top:.6cqmin;"><span class="pill" style="font-size:var(--t-body);">🏆 PRIZE WINNER</span></div></div></div>');
   }
-  return out;
+  const bs = { 1: SND.bump51, 2: SND.bump51, 3: SND.elimCart, 4: SND.first };
+  if (inel) bs[5] = SND.cheer;
+  return [
+    { ch: CH, snd: SND.cartRace, html:
+      p29bg() +
+      '<div style="font-size:var(--t-big);line-height:1.1;">🛺💥🛺</div>' +
+      '<h2 class="p29serif" style="font-size:var(--t-disp);">Low Net</h2>' +
+      '<div class="p29serif" style="font-size:var(--t-sub);color:var(--gold);font-style:italic;">Bumper carts. Last cart standing takes the prize.</div>' },
+    { ch: CH, enterSnd: SND.cartRace, beatSnd: bs, fx: 'confetti',
+      fxCols: [tcolor(prize.pid), '#ffd75e'],
+      bump51: { order: field.map(d => ({ pid: d.pid, net: d.net })) },
+      html:
+      '<div class="bump51wrap" data-c51-bumper="1" data-c32-real="' + real.pid + '" data-c32-prize="' + prize.pid +
+      '" data-c51-order="' + field.map(d => d.pid + ':' + d.net).join(',') + '">' +
+      p29bg() + '<div class="kick">' + CH + ' · Bumper Carts</div>' +
+      '<h2 class="p29serif" style="font-size:var(--t-title);">⛳ Low Net — Bumper Carts</h2>' +
+      '<div class="bump51">' + layers.join('') + '</div>' +
+      '</div>' }
+  ];
 }
 
 /* ---------- D · Act IV: the special achievements, enlarged ---------- */
@@ -6124,6 +6316,7 @@ function later30(fn, ms) { autoTimers30.push(setTimeout(fn, ms)); }
 function startAuto30(s, dir) {
   if (s.race) startRace30(s, dir);
   else if (s.tally) startTally30(s, dir);
+  else if (s.sim51) startSim51(s, dir);
   else if (s.flip35) startFlip35(s, dir);
   else if (s.skins35) startSkins35(s, dir);
   else if (s.bracket42) { drawBracket42(); later30(drawBracket42, 560); } // CYCLE 42 — draw once now, again once the slide-in settles
@@ -6162,6 +6355,35 @@ function startFlip35(s, dir) {
     if (k < last) later30(() => { if (cur.slides[cur.i] !== s) return; showFront(k + 1); setRot((2 * k + 2) * 180, true); }, 350 + (k + 1) * C.stepMs - 300);
   });
   later30(() => { if (cur.slides[cur.i] === s) fin(true); }, C.totalMs);
+}
+/* CYCLE 51 — the simulation counter: starts slow, ramps up.
+   value = 10,000 * (t/T)^2.2 (ease-in), ticking faster as it climbs,
+   landing exactly on 10,000. A press finishes it instantly;
+   stepping back onto it lands it complete. */
+function startSim51(s, dir) {
+  const el = slidesEl.querySelector('[data-c51-simcount]');
+  const total = s.sim51.total, T = s.sim51.totalMs;
+  const fmtN = v => 'Simulation… ' + Math.round(v).toLocaleString('en-US') + ' of 10,000';
+  const fin = celebrate => {
+    if (el) el.textContent = fmtN(total);
+    s._autoDone = true; autoFinish30 = null;
+    window.__sim51 = { doneAt: performance.now(), value: total };
+    if (celebrate) playSnd(SND.highScore);
+  };
+  if (dir < 0 || RM || !el) { fin(false); return; }
+  autoFinish30 = () => fin(true);
+  const t0 = performance.now();
+  let lastTick = 0;
+  const step = now => {
+    if (cur.slides[cur.i] !== s || s._autoDone) return;
+    const k = Math.min(1, (now - t0) / T);
+    const v = total * Math.pow(k, 2.2);
+    el.textContent = fmtN(v);
+    if (v - lastTick >= 500 && k < 1) { lastTick = v; synth('tick51'); }
+    if (k < 1) requestAnimationFrame(step); else fin(true);
+  };
+  requestAnimationFrame(step);
+  later30(() => { if (cur.slides[cur.i] === s && !s._autoDone) fin(true); }, T + 900);
 }
 function startRace30(s, dir) {
   const root = slidesEl.querySelector('.r30');
@@ -6246,6 +6468,7 @@ function deckFor(night) {
   out.push(...sHoneyPot34(night));
   out.push(...sDrivers46(night));
   const kf34 = sKampioenFinale34(night); if (kf34) out.push(kf34);
+  out.push(...sDriversChart51(night)); // CYCLE 51 — flip back to the champion chart, then 3, then 2
   out.push(...sTeamReveal47(night));
   out.push(...sPhotoFinish46(night));
   out.push(...sOdds49(night));
@@ -6352,6 +6575,20 @@ const SND = {
      match-play introduction slide. */
   cash:    { file: F('cash-register.mp3'), vol: .9 },
   rumble:  { file: F('lets-get-ready-to-rumble.mp3'), vol: .9 },
+  /* CYCLE 51 — sound focus (Ron's Iteration 6). Existing library
+     files only: cart-race + golfclap + third-place join the embedded
+     set (they were already in the repo Sounds/ library); player-
+     eliminated and new-high-score were embedded but never assigned.
+     Bump/tick/rev are WebAudio synth utility sounds, the established
+     pattern for utility SFX (disclosed in the ledger). */
+  cartRace:{ file: F('cart-race-14sec.mp3'), vol: .5 },
+  golfClap:{ file: F('golfclap.mp3'), vol: .8 },
+  third:   { file: F('road-rash-64-third-place.mp3'), vol: .85 },
+  elimCart:{ file: F('player-eliminated.mp3'), vol: .9 },
+  highScore:{ file: F('new-high-score-arcade-5sec.mp3'), vol: .8 },
+  bump51:  { synth: 'bump51' },
+  tick51:  { synth: 'tick51' },
+  rev51:   { synth: 'rev51' },
 };
 const AWARD_SND = {
   metronome: SND.open, fastStart: SND.sunshine || { file: F('walking-on-sunshine-7sec.mp3'), vol: .6 },
@@ -6375,6 +6612,7 @@ const AWARD_SND = {
   bangoBandit: SND.fairy, bongoBoss: SND.honey, ballKeeper: SND.easy12, bogeyTrain: SND.fail,
   openingAct: SND.sparkle, diplomat: SND.easy12, treasureHunter: SND.cash,
   architect: SND.open, safeCracker: SND.honey,
+  turnTerror: SND.whoosh, scavenger: SND.hop, dentist: SND.fail, escapeArtist: SND.fairy,
 };
 /* CYCLE 16 · I4 — TEAM WALKUPs are read from Ron's own slot assignments
    (DATA.sounds.slots, 'TEAM WALKUP:<teamId>') and honoured only when the
@@ -6402,6 +6640,15 @@ function synth(name) {
     else if (name === 'sad') { tone(392, null, 0, .4, 'triangle', .09); tone(311, null, .32, .75, 'triangle', .09); }
     else if (name === 'crowd_ooh') { [523, 659, 784].forEach(fr => tone(fr, fr * 1.012, 0, 1.1, 'sine', .04)); }
     else if (name === 'pulse') { for (let i = 0; i < 3; i++) tone(57, null, i * .85, .55, 'sine', .15); }
+    else if (name === 'bump51') { tone(150, 55, 0, .28, 'triangle', .22); tone(90, 45, .05, .34, 'sine', .2);
+      const b = ctx.createBuffer(1, ctx.sampleRate * .18, ctx.sampleRate), d = b.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length);
+      const src = ctx.createBufferSource(); src.buffer = b;
+      const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 900;
+      const g = ctx.createGain(); g.gain.setValueAtTime(.16, t); g.gain.linearRampToValueAtTime(0, t + .18);
+      src.connect(f); f.connect(g); g.connect(ctx.destination); src.start(t); }
+    else if (name === 'tick51') { tone(1568, null, 0, .07, 'square', .045); }
+    else if (name === 'rev51') { tone(70, 220, 0, .7, 'sawtooth', .07); tone(105, 330, .08, .62, 'square', .04); }
   } catch (e) {}
 }
 function playSnd(s) {
@@ -6812,6 +7059,7 @@ function dwellFor(s) {
   if (!s) return 9000;
   if (s.race) return s._autoDone ? 5000 : s.race.totalMs + 600;
   if (s.skins35) return -1; // CYCLE 48 — director holds on skins; Ron advances hole by hole
+  if (s.sim51) return s._autoDone ? 6000 : s.sim51.totalMs + 600;
   if (s.flip35) return s._autoDone ? 6000 : s.flip35.totalMs + 600;
   if (s.tally) return s._autoDone ? 6000 : s.tally.totalMs + 600;
   if (s.hold) return -1;
@@ -6877,7 +7125,7 @@ try { const DC = dataCheck(); const el = document.querySelector('#dataCheck'); i
 (function () {
   var API_KEY = 'AIzaSyBNc104mTZIwHbg4tYUhYNv3n2GS6Z1Ijo';
   var BASE = 'https://firestore.googleapis.com/v1/projects/dutchcup/databases/(default)/documents/leagues/dutch-cup-2024/data';
-  var CLIP_FILES = ['masters-theme-14sec.mp3','eye-of-the-tiger.mp3','golf-hit.mp3','you-win.mp3','cheering-5sec.mp3','god-save-the-king-50sec.MP3','ikoliks_aj-intro-outro-introduction-music-562831.mp3','Easy-12sec.mp3.MP3','Easy-31sec.mp3.MP3','new-high-score-arcade-5sec.mp3','T-Rex Roar-4sec.mp3','nfl-theme-song-22sec.mp3','ice-ice-baby.mp3','never-surrender.mp3','whoosh-wind.mp3','walking-on-sunshine-7sec.mp3','RollerCoasterSound-53sec.mp3','ctp-background-kevin-macleod.mp3','All-I-do-is-win.mp3','Straight-down-the-middle-full-155sec.mp3','dutch-anthem-f1-podium (1).mp3','camera_zLdd1zp.mp3','sound-frogger-hop.wav','magic-fairy.mp3','player-eliminated.mp3','road-rash-64-first-place-5sec.mp3','road-rash-64-second-place.mp3','priceisrightfail-sound-5sec.mp3','its-not-easy-being-green.mp3','PhotocopierSound-23sec.mp3','the-old-man-down-the-road-40sec.mp3','cash-register.mp3','lets-get-ready-to-rumble.mp3'];
+  var CLIP_FILES = ['masters-theme-14sec.mp3','eye-of-the-tiger.mp3','golf-hit.mp3','you-win.mp3','cheering-5sec.mp3','god-save-the-king-50sec.MP3','ikoliks_aj-intro-outro-introduction-music-562831.mp3','Easy-12sec.mp3.MP3','Easy-31sec.mp3.MP3','new-high-score-arcade-5sec.mp3','T-Rex Roar-4sec.mp3','nfl-theme-song-22sec.mp3','ice-ice-baby.mp3','never-surrender.mp3','whoosh-wind.mp3','walking-on-sunshine-7sec.mp3','RollerCoasterSound-53sec.mp3','ctp-background-kevin-macleod.mp3','All-I-do-is-win.mp3','Straight-down-the-middle-full-155sec.mp3','dutch-anthem-f1-podium (1).mp3','camera_zLdd1zp.mp3','sound-frogger-hop.wav','magic-fairy.mp3','player-eliminated.mp3','road-rash-64-first-place-5sec.mp3','road-rash-64-second-place.mp3','priceisrightfail-sound-5sec.mp3','its-not-easy-being-green.mp3','PhotocopierSound-23sec.mp3','the-old-man-down-the-road-40sec.mp3','cash-register.mp3','lets-get-ready-to-rumble.mp3','cart-race-14sec.mp3','golfclap.mp3','road-rash-64-third-place.mp3'];
   var bootEl = document.getElementById('dcBoot');
   function bootError(msg) {
     if (!bootEl) return;
