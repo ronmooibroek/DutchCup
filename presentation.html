@@ -711,6 +711,34 @@
   .mc49name{font-weight:900;font-size:var(--t-cap);margin-top:.7cqmin;text-align:center;line-height:1.15;}
   .mc49fav{outline:.45cqmin solid var(--gold);outline-offset:.3cqmin;}
   @media (prefers-reduced-motion: reduce){ .mc49fill,.mc49fill:before{animation:none;} }
+
+  /* ===== CYCLE 50 · THE GREAT RACE, ITERATION 5 =====
+     Ron: "Odds screen works but lets use the team icons to show the
+     iterations running graphic." The Monte Carlo towers now fill as a
+     mosaic of the team's own crest icons, and crest tokens stream
+     down into each tower while the iterations run. No dot rain. */
+  .mc49tower{position:relative;overflow:visible;}
+  .mc49fill{position:absolute;left:0;right:0;bottom:0;overflow:hidden;
+    transform:none;animation:mc50rise 3.2s var(--ease-out) both;}
+  .mc49fill:before{content:none;animation:none;}
+  @keyframes mc50rise{from{clip-path:inset(100% 0 0 0);}to{clip-path:inset(0 0 0 0);}}
+  .mc50mosaic{position:absolute;left:0;right:0;bottom:0;height:34cqmin;
+    display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(8,1fr);
+    gap:.4cqmin;padding:.5cqmin;box-sizing:border-box;}
+  .mc50icon{width:100%;height:100%;object-fit:cover;border-radius:.8cqmin;
+    box-shadow:0 0 0 .22cqmin rgba(255,255,255,.55),0 .5cqmin 1.2cqmin rgba(0,0,0,.45);
+    display:flex;align-items:center;justify-content:center;font-weight:900;color:#fff;}
+  .mc50token{position:absolute;top:0;width:4.8cqmin;height:4.8cqmin;z-index:3;
+    object-fit:cover;border-radius:1.1cqmin;pointer-events:none;
+    box-shadow:0 0 0 .3cqmin rgba(255,255,255,.8),0 1cqmin 2.4cqmin rgba(0,0,0,.55);
+    display:flex;align-items:center;justify-content:center;font-weight:900;color:#fff;
+    animation:mc50fly 2.9s linear 2 forwards;opacity:0;}
+  @keyframes mc50fly{
+    0%{transform:translateY(-13cqmin) rotate(-14deg) scale(.85);opacity:0;}
+    12%{opacity:1;}
+    78%{opacity:1;}
+    100%{transform:translateY(var(--land,20cqmin)) rotate(10deg) scale(1);opacity:0;}}
+  @media (prefers-reduced-motion: reduce){ .mc49fill,.mc50token{animation:none;} .mc50token{display:none;} }
 </style>
 </head>
 <body>
@@ -1217,7 +1245,9 @@ function weekLeaders(night) {
 /* CYCLE 49 — twelve new Special Achievements (Ron's Iteration 4:
    "make up more Achievement awards and keep adding them in").
    Helpers first; entries are interleaved through FUN_AWARDS so the
-   rotation surfaces them across nights, not in one cameo block. */
+   rotation surfaces them across nights, not in one cameo block.
+   CYCLE 50 adds five more (pool 37 -> 42), same interleaving:
+   openingAct, diplomat, treasureHunter, architect, safeCracker. */
 const H49 = {
   gross: (d, round) => ((round.players[d.pid] || {}).scores) || [],
   firstBirdie: (d, round) => { const sc = H49.gross(d, round); for (let i = 0; i < 18; i++) if (sc[i] != null && sc[i] !== '' && sc[i] < round.pars[i]) return i + 1; return 0; },
@@ -1238,6 +1268,7 @@ const FUN_AWARDS = [
   { key: 'firstBlood', emo: '🩸', ttl: 'FIRST BLOOD', metric: (d, round) => { const h = H49.firstBirdie(d, round); return h ? 19 - h : 0; }, fmt: (d, round) => 'First gross birdie of the day — hole ' + H49.firstBirdie(d, round) + ', before anyone else drew blood' },
   { key: 'iceMan', emo: '🧊', ttl: 'ICE MAN', metric: d => -d.last3Net, fmt: d => 'Net ' + d.last3Net + ' over the last three holes' },
   { key: 'fastStart', emo: '🚀', ttl: 'FAST STARTER', metric: d => -d.frontNet, fmt: d => 'Front nine in net ' + d.frontNet },
+  { key: 'openingAct', emo: '🎭', ttl: 'THE OPENING ACT', metric: (d, round) => 10 - ((d.nets[0] - round.pars[0]) + (d.nets[1] - round.pars[1]) + (d.nets[2] - round.pars[2])), fmt: (d, round) => { const diff = (d.nets[0] - round.pars[0]) + (d.nets[1] - round.pars[1]) + (d.nets[2] - round.pars[2]); return 'Net ' + fmtNP(diff) + ' through three holes — the show started with him'; } },
   { key: 'closer', emo: '🎬', ttl: 'THE CLOSER', metric: d => -d.backNet, fmt: d => 'Back nine in net ' + d.backNet },
   { key: 'lastLaugh', emo: '😂', ttl: 'THE LAST LAUGH', metric: (d, round) => { const sc = H49.gross(d, round), diff = round.pars[17] - (d.nets[17] || 99); return diff > 0 ? diff * 10 + (round.pars[17] - (sc[17] || round.pars[17])) : 0; }, fmt: (d, round) => 'Net ' + d.nets[17] + ' on the last hole — walked off laughing' },
   { key: 'bigBird', emo: '🦅', ttl: 'BIG BIRD', metric: d => d.gb * 2 + d.ge * 3, fmt: d => d.gb + ' birdies' + (d.ge ? ' and ' + d.ge + ' eagle' + (d.ge > 1 ? 's' : '') : '') + ' (gross)' },
@@ -1248,11 +1279,15 @@ const FUN_AWARDS = [
   { key: 'vulture', emo: '🦅', ttl: 'THE VULTURE', metric: (d, round) => { const n = DATA.rounds.indexOf(round) + 1; return RC(n).skinsLog.filter(l => l.winner === d.pid && l.hole >= 16).length; }, fmt: (d, round) => { const n = DATA.rounds.indexOf(round) + 1; const hs = RC(n).skinsLog.filter(l => l.winner === d.pid && l.hole >= 16).map(l => l.hole); return 'Circled late and struck — skins on ' + hs.map(h => 'hole ' + h).join(' and '); } },
   { key: 'bankRobber', emo: '🏦', ttl: 'THE BANK ROBBER', metric: (d, round) => { const w = H49.skinsPot(d, round); return w && w.pot >= 2 ? w.pot : 0; }, fmt: (d, round) => { const w = H49.skinsPot(d, round); return 'Took the biggest skins pot — ' + w.pot + ' skins on hole ' + w.hole; } },
   { key: 'streak', emo: '🔥', ttl: 'THE STREAK', metric: d => d.bestStreak, fmt: d => d.bestStreak + ' holes in a row at net par or better' },
+  { key: 'diplomat', emo: '🤝', ttl: 'THE DIPLOMAT', metric: (d, round) => { const t = RC(DATA.rounds.indexOf(round) + 1).tieCounts[d.pid] || 0; return t >= 3 ? t : 0; }, fmt: (d, round) => { const t = RC(DATA.rounds.indexOf(round) + 1).tieCounts[d.pid] || 0; return 'Shared the low net on ' + t + ' holes — nobody could shake him, he shook nobody'; } },
   { key: 'collector', emo: '🧺', ttl: 'THE COLLECTOR', metric: d => { const n = H49.cats(d); return n >= 3 ? n : 0; }, fmt: d => 'Scored in ' + H49.cats(d) + ' of the five extra games — B’s, pins, balls, Extra 9, skins' },
+  { key: 'treasureHunter', emo: '🪙', ttl: 'THE TREASURE HUNTER', metric: d => { const v = d.bbbPts + d.ctpPts + d.ballPts + d.e9Pts + d.skinsPts; return v >= 8 ? v : 0; }, fmt: d => fmt(d.bbbPts + d.ctpPts + d.ballPts + d.e9Pts + d.skinsPts) + ' points dug out of the extra games — B’s, pins, balls, Extra 9 and skins' },
   { key: 'bomber', emo: '💣', ttl: 'THE BOMBER', metric: (d, round) => { let n = 0; for (let i = 0; i < 18; i++) { if (round.pars[i] === 5 && (d.nets[i] + strokesOn(d.hcp, round.sis[i])) <= 4) n++; } return n; }, fmt: (d, round) => { let n = 0; for (let i = 0; i < 18; i++) { if (round.pars[i] === 5 && (d.nets[i] + strokesOn(d.hcp, round.sis[i])) <= 4) n++; } return 'Birdied ' + n + ' of the par 5s — the long holes feared him'; } },
   { key: 'bounceBack', emo: '↩️', ttl: 'THE BOUNCE-BACK', metric: (d, round) => { let n = 0; for (let i = 0; i < 17; i++) { if (d.nets[i] - round.pars[i] >= 2 && d.nets[i + 1] - round.pars[i + 1] <= -1) n++; } return n; }, fmt: (d, round) => { let n = 0; for (let i = 0; i < 17; i++) { if (d.nets[i] - round.pars[i] >= 2 && d.nets[i + 1] - round.pars[i + 1] <= -1) n++; } return 'Followed a mess with a birdie, ' + n + ' time' + (n > 1 ? 's' : '') + ' — no memory, all nerve'; } },
   { key: 'rock', emo: '🪨', ttl: 'THE ROCK', metric: d => 20 - d.cats.dbl * 2 - d.cats.bog, fmt: d => 'Only ' + d.cats.dbl + ' blow-up holes all day — steady as granite' },
+  { key: 'architect', emo: '📐', ttl: 'THE ARCHITECT', metric: (d, round) => { const sc = H49.gross(d, round); const n = sc.filter((g, i) => g === round.pars[i]).length; return n >= 4 ? n : 0; }, fmt: (d, round) => { const sc = H49.gross(d, round); const n = sc.filter((g, i) => g === round.pars[i]).length; return n + ' gross pars — drawn to the blueprint, hole after hole'; } },
   { key: 'undertaker', emo: '⚰️', ttl: 'THE UNDERTAKER', metric: (d, round) => 100 - H49.hardest(d, round).diff, fmt: (d, round) => { const h = H49.hardest(d, round); return 'Net ' + h.net + ' on the six hardest holes (par ' + h.par + ') — buried the tough ones'; } },
+  { key: 'safeCracker', emo: '🔐', ttl: 'THE SAFE CRACKER', metric: (d, round) => { const i = round.sis.indexOf(1); const diff = round.pars[i] - d.nets[i]; return diff > 0 ? diff * 10 + (round.pars[i] - H49.gross(d, round)[i]) : 0; }, fmt: (d, round) => { const i = round.sis.indexOf(1); return 'Net ' + d.nets[i] + ' on hole ' + (i + 1) + ', the hardest hole on the card — cracked it wide open'; } },
   { key: 'pinMagnet', emo: '🧲', ttl: 'PIN MAGNET', metric: d => d.ctp, fmt: d => d.ctp + ' closest-to-the-pin win' + (d.ctp > 1 ? 's' : '') + ' — the flags owe him rent' },
   { key: 'bingoBaron', emo: '🚩', ttl: 'THE BINGO BARON', metric: d => d.bbb.bingo >= 3 ? d.bbb.bingo : 0, fmt: d => d.bbb.bingo + ' Bingos — first on the green, again and again' },
   { key: 'honeyPot', emo: '🍯', ttl: 'HONEY POT', metric: d => (d.bbb.bingo > 0 && d.bbb.bango > 0 && d.bbb.bongo > 0) ? d.bbb.total : -1, fmt: d => 'Won all three B’s — the full honey pot' },
@@ -1388,6 +1423,11 @@ const CRIT45 = {
   bongoBoss: 'Most Bongos — first in the hole. Needs at least 3.',
   ballKeeper: 'Most balls still in hand at the end — at least 2 left.',
   bogeyTrain: 'The longest run of net bogeys or worse — at least 4 holes in a row.',
+  openingAct: 'Lowest net score against par over the first three holes.',
+  diplomat: 'Shared the low net on the most holes — at least 3 tied holes.',
+  treasureHunter: 'Most points from the extra games — B’s, pins, balls, Extra 9 and skins combined. Needs at least 8.',
+  architect: 'Most gross pars on the card — at least 4.',
+  safeCracker: 'A net birdie or better on the hardest hole on the card (stroke index 1).',
   par3: 'Lowest net total across the par 3s.',
   par4: 'Lowest net total across the par 4s.',
   par5: 'Lowest net total across the par 5s.',
@@ -4348,7 +4388,10 @@ function sTeamReveal47(night) {
    odds of winning." Ten thousand simulated finishes rain into six
    towers that grow to each team's exact win share (the seeded
    winOdds engine, untouched — values identical to the old chips);
-   the presenter then rolls the percentages out weakest to favourite,
+   CYCLE 50 (Ron's Iteration 5): the iterations-running graphic uses
+   the TEAM ICONS — crest tokens stream into each tower and the fill
+   is a mosaic of that team's crests, no generic dot rain. The
+   presenter then rolls the percentages out weakest to favourite,
    one click each, movement against yesterday riding along. Night 1
    has no yesterday, so no movement chips. The final night skips the
    screen — the Cup is decided and the champions slide is the reveal.
@@ -4365,17 +4408,34 @@ function sOdds49(night) {
   const beatOf = {}; order.forEach((ti, i) => { beatOf[ti] = i + 1; });
   const fav = order[order.length - 1];
   const maxOdds = Math.max.apply(null, DATA.teams.map((tm, ti) => oddsNow[ti] || 0)) || 1;
+  const icon50 = (tm, cls, style) => {
+    const src = tm.logo || TEAM_LOGOS[String(tm.id)];
+    if (src) return '<img class="' + cls + '" src="' + src + '" alt="" style="' + style + '">';
+    return '<span class="' + cls + '" style="background:' + (isNearBlack(tm.color) ? '#5a6270' : tm.color) + ';' + style + '">' + esc(initials(tm.name)) + '</span>';
+  };
   const cols = DATA.teams.map((tm, ti) => {
     const v = oddsNow[ti] || 0, from = oddsPrev ? (oddsPrev[ti] || 0) : null;
     const d = from == null ? null : Math.round((v - from) * 10) / 10;
     const mv = d == null ? '' : d > 0.05 ? '<span style="color:#7ee787;">▲ ' + d.toFixed(1) + '</span>'
       : d < -0.05 ? '<span style="color:#ff9c9c;">▼ ' + Math.abs(d).toFixed(1) + '</span>' : '<span style="color:var(--dim);">— flat</span>';
     const h = Math.max(2.5, v / maxOdds * 100);
+    // CYCLE 50 — the fill is a 4x8 mosaic of the team's own crests
+    // (32 icons per tower, revealed bottom-up by the rise clip), and
+    // nine crest tokens per team stream down into the tower while
+    // the iterations run. Node cap: 6 x (32 + 9) = 246 small images,
+    // six cached sources — smooth on iPad.
+    const mosaic = '<div class="mc50mosaic" data-c50-mosaic="' + ti + '">' +
+      Array.from({ length: 32 }, () => icon50(tm, 'mc50icon', '')).join('') + '</div>';
+    const land = (34 * (1 - h / 100)).toFixed(1);
+    const tokens = Array.from({ length: 9 }, (x, k) =>
+      icon50(tm, 'mc50token', 'left:' + (4 + (k % 4) * 24) + '%;--land:' + land + 'cqmin;animation-delay:' +
+        (k * 0.32 + ti * 0.07).toFixed(2) + 's;')).join('');
     return '<div class="mc49col">' +
       '<div class="bt" data-b="' + beatOf[ti] + '" data-c49-odds="' + ti + '" data-c49-odds-val="' + v + '"' +
       (from != null ? ' data-c49-odds-from="' + from + '"' : '') + '>' +
       '<div class="mc49pct">' + fmtOdds34(v) + '</div><div class="mc49mv">' + mv + '</div></div>' +
-      '<div class="mc49tower' + (ti === fav ? ' mc49fav' : '') + '"><div class="mc49fill" style="height:' + h.toFixed(1) + '%;background:' + (isNearBlack(tm.color) ? '#cfd4dc' : tm.color) + ';"></div></div>' +
+      '<div class="mc49tower' + (ti === fav ? ' mc49fav' : '') + '" data-c50-tower="' + ti + '">' + tokens +
+      '<div class="mc49fill" style="height:' + h.toFixed(1) + '%;background:' + (isNearBlack(tm.color) ? '#cfd4dc' : tm.color) + ';">' + mosaic + '</div></div>' +
       '<div style="margin-top:.8cqmin;">' + teamLogo(tm.id, 6.5) + '</div>' +
       '<div class="mc49name" style="color:' + txtCol40(tm.color) + ';">' + esc(tm.name) + '</div></div>';
   }).join('');
@@ -4386,7 +4446,7 @@ function sOdds49(night) {
     '<div class="kick" style="margin-top:1.4cqmin;">The Finale · Win Odds · Night ' + night + '</div>' +
     '<h2 class="p29serif" style="font-size:var(--t-title);">🎲 10,000 Finishes</h2>' +
     '<div class="sub" style="font-size:var(--t-body);">Who wins the Cup?</div>' +
-    '<div class="mc49" data-c49-montecarlo="1">' + cols + '</div>' +
+    '<div class="mc49" data-c49-montecarlo="1" data-c50-icons="1">' + cols + '</div>' +
     '<div class="bt" data-b="7" style="text-align:center;margin-top:1.8cqmin;width:100%;">' +
     '<div class="p29serif" style="font-weight:900;font-size:var(--t-num);color:var(--gold);">' +
     esc(DATA.teams[fav].name).toUpperCase() + ' — ' + fmtOdds34(oddsNow[fav] || 0) + ' TO LIFT THE CUP</div></div>' }];
@@ -4719,6 +4779,24 @@ function awardEvidence29(key, d, round, c) {
     return statBlocks29([{ v: d.balls, l: 'BALLS STILL IN HAND', hot: true }, { v: d.ballPts, l: 'BALL POINTS BANKED' }]);
   if (key === 'bogeyTrain') { const r = H49.bogeyRun(d, round);
     if (r.len) return holeChips29(d.nets.slice(r.start, r.start + r.len).map((n, k) => ({ m: n, s: 'HOLE ' + (r.start + k + 1) + ' · NET', hot: true }))); }
+  /* CYCLE 50 — evidence for the five new Special Achievements. */
+  if (key === 'openingAct')
+    return holeChips29([0, 1, 2].map(i => ({ m: d.nets[i], s: 'HOLE ' + (i + 1) + ' · NET', hot: d.nets[i] < pars[i] }))) +
+      statBlocks29([{ v: fmtNP((d.nets[0] - pars[0]) + (d.nets[1] - pars[1]) + (d.nets[2] - pars[2])), l: 'NET TO PAR · FIRST THREE', hot: true }]);
+  if (key === 'diplomat') { const t = c.tieCounts[d.pid] || 0;
+    return statBlocks29([{ v: t, l: 'HOLES SHARING THE LOW NET', hot: true }, { v: fmt(d.skins), l: 'SKINS BANKED' }]); }
+  if (key === 'treasureHunter')
+    return statBlocks29([{ v: fmt(d.bbbPts), l: 'B’S', hot: d.bbbPts > 0 }, { v: fmt(d.ctpPts), l: 'PINS', hot: d.ctpPts > 0 },
+      { v: fmt(d.ballPts), l: 'BALLS', hot: d.ballPts > 0 }, { v: fmt(d.e9Pts), l: 'EXTRA 9', hot: d.e9Pts > 0 },
+      { v: fmt(d.skinsPts), l: 'SKINS', hot: d.skinsPts > 0 },
+      { v: fmt(d.bbbPts + d.ctpPts + d.ballPts + d.e9Pts + d.skinsPts), l: 'THE HAUL', hot: true }]);
+  if (key === 'architect') { const items = [];
+    scores.forEach((g, i) => { if (g === pars[i]) items.push({ m: g, s: 'HOLE ' + (i + 1) + ' · PAR', hot: true }); });
+    if (items.length && items.length <= 12) return holeChips29(items);
+    return statBlocks29([{ v: items.length, l: 'GROSS PARS', hot: true }]); }
+  if (key === 'safeCracker') { const i = round.sis.indexOf(1);
+    return holeChips29([{ m: scores[i], s: 'HOLE ' + (i + 1) + ' · PAR ' + pars[i] + ' · SI 1', hot: true }]) +
+      statBlocks29([{ v: d.nets[i], l: 'NET ON THE HARDEST HOLE', hot: true }, { v: fmtNP(d.nets[i] - pars[i]), l: 'NET TO PAR' }]); }
   if (key === 'par3' || key === 'par4' || key === 'par5') {
     const p = +key.slice(3), items = [];
     pars.forEach((pp, i) => { if (pp === p) items.push({ m: fmtNP(d.nets[i] - p), s: 'HOLE ' + (i + 1), hot: d.nets[i] < p }); });
@@ -6295,6 +6373,8 @@ const AWARD_SND = {
   firstBlood: SND.skins, lastLaugh: SND.cheer, gambler: SND.whoosh, flatline: SND.easy12,
   bankRobber: SND.cash, collector: SND.sparkle, undertaker: SND.elim, bingoBaron: SND.hop,
   bangoBandit: SND.fairy, bongoBoss: SND.honey, ballKeeper: SND.easy12, bogeyTrain: SND.fail,
+  openingAct: SND.sparkle, diplomat: SND.easy12, treasureHunter: SND.cash,
+  architect: SND.open, safeCracker: SND.honey,
 };
 /* CYCLE 16 · I4 — TEAM WALKUPs are read from Ron's own slot assignments
    (DATA.sounds.slots, 'TEAM WALKUP:<teamId>') and honoured only when the
