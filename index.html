@@ -896,7 +896,7 @@
         // =====================================================================
         
         // App version (date-based: YYYY.MM.DD.N, bump N when multiple updates in one day)
-        const APP_VERSION = 'v2026.11.15.66';
+        const APP_VERSION = 'v2026.12.27.67'; /* C55 admin cleanup + theme picker */
         
         // Canonical tee names used across the whole system — courses, player defaults, handicap lookups.
         // Limited set so names match exactly across courses (USGA handicap math depends on exact tee
@@ -3380,16 +3380,12 @@
                 renderPlayerDetailPage();
             } else if (state.view === 'settings') {
                 renderSettings();
-            } else if (state.view === 'milestones') {
-                showMilestoneSettings();
+            } else if (state.view === 'themes' || state.view === 'milestones' || state.view === 'soundstudio' || state.view === 'soundtest') {
+                renderThemes55(); /* C55: Sound Studio + milestone settings retired */
             } else if (state.view === 'runsheet') {
                 showRunSheet(null);
             } else if (state.view.startsWith('runsheet-')) {
-                showRunSheet(state.view.replace('runsheet-', ''));
-            } else if (state.view === 'soundstudio') {
-                showSoundStudio();
-                if ((window.__soundLibrary || []).length === 0) window.loadSoundLibrary(true);
-            } else if (state.view === 'doctors') {
+                showRunSheet(state.view.replace('runsheet-', ''));            } else if (state.view === 'doctors') {
                 renderDoctors();
             } else if (state.view === 'roundDoctor') {
                 showRoundsDebug();
@@ -3400,10 +3396,7 @@
             } else if (state.view === 'historicDoctor') {
                 showHistoricDoctor();
             } else if (state.view === 'export') {
-                renderExport();
-            } else if (state.view === 'soundtest') {
-                renderSoundTest();
-            }
+                renderExport();            }
         };
 
         // Core navigation functions - defined early (after render)
@@ -3804,9 +3797,9 @@
                                 <div class="ts">Pick the storylines and the order they're told</div>
                             </button>
                         ` : ''}
-                        <button class="hx-tile indigo" onclick="openPresentationMode()" type="button">
-                            <div class="ic">📊</div><div class="tt">Presentation Mode</div>
-                            <div class="ts">The in-app show, built into the admin app</div>
+                        <button class="hx-tile indigo" onclick="navigate('themes')" type="button">
+                            <div class="ic">🎵</div><div class="tt">Player Themes</div>
+                            <div class="ts">Each man's walkup song — pick or upload</div>
                         </button>
                     </div>
                 </div>
@@ -3825,8 +3818,7 @@
                     <div class="hx-sec quiet">
                         <div class="hx-sec-h"><h2>🧰 Setup &amp; Care</h2><span>rarely touched — here when you need it</span></div>
                         <div class="hx-grid hx-g4">
-                            <button class="hx-tile" onclick="navigate('settings')" type="button"><div class="ic">⚙️</div><div class="tt">Scoring &amp; Settings</div><div class="ts">Point values · handicap method · milestones · access</div></button>
-                            <button class="hx-tile" onclick="navigate('soundstudio')" type="button"><div class="ic">🎚️</div><div class="tt">Sound Studio</div><div class="ts">Assign a sound to every moment — test files here too</div></button>
+                            <button class="hx-tile" onclick="navigate('settings')" type="button"><div class="ic">⚙️</div><div class="tt">Scoring &amp; Settings</div><div class="ts">Point values · handicap method · access</div></button>
                             <button class="hx-tile" onclick="navigate('doctors')" type="button"><div class="ic">🩺</div><div class="tt">Doctors</div><div class="ts">Diagnose &amp; repair rounds, scores and handicaps</div>${(() => { const h = computeDoctorHealth(); return h.total === 0
                                 ? '<span class="badge">✅ All clear</span>'
                                 : `<span class="badge warn">⚠️ ${h.total} to check</span>`; })()}</button>
@@ -5836,11 +5828,6 @@
                                     style="display:block;text-align:center;text-decoration:none;box-sizing:border-box;width:100%;margin-bottom:10px;background:linear-gradient(135deg, #d97706 0%, #f59e0b 100%);padding:12px;font-size:15px;font-weight:600;box-shadow:0 4px 12px rgba(217,119,6,0.3);">
                                 ▶ Nightly Presentation
                             </a>
-                            <button onclick="openPresentationMode()" 
-                                    class="btn-primary" 
-                                    style="width:100%;margin-bottom:16px;background:linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);padding:12px;font-size:15px;font-weight:600;box-shadow:0 4px 12px rgba(99,102,241,0.3);">
-                                📊 Presentation Mode
-                            </button>
                         ` : ''}
                         
                         ${eventRounds.length === 0 ? `
@@ -6954,12 +6941,6 @@ ${(() => {
                         </div>
                     ` : ''}
 
-                    <div style="margin-top:24px;border-top:2px solid #e5e7eb;padding-top:16px;">
-                        <h3 style="margin:0 0 6px;">🏅 Milestones</h3>
-                        <p style="color:#6b7280;font-size:13px;margin:0 0 12px;">Achievements worth stopping the room for. Each one crossed earns its own reveal slide in the show and can have its own sound in Sound Studio. Changes here save themselves — no need to tap Save.</p>
-                    </div>
-                </div>
-                ${window.milestoneCardsHTML()}
                 <div class="hx-savebar">
                     <button onclick="saveSettings()" class="btn-primary" style="flex:1;">💾 Save Settings</button>
                     <button onclick="resetSettings()" class="btn-secondary">🔄 Reset to Defaults</button>
@@ -7072,6 +7053,74 @@ ${(() => {
                 </div>
             `;
         };
+
+
+        /* C55 — Player Theme picker board (approved mockup). Replaces
+           Sound Studio: one job, each man's walkup song. Pick from the
+           library or upload a file (Firebase Storage); the assignment
+           saves to settings.soundSlots['PLAYER THEME:<pid>'] through
+           the existing mirror, and the nightly presentation reads it
+           on next load. Placeholder = the Cycle 54 library guess. */
+        const THEME_LIBRARY55 = [
+            ['eye-of-the-tiger.mp3','Eye of the Tiger'],['jump-around-13sec.mp3','Jump Around'],
+            ['mission-impossible-15sec.mp3','Mission: Impossible'],['All-I-do-is-win.mp3','All I Do Is Win'],
+            ['thunderstruck-26sec.mp3','Thunderstruck'],['gonna-fly-now-20sec.mp3','Gonna Fly Now'],
+            ['pink-panther-15sec.mp3','Pink Panther'],['cars-gary-numan-14sec.mp3','Cars'],
+            ['we-are-the-champions-22sec.mp3','We Are the Champions'],['knee-deep-15sec.mp3','Knee Deep'],
+            ['money-pink-floyd-20sec.mp3','Money'],['final-countdown-20sec.mp3','The Final Countdown'],
+            ['yakety-sax-12sec.mp3','Yakety Sax'],['chariots-of-fire-20sec.mp3','Chariots of Fire'],
+            ['celebration-75sec.mp3','Celebration'],['masters-theme-14sec.mp3','Masters Theme'],
+            ['lets-get-ready-to-rumble.mp3','Buffer Rumble'],['pooh-corner-honey-15sec.mp3','Pooh Corner'],
+            ['god-save-the-king-50sec.MP3','God Save the King'],['its-not-easy-being-green.mp3',"It's Not Easy Being Green"],
+            ['the-old-man-down-the-road-40sec.mp3','Old Man Down the Road'],['ice-ice-baby.mp3','Ice Ice Baby'],
+            ['never-surrender.mp3','Never Surrender'],['walking-on-sunshine-7sec.mp3','Walking on Sunshine']
+        ];
+        const THEME_PLACEHOLDER55 = { 'Ron Mooibroek':'Eye of the Tiger','Sam Mooibroek':'Jump Around','Michael Peters':'Mission: Impossible','Mike Bennett':'All I Do Is Win','John Mooibroek':'Thunderstruck','Bart Mooibroek':'Gonna Fly Now','Neil Patterson':'Pink Panther','Jeff Groenewoud':'Cars','Ben Mooibroek':'We Are the Champions','Ron Wiekamp':'Knee Deep','Harold Mooibroek':'Money','Rob Hesch':'The Final Countdown','Chuck Simpson':'Yakety Sax' };
+        window.setTheme55 = (pid, sel) => {
+            const v = sel.value; if (!v) return;
+            window.__soundOverrides['PLAYER THEME:' + pid] = { kind: 'file', value: 'Sounds/' + v };
+            window.saveSoundOverrides(); renderThemes55();
+        };
+        window.clearTheme55 = (pid) => { delete window.__soundOverrides['PLAYER THEME:' + pid]; window.saveSoundOverrides(); renderThemes55(); };
+        window.previewTheme55 = (pid) => {
+            const slot = window.__soundOverrides['PLAYER THEME:' + pid];
+            const src = slot && slot.value ? slot.value : null;
+            if (!src) { alert('Placeholder theme — pick a song first to preview it here.'); return; }
+            try { if (window._themeAudio) window._themeAudio.pause(); window._themeAudio = new Audio(src); window._themeAudio.play(); } catch (e) {}
+        };
+        window.uploadTheme55 = async (pid, input) => {
+            const f = input.files && input.files[0]; if (!f) return;
+            if (!firebaseStorage) { alert('Upload storage is not available right now — pick from the library instead.'); return; }
+            try {
+                const path = 'themes/' + pid + '-' + f.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+                const ref = firebaseStorage.ref().child(path);
+                await ref.put(f);
+                const url = await ref.getDownloadURL();
+                window.__soundOverrides['PLAYER THEME:' + pid] = { kind: 'url', value: url };
+                window.saveSoundOverrides(); renderThemes55();
+            } catch (e) { alert('Upload failed: ' + (e && e.message ? e.message : e)); }
+        };
+        const renderThemes55 = () => {
+            const app = document.getElementById('app');
+            const rows = (state.players || []).map(p => {
+                const slot = window.__soundOverrides['PLAYER THEME:' + p.id];
+                const cur = slot && slot.value ? (slot.kind === 'url' ? 'Uploaded file' : slot.value.replace('Sounds/', '')) : null;
+                const label = cur ? (THEME_LIBRARY55.find(x => x[0] === cur) || [null, cur])[1] : ('Placeholder: ' + (THEME_PLACEHOLDER55[p.name] || 'none'));
+                const opts = THEME_LIBRARY55.map(x => '<option value="' + x[0] + '"' + (cur === x[0] ? ' selected' : '') + '>' + x[1] + '</option>').join('');
+                return '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:12px 0;border-bottom:1px solid #e5e7eb;">' +
+                    '<div style="flex:1;min-width:170px;"><strong>' + p.name + '</strong><div style="color:#6b7280;font-size:13px;">🎵 ' + label + '</div></div>' +
+                    '<select onchange="setTheme55(\'' + p.id + '\', this)" style="padding:10px;border:2px solid #d1d5db;border-radius:8px;font-size:15px;"><option value="">Pick a song…</option>' + opts + '</select>' +
+                    '<button onclick="previewTheme55(\'' + p.id + '\')" class="btn-secondary" style="padding:10px 14px;">▶</button>' +
+                    '<label class="btn-secondary" style="padding:10px 14px;cursor:pointer;">⬆ Upload<input type="file" accept="audio/*" style="display:none;" onchange="uploadTheme55(\'' + p.id + '\', this)"></label>' +
+                    (cur ? '<button onclick="clearTheme55(\'' + p.id + '\')" class="btn-secondary" style="padding:10px 14px;">Reset</button>' : '') +
+                    '</div>';
+            }).join('');
+            app.innerHTML = '<button class="back-btn" onclick="navigate(\'home\')">← Back</button>' +
+                '<div class="card"><h2>🎵 Player Themes</h2>' +
+                '<p style="color:#6b7280;margin-bottom:8px;">Each man\'s walkup song for his big moments in the nightly show. Pick from the library or upload a file — it saves itself and the show picks it up on next load. Placeholder means the current library guess is still playing.</p>' +
+                rows + '</div>';
+        };
+        window.renderThemes55 = renderThemes55;
 
         const renderExport = () => {
             const app = document.getElementById('app');
@@ -8164,7 +8213,7 @@ ${(() => {
                         </div>`;
                 }).join('');
         };
-        window.showMilestoneSettings = () => {
+        window.showMilestoneSettings = () => { renderThemes55(); return; /* C55 retired */
             const app = document.getElementById('app');
             app.innerHTML = `
                 <button class="back-btn" onclick="navigate('home')">← Back</button>
@@ -8205,7 +8254,7 @@ ${(() => {
             window.__milestonesRerender();
         };
 
-        window.showSoundStudio = () => {
+        window.showSoundStudio = () => { renderThemes55(); return; /* C55 retired */
             const app = document.getElementById('app');
             const _migratedAwardLabels = {};
             (window.__AWARD_DEFS || []).forEach(d => { _migratedAwardLabels[d.label] = true; });
@@ -11401,7 +11450,14 @@ ${(() => {
         ];
         const uniformRevealMax = (r) => (r.maxStep != null) ? r.maxStep : (presentationState[r.countKey] || 0);
 
-        window.openPresentationMode = () => {
+        /* C55 — in-app Presentation Mode RETIRED (Ron approved admin
+           cleanup). The nightly presentation is the show; any old
+           caller lands there. The old show code below is unreachable
+           dead code kept only to avoid a risky 3,000-line excision in
+           the same cycle that touches scoring-adjacent files. */
+        window.openPresentationMode = () => { window.open('presentation.html', '_blank', 'noopener'); };
+        window.__retiredPresentationMode = () => {
+
             try {
                 // Get current event rounds
                 const currentEvent = state.events.find(e => e.id === state.currentEventId);

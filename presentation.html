@@ -12,7 +12,7 @@
     /* ===== CYCLE 36 · DESIGN TOKENS — one type scale, one spacing rhythm.
        Every font-size in the show resolves to a --t-* step; every margin /
        padding / gap in the stylesheet resolves to a --sp-* step. ===== */
-    --t-kick:1.6cqmin; --t-cap:1.9cqmin; --t-body:2.3cqmin; --t-lead:2.8cqmin;
+    --t-kick:1.85cqmin; --t-cap:2.15cqmin; --t-body:2.55cqmin; --t-lead:3cqmin; /* C55 big type always — TV distance is how this is always done, no setting */
     --t-sub:3.4cqmin; --t-num:4.4cqmin; --t-title:5.4cqmin; --t-disp:6.4cqmin;
     --t-big:7.2cqmin; --t-hero:8.6cqmin; --t-giant:10cqmin; --t-mega:17cqmin; --t-slam:20cqmin;
     /* CYCLE 42 — bracket-tree micro type (the tree is a reference board;
@@ -697,8 +697,20 @@
   .mc49col{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;}
   .mc49pct{font-weight:900;font-size:var(--t-num);line-height:1.05;color:var(--gold);
     font-variant-numeric:tabular-nums;text-align:center;}
+  .c55lanes{width:96%;margin:1.6cqmin auto 0;display:flex;flex-direction:column;gap:1.1cqmin;}
+  .c55lane{display:flex;align-items:center;gap:1.6cqmin;}
+  .c55laneNm{width:24cqmin;text-align:right;font-weight:900;font-size:var(--t-body);}
+  .c55road{position:relative;flex:1;height:6.4cqmin;border-radius:1cqmin;background:rgba(255,255,255,.06);overflow:hidden;}
+  .c55trail{position:absolute;left:0;top:0;bottom:0;width:0;opacity:.45;animation:c55run 4.5s ease-out forwards;}
+  .c55cart{position:absolute;top:50%;left:0;transform:translate(-50%,-50%);animation:c55cart 4.5s ease-out forwards;}
+  .c55checker{position:absolute;right:0;top:0;bottom:0;width:2.2cqmin;background:repeating-conic-gradient(#fff 0 25%,#111 0 50%) 0 0/1.1cqmin 1.1cqmin;opacity:.85;}
+  @keyframes c55run{to{width:var(--w);}}
+  @keyframes c55cart{to{left:var(--w);}}
+  @media (prefers-reduced-motion: reduce){ .c55trail{width:var(--w);animation:none;} .c55cart{left:var(--w);animation:none;} }
+  .c55laneTot{width:13cqmin;font-weight:900;font-size:var(--t-lead);color:var(--gold);}
+  .mc55wins{font-weight:900;font-size:var(--t-lead);color:var(--cream);text-align:center;line-height:1.1;}
   .mc49mv{font-size:var(--t-cap);font-weight:800;min-height:2.6cqmin;text-align:center;}
-  .mc49tower{width:72%;height:34cqmin;display:flex;align-items:flex-end;
+  .mc49tower{width:72%;height:29cqmin; /* C55 room for wins line + big type */display:flex;align-items:flex-end;
     background:rgba(255,255,255,.05);border:1px solid var(--line);
     border-radius:1.4cqmin 1.4cqmin 0 0;overflow:hidden;}
   .mc49fill{width:100%;border-radius:1.2cqmin 1.2cqmin 0 0;position:relative;
@@ -815,20 +827,16 @@
 </style>
 </head>
 <body>
-<div id="dcBoot" style="position:fixed;inset:0;z-index:200;background:#0d0b26;color:#ffe9a8;display:flex;align-items:center;justify-content:center;text-align:center;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;padding:4vmin;">
-  <div><div style="font-size:6vmin;">⛳</div><div style="font-size:3vmin;font-weight:900;margin-top:1.6vmin;">Loading the show…</div><div style="font-size:2.1vmin;color:rgba(255,255,255,.74);font-weight:600;margin-top:.8vmin;">Reading the live scores</div></div>
-</div>
+<div id="dcBoot" style="position:fixed;inset:0;z-index:200;background:#0d0b26;color:#ffe9a8;display:flex;align-items:center;justify-content:center;text-align:center;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;padding:4vmin;"><div><div style="font-size:6vmin;">⛳</div><div style="font-size:3vmin;font-weight:900;margin-top:1.6vmin;">Loading the show…</div><div style="font-size:2.1vmin;color:rgba(255,255,255,.74);font-weight:600;margin-top:.8vmin;">Reading the live scores</div></div></div>
 <div id="stage">
   <div id="topbar">
-    <div class="brand">🏁 THE DUTCH CUP · THE GREAT RACE</div>
+    <div class="brand">🏁 THE DUTCH CUP</div>
     <div id="nights"></div>
     <div class="sp"></div>
     <div id="actDots" title="Where you are in the show"><div class="adot">I</div><div class="adot">II</div><div class="adot">III</div><div class="adot">IV</div><div class="adot">🏆</div></div>
     <button class="nbtn" id="sndBtn" title="Sound on/off (M)">🔊 SOUND</button>
     <button class="nbtn" id="gridBtn" title="Slide overview (O)">▦ SLIDES</button>
-    <button class="nbtn" id="dirBtn" title="Director mode — auto-advance (D)">▶ DIRECTOR</button>
     <button class="nbtn" id="helpBtn" title="Help (H)">? HELP</button>
-    <button class="nbtn" id="expBtn" title="Download a standalone offline copy of tonight's show">⬇ DOWNLOAD SHOW</button>
     <button class="nbtn" id="fsBtn" title="Fullscreen (F)">⛶ FULLSCREEN</button>
   </div>
   <div id="slides"></div>
@@ -844,9 +852,9 @@
 </div>
 <div id="help"><div class="box"><h3>Presenter controls</h3>
 <b>→ / Space / tap</b> — next reveal: every tap steps ONE beat, so a staged slide gives up its next reveal before the show moves on &nbsp;·&nbsp; <b>← / tap the far left</b> — one beat back<br>
-<b>1–7</b> — jump to a night &nbsp;·&nbsp; <b>O</b> — all slides at a glance &nbsp;·&nbsp; <b>D</b> — director mode (auto-advance; skins and the Pit Stop still wait for you) &nbsp;·&nbsp; <b>F</b> — fullscreen &nbsp;·&nbsp; <b>M</b> — sound on/off &nbsp;·&nbsp; <b>H</b> — this help<br>
+<b>1–7</b> — jump to a night &nbsp;·&nbsp; <b>O</b> — all slides at a glance &nbsp;·&nbsp; <b>F</b> — fullscreen &nbsp;·&nbsp; <b>M</b> — sound on/off &nbsp;·&nbsp; <b>H</b> — this help<br>
 <b>The control bars stay hidden while you present</b> — they never pop up when you tap. Summon them only on purpose: press <b>H</b>, tap-and-hold anywhere on the stage, or tap the stage’s top-right corner. They fade again on their own.<br>
-<b>💰 Skins are manual</b> — every tap moves one hole; nothing advances on its own, in director mode either. The <b>⛽ Pit Stop</b> parks the show mid-evening. The <b>🏁 Team Results</b> is the finale — standings land at the end, not the start.<br>
+<b>💰 Skins are manual</b> — every tap moves one hole; nothing advances on its own — you click through everything. The <b>⛽ Pit Stop</b> parks the show mid-evening. The <b>🏁 Team Results</b> is the finale — standings land at the end, not the start.<br>
 <b>🏁 Match races run themselves</b> — about twenty seconds each; tap once to finish a race instantly, again to move on.<br>
 Sound comes from the app's own library (clipped, embedded — it works offline). The first tap or keypress wakes the audio.<br>
 A fresh file is generated after each round from the same database the scoring app writes to.
@@ -859,7 +867,7 @@ A fresh file is generated after each round from the same database the scoring ap
    Nightly update = replace this block (regenerated from the scoring
    app's database). No code below ever needs editing for new data.
    ════════════════════════════════════════════════════════════════════ */
-let DATA = window.__DC_DATA__ || null; /* LIVE PAGE: the boot loader at the end of this file fills DATA — from window.__DC_DATA__ when present (offline export), otherwise by reading Firestore live (same mapping as gen_data.py). */
+let DATA = null; /* LIVE PAGE: boot loader fills DATA from Firestore live. */
 </script>
 <script id="engine" type="text/dc-deferred">
 /* ════════════════════════════════════════════════════════════════════
@@ -1344,6 +1352,11 @@ const H49 = {
       if ((a <= -1 && b >= 2) || (a >= 2 && b <= -1)) { pairs++; holes.push(i); } }
     return { pairs, holes }; }
 };
+/* C55 pool pruning (approved mockup): retired flatline, grind,
+   collector, parade, dentist, groundhog, ballMagnet, scavenger —
+   weakest/duplicative of metronome/steadyEddie/treasureHunter/
+   architect/bogeyTrain/photocopier/ballKeeper/B's-champion. Criteria
+   cards stay for the surviving pool; no result information lost. */
 const FUN_AWARDS = [
   { key: 'metronome', emo: '🎯', ttl: 'THE METRONOME', metric: d => d.cats.par, fmt: d => d.cats.par + ' net pars — never rushed, never rattled' },
   { key: 'firstBlood', emo: '🩸', ttl: 'FIRST BLOOD', metric: (d, round) => { const h = H49.firstBirdie(d, round); return h ? 19 - h : 0; }, fmt: (d, round) => 'First gross birdie of the day — hole ' + H49.firstBirdie(d, round) + ', before anyone else drew blood' },
@@ -1356,8 +1369,6 @@ const FUN_AWARDS = [
   { key: 'bigBird', emo: '🦅', ttl: 'BIG BIRD', metric: d => d.gb * 2 + d.ge * 3, fmt: d => d.gb + ' birdies' + (d.ge ? ' and ' + d.ge + ' eagle' + (d.ge > 1 ? 's' : '') : '') + ' (gross)' },
   { key: 'lighthouse', emo: '🗼', ttl: 'THE LIGHTHOUSE', metric: (d, round) => { let n = 0, tot = 0; round.pars.forEach((p, i) => { if (p === 3) { tot++; if (d.nets[i] <= p) n++; } }); return tot && n === tot ? n : 0; }, fmt: (d, round) => { const tot = round.pars.filter(p => p === 3).length; return 'Net par or better on every par 3 — all ' + tot + ' of them, shining through'; } },
   { key: 'photocopier', emo: '🖨️', ttl: 'THE PHOTOCOPIER', metric: d => d.modeScore.count, fmt: d => 'Shot ' + d.modeScore.score + ' on ' + d.modeScore.count + ' different holes' },
-  { key: 'flatline', emo: '📏', ttl: 'THE FLATLINE', metric: (d, round) => { const r = H49.range(d, round); return r <= 5 ? 20 - r : 0; }, fmt: (d, round) => 'Every gross score inside a ' + H49.range(d, round) + '-shot band — metronome with a pulse' },
-  { key: 'dentist', emo: '🦷', ttl: 'THE DENTIST', metric: (d, round) => { const sc = H49.gross(d, round); const n = sc.filter((g, i) => g === round.pars[i] + 1).length; return n >= 6 ? n : 0; }, fmt: (d, round) => { const sc = H49.gross(d, round); const n = sc.filter((g, i) => g === round.pars[i] + 1).length; return n + ' gross bogeys — drilled one shot over, hole after hole'; } },
   { key: 'rollercoaster', emo: '🎢', ttl: 'ROLLERCOASTER', metric: d => d.variance, fmt: d => 'Front net ' + d.frontNet + ' · back net ' + d.backNet },
   { key: 'gambler', emo: '🎲', ttl: 'THE GAMBLER', metric: (d, round) => { const g = H49.gambler(d, round); return g.b >= 1 && g.x >= 1 ? g.b + g.x : 0; }, fmt: (d, round) => { const g = H49.gambler(d, round); return g.b + ' gross birdies, ' + g.x + ' doubles or worse — all in, every hole'; } },
   { key: 'riskTaker', emo: '🧨', ttl: 'THE RISK TAKER', metric: (d, round) => { const r = H49.riskTaker(d, round); return r.pairs >= 1 ? r.pairs * 100 - d.net : 0; }, fmt: (d, round) => { const r = H49.riskTaker(d, round); return r.pairs + ' back-to-back swing' + (r.pairs > 1 ? 's' : '') + ' — net birdie one hole, net double the next, no in-between'; } },
@@ -1367,10 +1378,7 @@ const FUN_AWARDS = [
   { key: 'streak', emo: '🔥', ttl: 'THE STREAK', metric: d => d.bestStreak, fmt: d => d.bestStreak + ' holes in a row at net par or better' },
   { key: 'diplomat', emo: '🤝', ttl: 'THE DIPLOMAT', metric: (d, round) => { const t = RC(DATA.rounds.indexOf(round) + 1).tieCounts[d.pid] || 0; return t >= 3 ? t : 0; }, fmt: (d, round) => { const t = RC(DATA.rounds.indexOf(round) + 1).tieCounts[d.pid] || 0; return 'Shared the low net on ' + t + ' holes — nobody could shake him, he shook nobody'; } },
   { key: 'escapeArtist', emo: '🪂', ttl: 'THE ESCAPE ARTIST', metric: (d, round) => { const sc = H49.gross(d, round); let n = 0; for (let i = 0; i < 18; i++) if (sc[i] >= round.pars[i] + 2 && d.nets[i] <= round.pars[i]) n++; return n >= 1 ? n * 100 - d.net : 0; }, fmt: (d, round) => { const sc = H49.gross(d, round); let n = 0; for (let i = 0; i < 18; i++) if (sc[i] >= round.pars[i] + 2 && d.nets[i] <= round.pars[i]) n++; return n + ' hole' + (n > 1 ? 's' : '') + ' where the gross said disaster and the net walked away clean'; } },
-  { key: 'scavenger', emo: '🦝', ttl: 'THE SCAVENGER', metric: d => d.bbb.total >= 15 ? d.bbb.total : 0, fmt: d => d.bbb.total + ' B points gathered up — nothing left on the ground' },
-  { key: 'collector', emo: '🧺', ttl: 'THE COLLECTOR', metric: d => { const n = H49.cats(d); return n >= 3 ? n : 0; }, fmt: d => 'Scored in ' + H49.cats(d) + ' of the five extra games — B’s, pins, balls, Extra 9, skins' },
   { key: 'treasureHunter', emo: '🪙', ttl: 'THE TREASURE HUNTER', metric: d => { const v = d.bbbPts + d.ctpPts + d.ballPts + d.e9Pts + d.skinsPts; return v >= 8 ? v : 0; }, fmt: d => fmt(d.bbbPts + d.ctpPts + d.ballPts + d.e9Pts + d.skinsPts) + ' points dug out of the extra games — B’s, pins, balls, Extra 9 and skins' },
-  { key: 'parade', emo: '🎺', ttl: 'THE PARADE', metric: (d, round) => { const sc = H49.gross(d, round); const n = sc.filter((g, i) => g != null && g !== '' && g <= round.pars[i]).length; return n >= 6 ? n : 0; }, fmt: (d, round) => { const sc = H49.gross(d, round); const n = sc.filter((g, i) => g != null && g !== '' && g <= round.pars[i]).length; return n + ' holes at gross par or better — marched down the fairway all day'; } },
   { key: 'bomber', emo: '💣', ttl: 'THE BOMBER', metric: (d, round) => { let n = 0; for (let i = 0; i < 18; i++) { if (round.pars[i] === 5 && (d.nets[i] + strokesOn(d.hcp, round.sis[i])) <= 4) n++; } return n; }, fmt: (d, round) => { let n = 0; for (let i = 0; i < 18; i++) { if (round.pars[i] === 5 && (d.nets[i] + strokesOn(d.hcp, round.sis[i])) <= 4) n++; } return 'Birdied ' + n + ' of the par 5s — the long holes feared him'; } },
   { key: 'bounceBack', emo: '↩️', ttl: 'THE BOUNCE-BACK', metric: (d, round) => { let n = 0; for (let i = 0; i < 17; i++) { if (d.nets[i] - round.pars[i] >= 2 && d.nets[i + 1] - round.pars[i + 1] <= -1) n++; } return n; }, fmt: (d, round) => { let n = 0; for (let i = 0; i < 17; i++) { if (d.nets[i] - round.pars[i] >= 2 && d.nets[i + 1] - round.pars[i + 1] <= -1) n++; } return 'Followed a mess with a birdie, ' + n + ' time' + (n > 1 ? 's' : '') + ' — no memory, all nerve'; } },
   { key: 'rock', emo: '🪨', ttl: 'THE ROCK', metric: d => 20 - d.cats.dbl * 2 - d.cats.bog, fmt: d => 'Only ' + d.cats.dbl + ' blow-up holes all day — steady as granite' },
@@ -1397,10 +1405,7 @@ const FUN_AWARDS = [
   { key: 'steadyEddie', emo: '🛡️', ttl: 'STEADY EDDIE', metric: (d, round) => { if (!d.nets || d.nets.filter(nt => nt != null).length < 18) return 0; let bog = 0; for (let i = 0; i < 18; i++) { const o = d.nets[i] - round.pars[i]; if (o > 1) return 0; if (o > 0) bog++; } return 100 - bog; }, fmt: (d, round) => { let bog = 0; d.nets.forEach((nt, i) => { if (nt != null && nt > round.pars[i]) bog++; }); return 'Not one net double bogey all day — just ' + bog + ' net bogey' + (bog === 1 ? '' : 's'); } },
   { key: 'blowUp', emo: '💥', ttl: 'BLOW-UP HOLE', metric: (d, round) => { const rp = round.players[d.pid]; if (!rp || !rp.scores) return 0; let w = 0; rp.scores.forEach((g, i) => { if (g != null && g !== '') w = Math.max(w, g - round.pars[i]); }); return w >= 3 ? w : 0; }, fmt: (d, round) => { const rp = round.players[d.pid]; let w = 0, hi = -1; rp.scores.forEach((g, i) => { if (g != null && g !== '' && g - round.pars[i] > w) { w = g - round.pars[i]; hi = i; } }); return 'A ' + rp.scores[hi] + ' on hole ' + (hi + 1) + ', the par ' + round.pars[hi] + ' — ' + w + ' over on one hole'; } },
   { key: 'bogeyTrain', emo: '🚂', ttl: 'THE BOGEY TRAIN', metric: (d, round) => { const r = H49.bogeyRun(d, round); return r.len >= 4 ? r.len : 0; }, fmt: (d, round) => { const r = H49.bogeyRun(d, round); return r.len + ' net bogeys or worse in a row, holes ' + (r.start + 1) + '–' + (r.start + r.len) + ' — all aboard'; } },
-  { key: 'ballMagnet', emo: '🎣', ttl: 'BALL MAGNET', metric: (d, round) => { const all = Object.values(RC(DATA.rounds.indexOf(round) + 1).players).map(x => x.balls); const mn = Math.min.apply(null, all), mx = Math.max.apply(null, all); return d.balls === mn && mn <= 1 && mn < mx ? 10 - d.balls : 0; }, fmt: d => 'Finished with ' + d.balls + ' ball' + (d.balls === 1 ? '' : 's') + ' — the water took the rest' },
   { key: 'ballKeeper', emo: '🛟', ttl: 'THE BALL KEEPER', metric: d => d.balls >= 2 ? d.balls : 0, fmt: d => 'Finished with ' + d.balls + ' balls still in hand — the water got nothing' },
-  { key: 'groundhog', emo: '🔁', ttl: 'GROUNDHOG DAY', metric: (d, round) => { const rp = round.players[d.pid]; if (!rp || !rp.scores) return 0; let best = 0, cur = 0, cv = null; for (let i = 0; i < 18; i++) { const g = rp.scores[i]; if (g != null && g !== '' && g === cv) cur++; else if (g != null && g !== '') { cv = g; cur = 1; } else { cv = null; cur = 0; } if (cur > best) best = cur; } return best >= 3 ? best : 0; }, fmt: (d, round) => { const rp = round.players[d.pid]; let best = 0, cur = 0, cv = null, bv = null; for (let i = 0; i < 18; i++) { const g = rp.scores[i]; if (g != null && g !== '' && g === cv) cur++; else if (g != null && g !== '') { cv = g; cur = 1; } else { cv = null; cur = 0; } if (cur > best) { best = cur; bv = cv; } } return 'The same ' + bv + ', ' + best + ' holes in a row'; } },
-  { key: 'grind', emo: '💪', ttl: 'THE GRIND', metric: (d, round) => { let bog = 0, n = 0; d.nets.forEach((nt, i) => { if (nt != null) { n++; if (nt > round.pars[i]) bog++; } }); return n >= 16 ? 100 - bog : 0; }, fmt: (d, round) => { let bog = 0; d.nets.forEach((nt, i) => { if (nt != null && nt > round.pars[i]) bog++; }); return 'Just ' + bog + ' net bogey' + (bog === 1 ? '' : 's') + ' on the whole card'; } }
 ];
 /* CYCLE 34 — the revived awards' shared computations. sides34: gross
    front/back sums with scored-hole counts. swiperRobbed34: the app's
@@ -2076,7 +2081,7 @@ function sSkins47(night) {
   // CYCLE 48 — Ron: "Let me advance the skins manually one hole at
   // a time. No auto advance." The Cycle 41 auto pace (2.1 s/hole,
   // 5 s collection pause) is retired as an advancement mechanism:
-  // each hole is a manual beat, director mode holds here too.
+  // each hole is a manual beat, manual mode holds here too.
   runs.forEach((run, ri) => {
     const frames = [];
     for (let h = run.a; h <= run.b; h++) {
@@ -4547,7 +4552,15 @@ function sOdds49(night) {
     .sort((a, b) => ((oddsNow[a] || 0) - (oddsNow[b] || 0)) || (rankOf[b] - rankOf[a]));
   const beatOf = {}; order.forEach((ti, i) => { beatOf[ti] = i + 1; });
   const fav = order[order.length - 1];
-  const maxOdds = Math.max.apply(null, DATA.teams.map((tm, ti) => oddsNow[ti] || 0)) || 1;
+  /* C55 (Ron): bars filled accurately to the chance of winning —
+     fill height IS the win % of the tower, not relative to the
+     favourite — and the actual projected wins count rides beside
+     the %. Wins are the seeded engine's own counts (odds = wins/100),
+     largest-remainder rounded so they sum to exactly 10,000. */
+  const wins55 = (() => { const raw = DATA.teams.map((tm, ti) => (oddsNow[ti] || 0) * 100);
+    const base = raw.map(Math.floor); let left = 10000 - base.reduce((a, b) => a + b, 0);
+    raw.map((v, ti) => [v - base[ti], ti]).sort((a, b) => b[0] - a[0]).forEach(x => { if (left > 0) { base[x[1]]++; left--; } });
+    return base; })();
   const icon50 = (tm, cls, style) => {
     const src = tm.logo || TEAM_LOGOS[String(tm.id)];
     if (src) return '<img class="' + cls + '" src="' + src + '" alt="" style="' + style + '">';
@@ -4558,7 +4571,7 @@ function sOdds49(night) {
     const d = from == null ? null : Math.round((v - from) * 10) / 10;
     const mv = d == null ? '' : d > 0.05 ? '<span style="color:#7ee787;">▲ ' + d.toFixed(1) + '</span>'
       : d < -0.05 ? '<span style="color:#ff9c9c;">▼ ' + Math.abs(d).toFixed(1) + '</span>' : '<span style="color:var(--dim);">— flat</span>';
-    const h = Math.max(2.5, v / maxOdds * 100);
+    const h = Math.min(100, Math.max(0.6, v)); // C55 fill = win chance itself (0.6% floor so a long shot still shows a sliver)
     // CYCLE 50 — the fill is a 4x8 mosaic of the team's own crests
     // (32 icons per tower, revealed bottom-up by the rise clip), and
     // nine crest tokens per team stream down into the tower while
@@ -4583,9 +4596,11 @@ function sOdds49(night) {
         'cqmin;animation-delay:' + delay + 's;animation-duration:' + dur.toFixed(2) + 's;');
     }).join('');
     return '<div class="mc49col">' +
-      '<div class="bt" data-b="' + beatOf[ti] + '" data-c49-odds="' + ti + '" data-c49-odds-val="' + v + '"' +
+      '<div class="bt" data-b="' + beatOf[ti] + '" data-c49-odds="' + ti + '" data-c49-odds-val="' + v + '" data-c55-fill="' + h.toFixed(2) + '"' +
       (from != null ? ' data-c49-odds-from="' + from + '"' : '') + '>' +
-      '<div class="mc49pct">' + fmtOdds34(v) + '</div><div class="mc49mv">' + mv + '</div></div>' +
+      '<div class="mc49pct">' + fmtOdds34(v) + '</div>' +
+      '<div class="mc55wins" data-c55-wins="' + ti + '" data-c55-wins-val="' + wins55[ti] + '">' + wins55[ti].toLocaleString('en-US') + ' wins</div>' +
+      '<div class="mc49mv">' + mv + '</div></div>' +
       '<div class="mc49tower' + (ti === fav ? ' mc49fav' : '') + '" data-c50-tower="' + ti + '">' + tokens +
       '<div class="mc49fill" style="height:' + h.toFixed(1) + '%;background:' + (isNearBlack(tm.color) ? '#cfd4dc' : tm.color) + ';">' + mosaic + '</div></div>' +
       '<div style="margin-top:.8cqmin;">' + teamLogo(tm.id, 6.5) + '</div>' +
@@ -4602,7 +4617,7 @@ function sOdds49(night) {
     '<div class="mc49" data-c49-montecarlo="1" data-c50-icons="1">' + cols + '</div>' +
     '<div class="bt" data-b="7" style="text-align:center;margin-top:1.8cqmin;width:100%;">' +
     '<div class="p29serif" style="font-weight:900;font-size:var(--t-num);color:var(--gold);">' +
-    esc(DATA.teams[fav].name).toUpperCase() + ' — ' + fmtOdds34(oddsNow[fav] || 0) + ' TO LIFT THE CUP</div></div>' }];
+    esc(DATA.teams[fav].name).toUpperCase() + ' — ' + wins55[fav].toLocaleString('en-US') + ' WINS · ' + fmtOdds34(oddsNow[fav] || 0) + ' TO LIFT THE CUP</div></div>' }];
 }
 function sRaceReport47(night) {
   const R = raceCtx46(night), c = R.c, st = R.st;
@@ -4633,7 +4648,7 @@ function sRaceReport47(night) {
 }
 /* The Pit Stop, Cycle 47 form: a breather with faces/photos and one
    big social prompt. NO standings snapshot — the team results is the
-   finale now and nothing here spoils it. Holds in director mode. */
+   finale now and nothing here spoils it. Holds in manual mode. */
 function sPitStop47(night) {
   const r = DATA.rounds[night - 1];
   const photos = (r.photos || []).filter(p => p && p.src).slice(0, 3);
@@ -4821,7 +4836,7 @@ function sDriversChart51(night) {
 
 /* The Pit Stop: mid-show break after the match segment — a standings
    snapshot, one big conversation prompt, room to breathe. Holds in
-   director mode like the old chatter cards did. */
+   manual mode like the old chatter cards did. */
 /* CYCLE 47 — sPitStop46 (standings snapshot) is DELETED: the
    Pit Stop is a faces/photos breather now (sPitStop47 above),
    and nothing before the finale spoils the team standings. */
@@ -5289,7 +5304,7 @@ function sTomorrow29(night) {
     bgImg(courseImg(r.course) || IMG.hero, .45) +
     '<div style="position:relative;z-index:2;"><div class="kick">Tomorrow · Night ' + tm + ' of ' + DATA.event.nights + '</div>' +
     '<h1 class="p29serif" style="font-size:var(--t-disp);">' + esc(r.course) + '</h1>' +
-    '<div class="sub">' + prettyDate(r.date) + (par ? ' · Par ' + par : '') + '</div>' +
+    '<div class="sub">' + prettyDate(r.date) + (par ? ' · Par ' + par : '') + (r.teeTime ? ' · First tee ' + esc(r.teeTime) : '') + '</div>' + /* C55 tomorrow course card: tee time rides when set */
     weatherHtml() +
     (heads.length ? '<div style="margin-top:2cqmin;display:flex;gap:1.2cqmin;justify-content:center;flex-wrap:wrap;">' + heads.join('') + '</div>' : '') +
     '<div style="margin-top:1.8cqmin;"><span class="pill" style="font-size:var(--t-body);">' + esc(st[0].name) + ' lead ' + esc(st[1].name) + ' by ' + fmt(gap) + ' · ' + left + ' night' + (left === 1 ? '' : 's') + ' to play</span></div>' +
@@ -6488,7 +6503,7 @@ function startFlip35(s, dir) {
    (~5,000 by 17s, 10,000 at exactly 20s). Crest tokens land on
    the same curve; The Final Countdown clip (20.5s) rides it.
    A press finishes it instantly; stepping back lands it complete.
-   Director mode waits the full 20s (+0.6s) before stepping the
+   manual mode waits the full 20s (+0.6s) before stepping the
    rollout beats — dwellFor already keys off totalMs. */
 function startSim51(s, dir) {
   const el = slidesEl.querySelector('[data-c51-simcount]');
@@ -6824,6 +6839,32 @@ function sChampionsTunnel54(night) {
   ];
 }
 
+
+/* C55 — photo-finish replay (approved mockup): slow-mo re-run of the
+   finale carts to their exact final totals, margin called. Manual
+   click in, manual click out; nothing auto-advances. */
+function sReplay55(night) {
+  const st = standings(night); if (!st.length) return [];
+  const maxT = Math.max.apply(null, st.map(x => x.total)) || 1;
+  const minT = Math.min.apply(null, st.map(x => x.total));
+  const pct = x => Math.round((8 + (x.total - minT) / Math.max(1, maxT - minT) * 84) * 10) / 10;
+  const margin = st.length > 1 ? st[0].total - st[1].total : 0;
+  const lanes = st.map(x => { const tm = DATA.teams[x.team];
+    return '<div class="c55lane" data-c55-replay="' + x.team + '" data-c55-replay-total="' + x.total + '">' +
+      '<div class="c55laneNm" style="color:' + txtCol40(tm.color) + ';">' + x.rank + '. ' + esc(tm.name) + '</div>' +
+      '<div class="c55road"><div class="c55trail" style="--w:' + pct(x) + '%;background:' + (isNearBlack(tm.color) ? '#cfd4dc' : tm.color) + ';"></div>' +
+      '<div class="c55cart" style="--w:' + pct(x) + '%;">' + teamLogo(tm.id, 6) + '</div>' +
+      '<div class="c55checker"></div></div>' +
+      '<div class="c55laneTot">' + fmt(x.total) + '</div></div>'; }).join('');
+  return [{ ch: 'The Finale · Photo Finish Replay', snd: SND.cheer, html:
+    p29bg() + '<div class="checker46 thin"></div>' +
+    '<div class="kick" style="margin-top:1.4cqmin;">The Team Results · Slow-Mo Replay · Night ' + night + '</div>' +
+    '<h2 class="p29serif" style="font-size:var(--t-title);">🎞️ The Photo Finish, Again</h2>' +
+    '<div class="c55lanes">' + lanes + '</div>' +
+    '<div class="p29serif" style="font-weight:900;font-size:var(--t-num);color:var(--gold);margin-top:1.6cqmin;">' +
+    esc(st[0].name).toUpperCase() + ' BY ' + fmt(margin) + (margin === 1 ? ' POINT' : ' POINTS') + '</div>' }];
+}
+
 function deckFor(night) {
   const r = DATA.rounds[night - 1];
   if (!r || !r.completed) return previewDeck(night);
@@ -6862,6 +6903,7 @@ function deckFor(night) {
   out.push(...sDriversChart51(night)); // CYCLE 51 — flip back to the champion chart, then 3, then 2
   out.push(...sTeamReveal47(night));
   out.push(...sPhotoFinish46(night));
+  out.push(...sReplay55(night)); /* C55 slow-mo replay */
   out.push(...sOdds49(night));
   out.push(...sRaceReport47(night));
   out.push(...sChampionsTunnel54(night)); /* C54 Night 7 only */
@@ -6900,7 +6942,7 @@ function sKampioenFinale34(night) {
    least 20; scenery may repeat to reach 20, round photos never do. A
    round with more than 20 photos shows them all, with no fills. The
    closing sound slot plays once on the first frame (house rule: sounds
-   never loop); the frames keep cycling at ~4 s until the director
+   never loop); the frames keep cycling at ~4 s until Ron
    moves on — the deck ends here. */
 function sSlideshow34(night) {
   const r = DATA.rounds[night - 1]; if (!r) return [];
@@ -7062,8 +7104,8 @@ const THEME_PLACEHOLDER54 = {
 function theme54(pid) {
   const slots = (DATA.sounds || {}).slots || {}, files = (DATA.sounds || {}).files || {};
   const slot = slots['PLAYER THEME:' + pid];
-  if (slot && slot.kind === 'file' && slot.value && files[slot.value])
-    return { file: slot.value, vol: .6 };
+  if (slot && slot.value && (files[slot.value] || /^https?:/.test(slot.value)))
+    return { file: slot.value, vol: .6 }; /* C55 picker: library file or uploaded URL */
   const p = PL[pid]; if (!p) return null;
   const key = THEME_PLACEHOLDER54[p.name];
   return key ? SND[key] : null;
@@ -7094,7 +7136,7 @@ function synth(name) {
 function playSnd(s) {
   if (!soundOn || !s) return; stopSound();
   if (s.synth) { synth(s.synth); return; }
-  const src = ((DATA.sounds || {}).files || {})[s.file]; if (!src) return;
+  const src = ((DATA.sounds || {}).files || {})[s.file] || (/^https?:/.test(s.file || '') ? s.file : null); if (!src) return;
   const a = new Audio(src); a.volume = s.vol != null ? s.vol : .85; if (s.loop) a.loop = true; curAudio = a;
   a.play().catch(() => {});
 }
@@ -7302,7 +7344,7 @@ function render(dir) {
     if (s.fx === 'confetti' && !RM) burst(s.fxCols);
     stopSound(); if (s.snd) setTimeout(() => playSnd(s.snd), 80);
   } else { stopSound(); if (s.enterSnd) setTimeout(() => playSnd(s.enterSnd), 60); } // CYCLE 28 — a staged slide may still SOUND its entrance (the face-off slide-in whoosh / a team's walkup); its celebration stays held for the last beat, as Cycle 27 ruled.
-  dirSchedule(); loopSchedule();
+  loopSchedule();
   startAuto30(s, dir); // CYCLE 30 — races run themselves; week-race tallies accumulate on their own
 }
 
@@ -7326,8 +7368,8 @@ function pendingBeat() {
 function advance() {
   hideChrome();
   const s = cur.slides[cur.i];
-  if (s.skins35 && stepSkins48(s, 1)) { dirSchedule(); return; } // CYCLE 48 — skins: one hole per tap, never auto
-  if (autoFinish30) { const f30 = autoFinish30; clearAuto30(); f30(); dirSchedule(); return; } // CYCLE 30 — the press finishes the race; the NEXT press moves on
+  if (s.skins35 && stepSkins48(s, 1)) { return; } // CYCLE 48 — skins: one hole per tap, never auto
+  if (autoFinish30) { const f30 = autoFinish30; clearAuto30(); f30(); return; } // CYCLE 30 — the press finishes the race; the NEXT press moves on
   const nx = pendingBeat();
   if (nx) {
     nx.classList.remove('btOff');
@@ -7338,7 +7380,6 @@ function advance() {
       if (s.fx === 'confetti' && !RM) burst(s.fxCols);
       if (s.snd) playSnd(s.snd);
     }
-    dirSchedule();
     return;
   }
   go(1);
@@ -7346,10 +7387,10 @@ function advance() {
 function retreat() {
   hideChrome();
   const s = cur.slides[cur.i];
-  if (s.skins35 && stepSkins48(s, -1)) { dirSchedule(); return; } // CYCLE 48 — skins step back hole by hole too
+  if (s.skins35 && stepSkins48(s, -1)) { return; } // CYCLE 48 — skins step back hole by hole too
   let lastEl = null, bn = -1;
   slidesEl.querySelectorAll('.bt:not(.btOff)').forEach(el => { const b = parseInt(el.getAttribute('data-b') || '1', 10); if (b > bn) { bn = b; lastEl = el; } });
-  if (lastEl) { lastEl.classList.add('btOff'); dirSchedule(); return; }
+  if (lastEl) { lastEl.classList.add('btOff'); return; }
   go(-1);
 }
 function go(d) {
@@ -7412,7 +7453,6 @@ addEventListener('keydown', e => {
   else if (e.key === 'm' || e.key === 'M') toggleSound();
   else if (e.key === 'h' || e.key === 'H') $('#help').classList.toggle('open');
   else if (e.key === 'o' || e.key === 'O') toggleGrid();
-  else if (e.key === 'd' || e.key === 'D') setDirector(!dirOn);
   else if (e.key === 'Escape') { toggleGrid(false); $('#help').classList.remove('open'); }
   else if (/^[1-7]$/.test(e.key)) build(parseInt(e.key, 10));
 });
@@ -7468,68 +7508,9 @@ function toggleGrid(force) {
 $('#gridBtn').addEventListener('click', () => toggleGrid());
 $('#grid').addEventListener('click', e => { if (e.target.id === 'grid') toggleGrid(false); });
 
-/* ---- director mode: hands-free auto-advance (nominee beats still hold) ---- */
-/* CYCLE 22 · THE PACING RULES (Ron's brief: "time to wait and gasp at
-   dramatic moments, but no unnecessary painful waits or clunky transitions"):
-   1. One tempo inside a sequence — beats of a kind share one dwell; the
-      drama comes from the CONTRAST between sequences, not jitter inside one.
-   2. Spend time where the gasp is: verdicts, crowns, clinch holes, lead
-      changes, finales. Save it where nothing new lands: face-off cards,
-      halved holes, tied verdicts, bracket diagrams.
-   3. A dwell never undercuts its own moment — nothing with a sting, a
-      count-up or a reveal animation sits under ~1.2s, and a slide's dwell
-      is never shorter than the sound that carries it.
-   4. Holds stay holds: nominee lineups, the Final Two and the Photo Finish
-      are presenter beats — Director waits for a human there, by design.
-   Current tuned values live on the builders: skins poster 3600/4400/5200
-   by pot, STANDS verdict 4600, TIED 3400 · race holes drama-shaped
-   1300/1500/2100/2300/2600 (halved/routine/late/lead-change/clinch), race
-   intro 4500, result 8000, bracket advance 6000 · CTP beat 3600 ·
-   Fairway beats 1200, finale 5500 · thermometers 3000/1700×6/3400 ·
-   draft picks 3000, captains 4300 · standings reveals 8500, winner keeps
-   the Finale 12000. The untouched defaults (dense boards 9500, photo
-   slides 8000) are reading time, not crawl — the measurement that proved
-   it is in the Cycle 22 progress entry.
-   CYCLE 27 · THE MANUAL PASS (Ron's rulings, Nov 13): the presenter
-   drives — every tap steps ONE beat; Director steps beats at
-   beatDwell (default 2300) and holds only on fully-revealed hold
-   slides. Skins collapsed from 36 hole slides ≈164s to one slide per
-   pot run ≈28s a night, wordless. CTP inverted: suspense 3400 +
-   prize reveal 6200 per pin. Races end AT the decision hole and
-   report in match notation. The Fairway is tee 3200 / build 3000 /
-   slam 5500 (best 7500) per team. The Clubhouse Board deals its rows
-   one click at a time (beatDwell 2100), leader last. */
-let dirOn = false, dirTimer = null;
-function dwellFor(s) {
-  if (!s) return 9000;
-  if (s.race) return s._autoDone ? 5000 : s.race.totalMs + 600;
-  if (s.skins35) return -1; // CYCLE 48 — director holds on skins; Ron advances hole by hole
-  if (s.sim51) return s._autoDone ? 6000 : s.sim51.totalMs + 600;
-  if (s.flip35) return s._autoDone ? 6000 : s.flip35.totalMs + 600;
-  if (s.tally) return s._autoDone ? 6000 : s.tally.totalMs + 600;
-  if (s.hold) return -1;
-  if (s.dwell) return s.dwell;
-  if (s.ch.indexOf('Finale') >= 0 || s.ch.indexOf('Champion') >= 0) return 12000;
-  if (/<img/.test(s.html)) return 8000;
-  return 9500;
-}
-function dirSchedule() {
-  clearTimeout(dirTimer);
-  if (!dirOn) return;
-  const s = cur.slides[cur.i];
-  // CYCLE 27 — Director steps BEATS too: a staged slide gives up one
-  // beat per beatDwell, then its full dwell, then the show moves on.
-  // A hold slide still waits for the presenter — but only once fully
-  // revealed.
-  const pending = !!pendingBeat();
-  if (s.hold && !pending) return;
-  const d = pending ? (s.beatDwell || 2300) : dwellFor(s);
-  if (d < 0) return;
-  dirTimer = setTimeout(() => {
-    if (!pendingBeat() && cur.i >= cur.slides.length - 1) { setDirector(false); return; }
-    advance();
-  }, d);
-}
+/* C55 — manual mode REMOVED (Ron: "I will always click through").
+   No auto-advance anywhere; the closing slideshow loop below is the
+   only self-cycling element and it never leaves its own frames. */
 /* ---- closing slideshow: cycles on its own until the presenter navigates away ---- */
 let loopTimer = null;
 function loopSchedule() {
@@ -7542,13 +7523,6 @@ function loopSchedule() {
     if (first >= 0 && first !== cur.i) { cur.i = first; render(1); }
   }, s.dwell || 5200);
 }
-function setDirector(on) {
-  dirOn = on;
-  const b = $('#dirBtn'); b.textContent = on ? '⏸ DIRECTOR ON' : '▶ DIRECTOR'; b.classList.toggle('on', on);
-  dirSchedule();
-}
-$('#dirBtn').addEventListener('click', () => setDirector(!dirOn));
-
 fit();
 let startNight = 1;
 DATA.rounds.forEach((r, i) => { if (r.completed) startNight = i + 1; });
@@ -7562,7 +7536,6 @@ try { const DC = dataCheck(); const el = document.querySelector('#dataCheck'); i
    LIVE BOOT LOADER (added for presentation.html — the template's engine
    and show scripts above are byte-identical to the nightly file's; they
    are held as inert text blocks and only activated once DATA exists).
-   · Offline export: window.__DC_DATA__ is present -> use it, fetch nothing.
    · Live: read Firestore over REST (public apiKey read, the same access
      verified for the scoring app) and build DATA with the exact mapping
      gen_data.py implements, then activate engine + show unchanged.
@@ -7678,7 +7651,7 @@ try { const DC = dataCheck(); const el = document.querySelector('#dataCheck'); i
       if (pid) ex9.push(String(pid));
     });
     var out = {
-      date: v.date, course: v.courseName, completed: !!v.completed,
+      date: v.date, course: v.courseName, completed: !!v.completed, teeTime: (v.teeTime || v.time || ''), /* C55 tomorrow card */
       ts: (v.timestamp || v.id || 0), // CYCLE 31 — the handicap funnel's round timestamp (app: timestamp || id || 0)
       pars: v.pars, sis: v.handicaps, players: pmap,
       bbbAwards: (v.bbbAwards || []).map(function (a) {
@@ -7810,71 +7783,15 @@ try { const DC = dataCheck(); const el = document.querySelector('#dataCheck'); i
       });
     });
   }
-  function exportShow() {
-    var btn = document.getElementById('expBtn');
-    var orig = btn.textContent;
-    btn.disabled = true; btn.textContent = '⬇ PREPARING…';
-    function done(msg) { btn.textContent = msg; setTimeout(function () { btn.textContent = orig; btn.disabled = false; }, 2600); }
-    var clone;
-    try { clone = JSON.parse(JSON.stringify(DATA)); } catch (e) { done('⬇ EXPORT FAILED'); return; }
-    var chain = Promise.resolve();
-    function embed(holder, key, mode) {
-      chain = chain.then(function () {
-        var u = holder[key];
-        if (!u || (typeof u === 'string' && u.indexOf('data:') === 0)) return;
-        return fetchAsDataURI(u).then(function (d) { holder[key] = d; }).catch(function () {
-          /* Sounds keep their URL (a failed sound is silent, never visual).
-             Images/photos become null instead: the show's own fallbacks
-             (initials, course art) then render cleanly in the offline file
-             rather than broken-image boxes. */
-          if (mode === 'null') holder[key] = null;
-        });
-      });
-    }
-    Object.keys(clone.sounds.files).forEach(function (k) { embed(clone.sounds.files, k, 'keep'); });
-    Object.keys(clone.imgs).forEach(function (k) {
-      if (k === 'area') clone.imgs.area.forEach(function (_, i) { embed(clone.imgs.area, i, 'null'); });
-      else embed(clone.imgs, k, 'null');
-    });
-    clone.players.forEach(function (p) { embed(p, 'photo', 'null'); });
-    clone.rounds.forEach(function (r) { (r.photos || []).forEach(function (ph) { embed(ph, 'src', 'null'); }); });
-    chain.then(function () { clone.imgs.area = (clone.imgs.area || []).filter(Boolean); })
-      .then(function () { return fetch(location.href.split('#')[0]); })
-      .then(function (r) { if (!r.ok) throw new Error('self fetch'); return r.text(); })
-      .then(function (html) {
-        var logos = {};
-        clone.teams.forEach(function (tm) { if (tm.logo) logos[String(tm.id)] = tm.logo; });
-        var inject = '<script>window.__DC_DATA__=' + JSON.stringify(clone).replace(/</g, '\\u003c')
-          + ';window.__DC_LOGOS__=' + JSON.stringify(logos).replace(/</g, '\\u003c') + ';</' + 'script>';
-        var marker = '<script id="engine"';
-        var ix = html.indexOf(marker);
-        if (ix < 0) throw new Error('engine marker not found');
-        html = html.slice(0, ix) + inject + '\n' + html.slice(ix);
-        var blob = new Blob([html], { type: 'text/html' });
-        var a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = 'dutchcup-nightly-live-export.html';
-        document.body.appendChild(a); a.click(); a.remove();
-        setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
-        done('⬇ SAVED ✓');
-      })
-      .catch(function (e) { if (window.console) console.error(e); done('⬇ EXPORT FAILED — RETRY'); });
-  }
   /* ---------- start ---------- */
   function start() {
-    if (!DATA && window.__DC_DATA__) DATA = window.__DC_DATA__;
-    var btn = document.getElementById('expBtn');
-    if (btn) { btn.disabled = true; btn.addEventListener('click', exportShow); }
-    if (DATA) { /* offline export mode: data already embedded, fetch nothing */
-      try { activate(); if (btn) btn.disabled = false; }
-      catch (e) { if (window.console) console.error(e); bootError("Couldn't start the show — reload to try again"); }
-      return;
-    }
+    /* C55 — offline mode removed (Ron: not needed at all). The show
+       always reads live scores; no download/export path exists. */
     buildData().then(function (built) {
       DATA = built;
       window.__DC_BUILT_LOGOS__ = {};
       DATA.teams.forEach(function (tm) { if (tm.logo) window.__DC_BUILT_LOGOS__[String(tm.id)] = tm.logo; });
-      try { activate(); if (btn) btn.disabled = false; }
+      try { activate(); }
       catch (e) { if (window.console) console.error(e); bootError("Couldn't start the show — reload to try again"); }
     }).catch(function (e) {
       if (window.console) console.error(e);
