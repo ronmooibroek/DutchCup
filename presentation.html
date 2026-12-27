@@ -693,6 +693,39 @@
   .tm57vs{color:#ff9d3c;font-weight:950;font-size:var(--t-cap);}
   @media (prefers-reduced-motion: reduce){.sk57chip,.sk57rake,.sk57slidein>*{animation:none !important;}}
 
+
+  /* ===== CYCLE 58 · Dealer's Table skins theatre =====
+     Ron Dec 27 picked Dealer's Table: cards dealt to tied/contending
+     players flip to reveal net (gross shown), dealer pushes chips on
+     a PUSH, winner rakes the stack. Manual pacing unchanged. */
+  .sk58hand{display:flex;justify-content:center;align-items:flex-start;gap:1.1cqmin;position:relative;z-index:4;margin-top:.4cqmin;perspective:120cqmin;}
+  .sk58card{position:relative;aspect-ratio:5/7;flex:none;animation:sk58deal .85s var(--ease-out) both;}
+  .sk58card:nth-child(2n){--sk58rot:2.5deg}.sk58card:nth-child(2n+1){--sk58rot:-2.5deg}
+  @keyframes sk58deal{0%{transform:translateY(-16cqmin) rotate(-14deg) scale(.7);opacity:0;}
+    55%{transform:translateY(1cqmin) rotate(var(--sk58rot,0deg)) scale(1.03);opacity:1;}
+    100%{transform:translateY(0) rotate(var(--sk58rot,0deg)) scale(1);opacity:1;}}
+  .sk58flip{position:absolute;inset:0;transform-style:preserve-3d;animation:sk58flip .8s var(--ease-out) both;}
+  @keyframes sk58flip{0%,35%{transform:rotateY(180deg);}100%{transform:rotateY(0deg);}}
+  .sk58face,.sk58back{position:absolute;inset:0;border-radius:1.2cqmin;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+    box-shadow:0 1.2cqmin 2.6cqmin rgba(0,0,0,.55);overflow:hidden;}
+  .sk58face{background:linear-gradient(160deg,#ffffff,#f3ead8);color:#14202c;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;gap:.35cqmin;padding:.7cqmin .4cqmin;border:.28cqmin solid #d8c690;}
+  .sk58back{transform:rotateY(180deg);background:repeating-linear-gradient(45deg,#21468b 0 1.1cqmin,#ae1c28 1.1cqmin 2.2cqmin);
+    border:.55cqmin solid #fff;display:flex;align-items:center;justify-content:center;color:#fff;font-size:var(--t-title);}
+  .sk58corner{position:absolute;top:.45cqmin;left:.7cqmin;font-weight:950;color:#ae1c28;line-height:1;text-align:center;}
+  .sk58corner.br{top:auto;left:auto;bottom:.45cqmin;right:.7cqmin;transform:rotate(180deg);}
+  .sk58nm{font-weight:900;line-height:1.08;text-align:center;}
+  .sk58net{font-weight:950;color:#ae1c28;line-height:1;}
+  .sk58gross{font-weight:800;color:#5a6a7a;line-height:1.1;}
+  .sk58win .sk58face{border-color:var(--gold);box-shadow:0 0 0 .45cqmin #ffd75e88,0 1.4cqmin 3cqmin rgba(0,0,0,.6);}
+  .sk58dealerpush{animation:sk58push 1s var(--ease-out) both;}
+  @keyframes sk58push{0%{transform:translateY(-4.5cqmin) scale(.88);opacity:.35;}
+    60%{transform:translateY(.8cqmin) scale(1.06);opacity:1;}100%{transform:translateY(0) scale(1);opacity:1;}}
+  .sk58rake{animation:sk58rake 1.15s var(--ease-out) both;}
+  @keyframes sk58rake{0%{transform:translateY(2.2cqmin) scale(.94);}55%{transform:translateY(-2.8cqmin) scale(1.1);}
+    100%{transform:translateY(-1.4cqmin) scale(1.05);}}
+  @media (prefers-reduced-motion: reduce){.sk58card,.sk58flip,.sk58dealerpush,.sk58rake{animation:none !important;}}
+
   /* ===== CYCLE 49 · THE GREAT RACE, ITERATION 4 =====
      Ron: CTP title hero-scale; match race uses the whole screen;
      achievement screens centred; per-award icons; Team Results
@@ -2107,12 +2140,30 @@ function sSkins47(night) {
     }
     return '<div class="sk57chips" data-c57-chips="' + n + '">' + stacks + '</div>';
   };
+  // CYCLE 58 — Dealer's Table: a playing card dealt to each
+  // tied/contending player, flipping to reveal net (gross shown).
+  const dealerCard58 = (pid, h, net, gross, ix, n, win) => {
+    const w = n <= 1 ? 17 : n <= 3 ? 15 : n <= 5 ? 13.2 : n <= 7 ? 10.6 : 8.8;
+    const fsz = Math.max(3.8, w * .34), nmSz = 'var(--t-cap)';
+    const netSz = n <= 1 ? 'var(--t-title)' : n <= 5 ? 'var(--t-sub)' : 'var(--t-lead)';
+    return '<div class="sk58card' + (win ? ' sk58win' : '') + '" data-c58-card="' + pid + ':' + net + (gross != null && gross !== '' ? ':' + gross : '') +
+      '" style="width:' + w + 'cqmin;animation-delay:' + (ix * 160) + 'ms;">' +
+      '<div class="sk58flip" style="animation-delay:' + (ix * 160) + 'ms;">' +
+      '<div class="sk58face"><span class="sk58corner" style="font-size:' + netSz + ';">' + net + '<br>♠</span>' +
+      face34(pid, fsz) +
+      '<div class="sk58nm" style="font-size:' + nmSz + ';">' + esc(sname(pid)) + '</div>' +
+      '<div class="sk58net" style="font-size:' + netSz + ';">NET ' + net + '</div>' +
+      (gross != null && gross !== '' ? '<div class="sk58gross" style="font-size:var(--t-cap);">GROSS ' + gross + '</div>' : '') +
+      '</div>' +
+      '<div class="sk58back">🂠</div></div></div>';
+  };
+  const grossOf58 = (pid, h) => (r.players && r.players[pid] && r.players[pid].scores) ? r.players[pid].scores[h - 1] : null;
   out.push({ ch: 'Act I · Skins', dwell: 3000, snd: SND.cash, html:
     bgImg(IMG.coins, .30) +
     '<div style="position:relative;z-index:3;"><div class="checker46 thin"></div>' +
     '<div class="kick" style="margin-top:4cqmin;">Act II · The Skins Game</div>' +
     '<h2 style="font-size:var(--t-big);">🃏 SKINS</h2>' +
-    '<div class="sk57felt">' + chipStack57(3) + '<div class="sk57potlab">The table is open — ties ride, winners rake</div></div>' +
+    '<div class="sk57felt" data-c58-dealer="intro">' + chipStack57(3) + '<div class="sk57potlab">The dealer is shuffling — ties ride, winners rake</div></div>' +
     trackFor(0) + '</div>' });
   const pars = r.pars || [];
   const emojiFor = nd => nd <= -2 ? '🦅' : nd === -1 ? '🐦' : nd === 0 ? '➖' : nd === 1 ? '❌' : '❌❌';
@@ -2136,23 +2187,25 @@ function sSkins47(night) {
       if (l && l.winner) {
         const d = c.players[l.winner];
         const gross = r.players && r.players[l.winner] && r.players[l.winner].scores ? r.players[l.winner].scores[h - 1] : null;
-        stage = '<div class="sk57felt" data-c57-skins="collect">' +
-          '<div class="popIn" style="text-align:center;">' + face34(l.winner, 13) +
-          '<div class="sk57rake" style="margin-top:-4.5cqmin;">' + chipStack57(l.pot) + '</div>' +
+        stage = '<div class="sk57felt" data-c57-skins="collect" data-c58-dealer="collect">' +
+          '<div style="text-align:center;"><div class="sk58hand">' +
+          dealerCard58(l.winner, h, d && d.nets ? d.nets[h - 1] : '', gross, 0, 1, true) + '</div>' +
+          '<div class="sk58rake" style="margin-top:-3.2cqmin;">' + chipStack57(l.pot) + '</div>' +
           '<div style="font-weight:900;font-size:var(--t-sub);color:#ffe9a8;margin-top:.3cqmin;">' + esc(pname(l.winner)) + ' RAKES ' + l.pot + ' SKIN' + (l.pot === 1 ? '' : 'S') + ' ' + emojiFor(l.netDiff) + '</div>' +
-          '<div class="sub" style="font-size:var(--t-lead);color:#fff;">NET ' + (d && d.nets ? d.nets[h - 1] : '') + (gross != null && gross !== '' ? ' · GROSS ' + gross : '') + ' on the ' + ord29(h) + '</div></div></div>';
+          '<div class="sub" style="font-size:var(--t-lead);color:#fff;">on the ' + ord29(h) + '</div></div></div>';
         win = true;
       } else if (l) {
-        const fsz = 6.5 + Math.min(stake, 4) * 0.7;
-        const faces = l.tied.slice(0, 6).map(pid => face34(pid, fsz)).join('') + (l.tied.length > 6 ? '<span class="sub" style="font-size:var(--t-lead);">+' + (l.tied.length - 6) + ' more</span>' : '');
+        const shown58 = l.tied.slice(0, 8);
+        const faces = '<div class="sk58hand">' + shown58.map((pid, ix) =>
+          dealerCard58(pid, h, l.tiedScore, grossOf58(pid, h), ix, shown58.length, false)).join('') + '</div>' +
+          (l.tied.length > 8 ? '<div class="sub" style="font-size:var(--t-lead);color:#fff;">+' + (l.tied.length - 8) + ' more tied: ' +
+            l.tied.slice(8).map(pid => esc(sname(pid))).join(' · ') + '</div>' : '');
         const sub = stake >= 4 ? '🔥 This is getting silly now.'
           : stake === 3 ? 'Three holes, no winner. The room is getting loud.'
           : stake === 2 ? 'Nobody blinks. The pot grows teeth.' : '🤝';
-        stage = '<div class="sk57felt" data-c57-skins="push">' + chipStack57(stake) +
-          '<div class="sk57potlab">PUSH — POT ' + stake + ' RIDE' + (stake === 1 ? 'S' : '') + '</div>' +
-          '<div class="sk47tied sk57slidein' + heat + '" style="margin-top:1cqmin;">' + faces + '</div>' +
-          '<div style="font-weight:900;font-size:var(--t-sub);margin-top:.8cqmin;color:#fff;">TIED AT NET ' + l.tiedScore + '</div>' +
-          '<div class="sub" style="font-size:var(--t-body);color:#e8f5e9;">' + l.tied.map(pid => esc(sname(pid))).join(' · ') + '</div>' +
+        stage = '<div class="sk57felt" data-c57-skins="push" data-c58-dealer="push">' + faces +
+          '<div class="sk58dealerpush">' + chipStack57(stake) + '</div>' +
+          '<div class="sk57potlab">PUSH — THE DEALER PUSHES THE POT TO ' + stake + '</div>' +
           '<div style="font-size:var(--t-lead);margin-top:.3cqmin;font-weight:800;color:#ffe9a8;">' + sub + '</div></div>';
       } else {
         stage = '<div style="text-align:center;" class="sub">No result on the ' + ord29(h) + '.</div>';
