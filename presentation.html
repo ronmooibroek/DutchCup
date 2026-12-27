@@ -658,6 +658,41 @@
   .finale47carts{display:flex;gap:2cqmin;justify-content:center;flex-wrap:wrap;margin-top:2.2cqmin;}
   @media (prefers-reduced-motion: reduce){ .sk47pot.heat3,.sk47tied.heat3,.sk47surge{animation:none;} }
 
+
+  /* ===== CYCLE 57 · Casino Table skins + Tomorrow one screen =====
+     Ron Dec 27: "Use Casino table." "Tomorrow don't show tee times,
+     just the four groups. Match play is good." */
+  .sk57felt{position:relative;width:min(150cqmin,96%);margin:.6cqmin auto 0;padding:2.2cqmin 3cqmin 1.8cqmin;border-radius:50%/38%;
+    background:radial-gradient(ellipse at 50% 42%,#1d7a4a 0%,#145c36 55%,#0b3d23 100%);
+    border:1.1cqmin solid #6b4423;box-shadow:inset 0 0 0 .35cqmin #ffd75e66,0 2.4cqmin 5cqmin rgba(0,0,0,.55);}
+  .sk57felt:before{content:'';position:absolute;inset:1.6cqmin;border:.3cqmin dashed rgba(255,255,255,.35);border-radius:50%/38%;pointer-events:none;}
+  .sk57chips{display:flex;justify-content:center;align-items:flex-end;gap:.9cqmin;min-height:9cqmin;position:relative;z-index:3;}
+  .sk57stack{display:flex;flex-direction:column-reverse;align-items:center;}
+  .sk57chip{width:7.6cqmin;height:2.3cqmin;border-radius:50%;border:.32cqmin dashed #fff;margin-top:-.95cqmin;box-shadow:0 .35cqmin .7cqmin rgba(0,0,0,.45);animation:sk57drop .45s var(--ease-out) both;}
+  .sk57chip.r{background:#c0392b}.sk57chip.b{background:#2456a6}.sk57chip.g{background:#1e8449}.sk57chip.k{background:#222}.sk57chip.y{background:#d4a017}
+  @keyframes sk57drop{0%{transform:translateY(-3.4cqmin);opacity:0;}100%{transform:translateY(0);opacity:1;}}
+  .sk57rake{animation:sk57rake 1s var(--ease-out) both;}
+  @keyframes sk57rake{0%{transform:translateY(-1.6cqmin) scale(.92);}100%{transform:translateY(0) scale(1.06);}}
+  .sk57slidein>*{animation:sk57in .55s var(--ease-out) both;}
+  .sk57slidein>*:nth-child(2n){animation-name:sk57inR;}
+  @keyframes sk57in{0%{transform:translateX(-7cqmin);opacity:0;}100%{transform:translateX(0);opacity:1;}}
+  @keyframes sk57inR{0%{transform:translateX(7cqmin);opacity:0;}100%{transform:translateX(0);opacity:1;}}
+  .sk57potlab{font-weight:900;font-size:var(--t-sub);color:#ffe9a8;text-shadow:0 .3cqmin .8cqmin rgba(0,0,0,.6);margin-top:.6cqmin;}
+  .tm57cols{display:grid;grid-template-columns:1.08fr .92fr;gap:2cqmin;width:100%;max-width:158cqmin;margin:1cqmin auto 0;text-align:left;}
+  .tm57panel{background:rgba(8,14,30,.62);border:1px solid var(--line);border-radius:1.8cqmin;padding:1cqmin 1.6cqmin;}
+  .tm57panel h3{margin:0 0 1cqmin;font-size:var(--t-lead);letter-spacing:.1em;text-transform:uppercase;color:var(--gold);}
+  .tm57grp{margin-bottom:.7cqmin;}
+  .tm57grplab{font-weight:900;font-size:var(--t-cap);letter-spacing:.14em;color:var(--cream);opacity:.85;margin-bottom:.45cqmin;}
+  .tm57faces{display:flex;gap:1.5cqmin;flex-wrap:wrap;}
+  .tm57face{text-align:center;width:11.5cqmin;}
+  .tm57face .nm{font-weight:800;font-size:var(--t-cap);line-height:1.12;margin-top:.35cqmin;}
+  .tm57match{display:flex;align-items:center;gap:1cqmin;padding:.34cqmin 0;border-bottom:1px solid rgba(255,255,255,.09);}
+  .tm57match:last-child{border-bottom:none;}
+  .tm57match .who{font-weight:800;font-size:var(--t-body);line-height:1.15;}
+  .tm57match .lab{font-size:var(--t-kick);letter-spacing:.09em;color:var(--cream);opacity:.8;font-weight:800;text-transform:uppercase;}
+  .tm57vs{color:#ff9d3c;font-weight:950;font-size:var(--t-cap);}
+  @media (prefers-reduced-motion: reduce){.sk57chip,.sk57rake,.sk57slidein>*{animation:none !important;}}
+
   /* ===== CYCLE 49 · THE GREAT RACE, ITERATION 4 =====
      Ron: CTP title hero-scale; match race uses the whole screen;
      achievement screens centred; per-award icons; Team Results
@@ -2062,14 +2097,23 @@ function sSkins47(night) {
       face34(x.pid, 4.6) + '<span class="sk47nm">' + esc(sname(x.pid)) + '</span>' +
       '<span class="sk47ct">🪙 ' + fmt(x.v) + '</span></div>').join('');
   };
-  out.push({ ch: 'Act I · Skins', dwell: 3000, snd: SND.skins, html:
+  const chipStack57 = n => {
+    const cols = ['r','b','g','k','y']; let stacks = '';
+    const per = 4, nStacks = Math.max(1, Math.ceil(n / per));
+    for (let si = 0; si < nStacks; si++) {
+      const cnt = Math.min(per, n - si * per); let chips = '';
+      for (let ci = 0; ci < cnt; ci++) chips += '<div class="sk57chip ' + cols[(si + ci) % cols.length] + '" style="animation-delay:' + ((si * per + ci) * 70) + 'ms"></div>';
+      stacks += '<div class="sk57stack">' + chips + '</div>';
+    }
+    return '<div class="sk57chips" data-c57-chips="' + n + '">' + stacks + '</div>';
+  };
+  out.push({ ch: 'Act I · Skins', dwell: 3000, snd: SND.cash, html:
     bgImg(IMG.coins, .30) +
     '<div style="position:relative;z-index:3;"><div class="checker46 thin"></div>' +
-    '<div class="kick" style="margin-top:5cqmin;">Act II · The Skins Game</div>' +
-    '<div style="font-size:var(--t-hero);line-height:1.15;">💰</div>' +
-    '<h2 style="font-size:var(--t-big);">SKINS</h2>' +
-    trackFor(0) +
-    prompt46('Skins. Bring your grievances — who still owes who from yesterday?') + '</div>' });
+    '<div class="kick" style="margin-top:4cqmin;">Act II · The Skins Game</div>' +
+    '<h2 style="font-size:var(--t-big);">🃏 SKINS</h2>' +
+    '<div class="sk57felt">' + chipStack57(3) + '<div class="sk57potlab">The table is open — ties ride, winners rake</div></div>' +
+    trackFor(0) + '</div>' });
   const pars = r.pars || [];
   const emojiFor = nd => nd <= -2 ? '🦅' : nd === -1 ? '🐦' : nd === 0 ? '➖' : nd === 1 ? '❌' : '❌❌';
   const runs = [];
@@ -2092,11 +2136,11 @@ function sSkins47(night) {
       if (l && l.winner) {
         const d = c.players[l.winner];
         const gross = r.players && r.players[l.winner] && r.players[l.winner].scores ? r.players[l.winner].scores[h - 1] : null;
-        stage = '<div class="popIn" style="text-align:center;">' +
-          '<div class="sk47surge" style="font-size:var(--t-title);">🛺💨</div>' + face(l.winner, true) +
-          '<div class="sub" style="font-size:var(--t-lead);margin-top:.4cqmin;">NET ' + (d && d.nets ? d.nets[h - 1] : '') + (gross != null && gross !== '' ? ' · GROSS ' + gross : '') + ' on the ' + ord29(h) + '</div>' +
-          '<div style="font-size:var(--t-title);margin-top:.3cqmin;">' + emojiFor(l.netDiff) + '</div>' +
-          '<div style="font-weight:900;font-size:var(--t-sub);color:var(--gold);margin-top:.3cqmin;">🪙 COLLECTS ' + l.pot + ' SKIN' + (l.pot === 1 ? '' : 'S') + '</div></div>';
+        stage = '<div class="sk57felt" data-c57-skins="collect">' +
+          '<div class="popIn" style="text-align:center;">' + face34(l.winner, 13) +
+          '<div class="sk57rake" style="margin-top:-4.5cqmin;">' + chipStack57(l.pot) + '</div>' +
+          '<div style="font-weight:900;font-size:var(--t-sub);color:#ffe9a8;margin-top:.3cqmin;">' + esc(pname(l.winner)) + ' RAKES ' + l.pot + ' SKIN' + (l.pot === 1 ? '' : 'S') + ' ' + emojiFor(l.netDiff) + '</div>' +
+          '<div class="sub" style="font-size:var(--t-lead);color:#fff;">NET ' + (d && d.nets ? d.nets[h - 1] : '') + (gross != null && gross !== '' ? ' · GROSS ' + gross : '') + ' on the ' + ord29(h) + '</div></div></div>';
         win = true;
       } else if (l) {
         const fsz = 6.5 + Math.min(stake, 4) * 0.7;
@@ -2104,10 +2148,12 @@ function sSkins47(night) {
         const sub = stake >= 4 ? '🔥 This is getting silly now.'
           : stake === 3 ? 'Three holes, no winner. The room is getting loud.'
           : stake === 2 ? 'Nobody blinks. The pot grows teeth.' : '🤝';
-        stage = '<div class="popIn" style="text-align:center;"><div class="sk47tied' + heat + '">' + faces + '</div>' +
-          '<div style="font-weight:900;font-size:var(--t-sub);margin-top:1cqmin;">TIED AT NET ' + l.tiedScore + '</div>' +
-          '<div class="sub" style="font-size:var(--t-body);">' + l.tied.map(pid => esc(sname(pid))).join(' · ') + '</div>' +
-          '<div style="font-size:var(--t-lead);margin-top:.4cqmin;font-weight:800;color:var(--cream);">' + sub + '</div></div>';
+        stage = '<div class="sk57felt" data-c57-skins="push">' + chipStack57(stake) +
+          '<div class="sk57potlab">PUSH — POT ' + stake + ' RIDE' + (stake === 1 ? 'S' : '') + '</div>' +
+          '<div class="sk47tied sk57slidein' + heat + '" style="margin-top:1cqmin;">' + faces + '</div>' +
+          '<div style="font-weight:900;font-size:var(--t-sub);margin-top:.8cqmin;color:#fff;">TIED AT NET ' + l.tiedScore + '</div>' +
+          '<div class="sub" style="font-size:var(--t-body);color:#e8f5e9;">' + l.tied.map(pid => esc(sname(pid))).join(' · ') + '</div>' +
+          '<div style="font-size:var(--t-lead);margin-top:.3cqmin;font-weight:800;color:#ffe9a8;">' + sub + '</div></div>';
       } else {
         stage = '<div style="text-align:center;" class="sub">No result on the ' + ord29(h) + '.</div>';
       }
@@ -2155,11 +2201,12 @@ function sSkins47(night) {
   out.push({ ch: 'Act I · Skins', dwell: 12000, snd: SND.money52, html:
     '<div data-sk35-settle="' + settleKind + '">' + bgImg(IMG.coins, .20) +
     '<div style="position:relative;z-index:3;"><div class="checker46 thin"></div>' +
-    '<div class="kick" style="margin-top:5cqmin;">Act II · The Skins Game · The Settlement</div>' +
+    '<div class="kick" style="margin-top:4cqmin;">Act II · The Skins Game</div>' +
+    '<h2 style="font-size:var(--t-title);">💰 CASHING OUT</h2>' +
     '<div class="sk47trackwrap">' + trackFor(19) + '</div>' +
     '<div class="sk34stage" style="min-height:24cqmin;">' + finStage + '</div>' +
     '<div class="sk47board">' + boardFor(18) + '</div>' +
-    prompt46(settleKind === 'kot' ? 'King of Ties — crowned for being in every argument. Bow, or boo?' : settleKind === 'clear' ? 'Every skin found a home. Who left money on the table tonight?' : 'Skins still sitting there. Who should have taken them?') +
+    '' +
     '</div></div>' });
   const skinSum = sSkinsSummary(night); if (skinSum) out.push(skinSum);
   return out;
@@ -2197,9 +2244,10 @@ function stepSkins48(s, step) {
   if (s._skApply) s._skApply(nx);
   const f = F[nx];
   if (step > 0 && f.win) {
-    playSnd(SND.skins);
+    playSnd(SND.cash);
     if (nx === F.length - 1 && s.skins35.winPid && !RM) { burst(['#ffd75e', '#fff3b0', '#ffffff']); playSnd(SND.cheer); }
   }
+  if (step > 0 && !f.win) playSnd(SND.tick51);
   s._autoDone = nx >= F.length - 1;
   window.__skins35 = { run: s.skins35.run, ix: nx, manual: true, doneAt: performance.now() };
   return true;
@@ -5290,30 +5338,42 @@ function sTomorrow29(night) {
   const gap = st[0].total - st[1].total;
   const par = r.pars ? r.pars.reduce((s, p) => s + p, 0) : 0;
   const left = DATA.event.nights - night;
-  // CYCLE 32 — tomorrow's groups live in the Tomorrow context now
-  // (Ron, Nov 15: "Add tomorrow groups here"). Where the slide can
-  // hold them — one fixture row — one press brings the foursomes up
-  // as a beat on THIS slide. A taller fixture list (measured at show
-  // scale: two fixture rows already push the groups 5px past the
-  // stage's edge, four rows by ~150px) puts them on the immediately
-  // following slide under the same Tomorrow header instead. Either
-  // way the groups have exactly one home, inside Tomorrow.
-  const fxRows = Math.ceil(tms.length / 2);
-  const gh = groupsHtml(tm);
+  // CYCLE 57 — Ron: "Move tomorrows groups to the screen with the
+  // weather to go alongside the match play matches. Show the match
+  // play matches alongside." + "Tomorrow don't show tee times, just
+  // the four groups. Match play is good." One screen: weather/course
+  // top, groups left (no tee times anywhere), matches right.
+  // Extra 9 groups excluded (decided at the course).
+  const byGroup = {};
+  Object.keys(r.players || {}).forEach(pid => { const g = r.players[pid].group; if (g) (byGroup[g] = byGroup[g] || []).push(pid); });
+  const gs = Object.keys(byGroup).sort();
+  const groupsPanel = gs.length
+    ? gs.map(g => '<div class="tm57grp"><div class="tm57grplab">GROUP ' + esc(g) + '</div><div class="tm57faces">' +
+        byGroup[g].map(pid => '<div class="tm57face">' + face34(pid, 5.6) + '<div class="nm">' + esc(sname(pid)) + '</div></div>').join('') + '</div></div>').join('')
+    : DATA.teams.map(tm2 => '<div class="tm57grp"><div class="tm57grplab">' + esc(tm2.name) + '</div><div class="tm57faces">' +
+        tm2.players.map(pid => '<div class="tm57face">' + face34(pid, 5.6) + '<div class="nm">' + esc(sname(pid)) + '</div></div>').join('') + '</div></div>').join('') +
+      '<div class="sub" style="font-size:var(--t-cap);">Foursome groups aren’t set in the app yet — once they are, they’ll appear here automatically.</div>';
+  const matchesPanel = tms.length
+    ? tms.map(m => {
+        const a = m.s1.pid, b = m.s2.pid;
+        return '<div class="tm57match">' + (a ? face34(a, 4.6) : '') +
+          '<div><div class="lab">' + esc(m.label) + (m.segment !== 'full' ? ' · ' + (m.segment === 'front9' ? 'FRONT 9' : 'BACK 9') : '') + '</div>' +
+          '<div class="who">' + (a ? esc(sname(a)) : '') + ' <span class="tm57vs">vs</span> ' + (b ? esc(sname(b)) : '') + '</div></div>' +
+          (b ? '<div style="margin-left:auto;">' + face34(b, 4.6) + '</div>' : '') + '</div>';
+      }).join('')
+    : '<div class="sub" style="font-size:var(--t-body);">No matches tomorrow.</div>';
   out.push({ ch: 'Tomorrow', snd: SND.nail, html:
     bgImg(courseImg(r.course) || IMG.hero, .45) +
-    '<div style="position:relative;z-index:2;"><div class="kick">Tomorrow · Night ' + tm + ' of ' + DATA.event.nights + '</div>' +
-    '<h1 class="p29serif" style="font-size:var(--t-disp);">' + esc(r.course) + '</h1>' +
-    '<div class="sub">' + prettyDate(r.date) + (par ? ' · Par ' + par : '') + (r.teeTime ? ' · First tee ' + esc(r.teeTime) : '') + '</div>' + /* C55 tomorrow course card: tee time rides when set */
-    weatherHtml() +
-    (heads.length ? '<div style="margin-top:2cqmin;display:flex;gap:1.2cqmin;justify-content:center;flex-wrap:wrap;">' + heads.join('') + '</div>' : '') +
-    '<div style="margin-top:1.8cqmin;"><span class="pill" style="font-size:var(--t-body);">' + esc(st[0].name) + ' lead ' + esc(st[1].name) + ' by ' + fmt(gap) + ' · ' + left + ' night' + (left === 1 ? '' : 's') + ' to play</span></div>' +
-    '<div style="margin-top:1.6cqmin;">' + fixtureChips(tm) + '</div>' +
-    (fxRows <= 1 ? '<div class="bt" data-b="1" style="width:100%;">' + gh + '</div>' : '') + '</div>' });
-  if (fxRows > 1) out.push({ ch: 'Tomorrow', snd: SND.bed, html:
-    bgImg(courseImg(r.course) || IMG.hero, .45) +
-    '<div style="position:relative;z-index:2;width:100%;"><div class="kick">Tomorrow · Night ' + tm + ' of ' + DATA.event.nights + '</div>' +
-    '<h2 class="p29serif" style="font-size:var(--t-title);">' + esc(r.course) + '</h2>' + gh + '</div>' });
+    '<div style="position:relative;z-index:2;width:100%;" data-c57-tomorrow="1"><div class="kick">Tomorrow · Night ' + tm + ' of ' + DATA.event.nights + '</div>' +
+    '<h1 class="p29serif" style="font-size:var(--t-title);margin:.2cqmin 0;">' + esc(r.course) + '</h1>' +
+    '<div class="sub">' + prettyDate(r.date) + (par ? ' · Par ' + par : '') + ' · ' + esc(st[0].name) + ' lead ' + esc(st[1].name) + ' by ' + fmt(gap) + ' · ' + left + ' night' + (left === 1 ? '' : 's') + ' to play</div>' +
+    (DATA.weather ? '<div style="margin-top:1cqmin;"><span class="pill" style="font-size:var(--t-lead);">' + (WMO[DATA.weather.code]||['🌡️'])[0] + ' ' + Math.round(DATA.weather.tMax) + '° / ' + Math.round(DATA.weather.tMin) + '°F · ' + (WMO[DATA.weather.code]||['',''])[1] + ' · 💨 ' + Math.round(DATA.weather.wind) + ' mph · 🌧️ ' + DATA.weather.precip + '% rain</span></div>' : '') +
+    '<div class="tm57cols">' +
+      '<div class="tm57panel"><h3>⛳ Tomorrow’s Groups</h3>' + groupsPanel + '</div>' +
+      '<div class="tm57panel"><h3>🥊 Match Play</h3>' + matchesPanel + '</div>' +
+    '</div>' +
+    (heads.length ? '<div style="margin-top:1.6cqmin;display:flex;gap:1.2cqmin;justify-content:center;flex-wrap:wrap;">' + heads.join('') + '</div>' : '') +
+    '</div>' });
   if (tm === DATA.event.nights) out.push({ ch: 'Tomorrow', dwell: 6000, snd: SND.nail, html:
     bgImg(IMG.trophy, .5) + '<div style="position:relative;z-index:3;"><div class="kick">The Dutch Cup</div>' +
     '<div class="p29serif" style="font-weight:900;font-size:var(--t-hero);line-height:1.08;">TOMORROW NIGHT.<br>ONE CUP.</div></div>' });
