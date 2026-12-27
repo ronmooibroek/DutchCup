@@ -896,7 +896,7 @@
         // =====================================================================
         
         // App version (date-based: YYYY.MM.DD.N, bump N when multiple updates in one day)
-        const APP_VERSION = 'v2026.12.27.67'; /* C55 admin cleanup + theme picker */
+        const APP_VERSION = 'v2026.12.27.68'; /* C56 run sheet retired, skins 0-override fix */
         
         // Canonical tee names used across the whole system — courses, player defaults, handicap lookups.
         // Limited set so names match exactly across courses (USGA handicap math depends on exact tee
@@ -3382,10 +3382,8 @@
                 renderSettings();
             } else if (state.view === 'themes' || state.view === 'milestones' || state.view === 'soundstudio' || state.view === 'soundtest') {
                 renderThemes55(); /* C55: Sound Studio + milestone settings retired */
-            } else if (state.view === 'runsheet') {
-                showRunSheet(null);
-            } else if (state.view.startsWith('runsheet-')) {
-                showRunSheet(state.view.replace('runsheet-', ''));            } else if (state.view === 'doctors') {
+            } else if (state.view === 'runsheet' || state.view.startsWith('runsheet-')) {
+                renderHome(); /* C56 Run Sheet retired (Ron); dead code unreachable */            } else if (state.view === 'doctors') {
                 renderDoctors();
             } else if (state.view === 'roundDoctor') {
                 showRoundsDebug();
@@ -3791,12 +3789,7 @@
                         <span class="go">→</span>
                     </a>
                     <div class="hx-grid hx-g2" style="margin-top:12px;">
-                        ${!state.readOnly ? `
-                            <button class="hx-tile" onclick="navigate('runsheet')" type="button">
-                                <div class="ic">🎬</div><div class="tt">Tonight's Run Sheet</div>
-                                <div class="ts">Pick the storylines and the order they're told</div>
-                            </button>
-                        ` : ''}
+                        <!-- C56 Run Sheet retired (Ron) -->
                         <button class="hx-tile indigo" onclick="navigate('themes')" type="button">
                             <div class="ic">🎵</div><div class="tt">Player Themes</div>
                             <div class="ts">Each man's walkup song — pick or upload</div>
@@ -5464,7 +5457,7 @@
                     const skEnabled = sk.enabled !== false;
                     const skCarry = sk.carryover !== false;
                     const leagueSkinsDefault = (state.settings && state.settings.skinsPoints != null) ? state.settings.skinsPoints : 0.5;
-                    const skPts = sk.pointsPerSkin != null ? sk.pointsPerSkin : leagueSkinsDefault;
+                    const skPts = sk.pointsPerSkin > 0 ? sk.pointsPerSkin : leagueSkinsDefault; /* C56 0=unset */
                     const _fmtN = (n) => String(Math.round(n * 100) / 100);
                     html += `
                     <div class="card" style="margin-top:16px;background:#fffbeb;border:2px solid #f59e0b;padding:10px 14px;">
@@ -26435,7 +26428,7 @@ ${(() => {
             const skObj = round.skins || {};
             if (skObj.enabled !== false && window.computeSkins) {
                 const leagueSkinsDefault = (state.settings && state.settings.skinsPoints != null) ? state.settings.skinsPoints : 0.5;
-                const skPts = skObj.pointsPerSkin != null ? skObj.pointsPerSkin : leagueSkinsDefault;
+                const skPts = skObj.pointsPerSkin > 0 ? skObj.pointsPerSkin : leagueSkinsDefault; /* C56 0=unset */
                 const hcMap = {};
                 rows.forEach(r => { hcMap[r.player.id] = r.effectiveHc; });
                 const skins = window.computeSkins(round, hcMap, skPts);
@@ -26734,7 +26727,9 @@ ${(() => {
             try {
                 if (!state.activeRound) return;
                 if (!state.activeRound.skins) state.activeRound.skins = {};
-                state.activeRound.skins[key] = value;
+                /* C56: clearing pts-each wrote pointsPerSkin:0, zeroing R2 skins. 0/blank clears override. */
+                if (key === 'pointsPerSkin' && !(value > 0)) delete state.activeRound.skins.pointsPerSkin;
+                else state.activeRound.skins[key] = value;
                 persistActiveRoundNow();   // reach the course immediately
 
                 // Preserve scroll position
@@ -27203,8 +27198,8 @@ ${(() => {
         };
         window.computeSkins = (round, hcMap, pointsPerSkinOverride) => {
             const sk = (round && round.skins) || {};
-            const pps = sk.pointsPerSkin != null ? sk.pointsPerSkin
-                : (pointsPerSkinOverride != null ? pointsPerSkinOverride : 0.5);
+            const pps = sk.pointsPerSkin > 0 ? sk.pointsPerSkin
+                : (pointsPerSkinOverride > 0 ? pointsPerSkinOverride : 0.5); /* C56 0=unset */
             const settings = {
                 enabled: sk.enabled !== false,
                 carryover: sk.carryover !== false,
@@ -27319,7 +27314,7 @@ ${(() => {
             if (sk.enabled === false) return { ...empty, enabled: false };
             const leagueDefault = (typeof state !== 'undefined' && state.settings && state.settings.skinsPoints != null)
                 ? state.settings.skinsPoints : 0.5;
-            const pps = sk.pointsPerSkin != null ? sk.pointsPerSkin : leagueDefault;
+            const pps = sk.pointsPerSkin > 0 ? sk.pointsPerSkin : leagueDefault; /* C56 stored 0 must not zero round */
             const hcMap = {};
             round.teams.forEach(team => (team.players || []).forEach(p => {
                 const sp = (typeof state !== 'undefined' && state.players || []).find(s => String(s.id) === String(p.id));

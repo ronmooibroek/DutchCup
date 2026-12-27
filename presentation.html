@@ -731,7 +731,7 @@
      down into each tower while the iterations run. No dot rain. */
   .mc49tower{position:relative;overflow:visible;}
   .mc49fill{position:absolute;left:0;right:0;bottom:0;overflow:hidden;
-    transform:none;animation:mc50rise 3.2s var(--ease-out) both;}
+    transform:none;animation:none; /* C56 fill driven by counter */}
   .mc49fill:before{content:none;animation:none;}
   @keyframes mc50rise{from{clip-path:inset(100% 0 0 0);}to{clip-path:inset(0 0 0 0);}}
   .mc50mosaic{position:absolute;left:0;right:0;bottom:0;height:34cqmin;
@@ -977,7 +977,7 @@ function computeRound(round) {
   const skSet = round.skins || {};
   const skEnabled = skSet.enabled !== false;
   const skCarry = skSet.carryover !== false;
-  const skPPS = skSet.pointsPerSkin != null ? skSet.pointsPerSkin : SET.skinsPoints;
+  const skPPS = skSet.pointsPerSkin > 0 ? skSet.pointsPerSkin : SET.skinsPoints; /* C56: 0 override = unset (R2 bug) */
   let pot = 0;
   const tieInfo = {}; // pid -> {ties, best} across the whole round
   for (let hi = 0; hi < 18; hi++) {
@@ -4602,7 +4602,7 @@ function sOdds49(night) {
       '<div class="mc55wins" data-c55-wins="' + ti + '" data-c55-wins-val="' + wins55[ti] + '">' + wins55[ti].toLocaleString('en-US') + ' wins</div>' +
       '<div class="mc49mv">' + mv + '</div></div>' +
       '<div class="mc49tower' + (ti === fav ? ' mc49fav' : '') + '" data-c50-tower="' + ti + '">' + tokens +
-      '<div class="mc49fill" style="height:' + h.toFixed(1) + '%;background:' + (isNearBlack(tm.color) ? '#cfd4dc' : tm.color) + ';">' + mosaic + '</div></div>' +
+      '<div class="mc49fill" data-c56-fill="' + ti + '" data-c56-final="' + h.toFixed(2) + '" style="height:0%;background:' + (isNearBlack(tm.color) ? '#cfd4dc' : tm.color) + ';">' + mosaic + '</div></div>' +
       '<div style="margin-top:.8cqmin;">' + teamLogo(tm.id, 6.5) + '</div>' +
       '<div class="mc49name" style="color:' + txtCol40(tm.color) + ';">' + esc(tm.name) + '</div></div>';
   }).join('');
@@ -6324,7 +6324,7 @@ function sHoneyPot34(night) {
     '<div class="sub" style="font-size:var(--t-body);">' + esc(tname(p.pid)) + ' · hole' + (p.holes.length === 1 ? '' : 's') + ' ' + p.holes.join(', ') + '</div></div>' +
     '<div style="text-align:right;"><div style="font-weight:900;font-size:var(--t-num);color:var(--gold);">×' + p.holes.length + '</div>' +
     '<div class="sub" style="font-size:var(--t-cap);">tonight · week ×' + (weekOf[p.pid] || p.holes.length) + '</div></div></div>').join('');
-  const out = [{ ch: 'Act IV · The Special Achievements', snd: SND.pooh53, beats: pots.length, html:
+  const out = [{ ch: 'Act IV · The Special Achievements', enterSnd: SND.pooh53, beats: pots.length, /* C56 Ron: song at start of reveal */ html:
     p29bg() + 
     '<h2 class="p29serif" style="font-size:var(--t-title);">🍯 The Honey Pot</h2>' +
     // CYCLE 45 — this opening slide carries the segment's title, so
@@ -6347,7 +6347,7 @@ function sHoneyPot34(night) {
       '<span style="min-width:0;"><span style="display:block;font-weight:800;font-size:var(--t-body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + (i === 0 ? '🏆 ' : '') + esc(pname(w.pid)) + '</span>' +
       '<span style="display:block;font-size:var(--t-cap);color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + esc(tname(w.pid)) + (tonightOf[w.pid] ? ' · +' + tonightOf[w.pid] + ' tonight' : ' · none tonight') + '</span></span>' +
       '<span style="margin-left:auto;font-weight:900;font-size:var(--t-lead);color:var(--gold);flex:none;">×' + w.total + '</span></div></div>').join('');
-    out.push({ ch: 'Act IV · The Special Achievements', snd: SND.pooh53, beats: week.length, html:
+    out.push({ ch: 'Act IV · The Special Achievements', enterSnd: SND.pooh53, beats: week.length, html:
       p29bg() + 
       '<h2 class="p29serif" style="font-size:var(--t-title);">🍯 The Honey Pot — The Week So Far</h2>' +
 
@@ -6507,9 +6507,16 @@ function startFlip35(s, dir) {
    rollout beats — dwellFor already keys off totalMs. */
 function startSim51(s, dir) {
   const el = slidesEl.querySelector('[data-c51-simcount]');
+  /* C56 (Ron): bars fill in line with wins determined — at counter
+     X each fill = final chance x X/10,000, driven by the same rAF
+     as the counter. No CSS rise; the counter IS the fill. */
+  const fills56 = Array.from(slidesEl.querySelectorAll('[data-c56-fill]'));
+  const setFrac56 = fr => { fills56.forEach(f => { f.style.height = (parseFloat(f.getAttribute('data-c56-final')) * fr).toFixed(2) + '%'; });
+    window.__sim56 = { frac: fr, value: Math.round(fr * 10000) }; };
   const total = s.sim51.total, T = s.sim51.totalMs;
   const fmtN = v => 'Simulation… ' + Math.round(v).toLocaleString('en-US') + ' of 10,000';
   const fin = celebrate => {
+    setFrac56(1);
     if (el) el.textContent = fmtN(total);
     s._autoDone = true; autoFinish30 = null;
     window.__sim51 = { doneAt: performance.now(), value: total };
@@ -6517,12 +6524,14 @@ function startSim51(s, dir) {
   };
   if (dir < 0 || RM || !el) { fin(false); return; }
   autoFinish30 = () => fin(true);
+  setFrac56(0);
   const t0 = performance.now();
   let lastTick = 0;
   const step = now => {
     if (cur.slides[cur.i] !== s || s._autoDone) return;
     const k = Math.min(1, (now - t0) / T);
     const v = total * (Math.exp(4.6 * k) - 1) / (Math.exp(4.6) - 1);
+    setFrac56(v / total);
     el.textContent = fmtN(v);
     if (v - lastTick >= 500 && k < 1) { lastTick = v; synth('tick51'); }
     if (k < 1) requestAnimationFrame(step); else fin(true);
@@ -7674,7 +7683,7 @@ try { const DC = dataCheck(); const el = document.querySelector('#dataCheck'); i
     if (v.skins && typeof v.skins === 'object') out.skins = {
       enabled: v.skins.enabled !== false,
       carryover: v.skins.carryover !== false,
-      pointsPerSkin: (v.skins.pointsPerSkin != null ? v.skins.pointsPerSkin : null) };
+      pointsPerSkin: (v.skins.pointsPerSkin > 0 ? v.skins.pointsPerSkin : null) /* C56 0=unset */ };
     return out;
   }
   function nyISO(offsetDays) {
