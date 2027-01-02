@@ -55,6 +55,7 @@ button { font-family: inherit; -webkit-tap-highlight-color: transparent; }
 }
 .header-text { display: none; }
 .hdr-flag { font-size: 30px; line-height: 1; }
+.hdr-flag-btn { background: none; border: none; padding: 0; margin: 0; cursor: pointer; font-size: 30px; line-height: 1; }
 #header-title { font-size: 17px; font-weight: 800; margin: 0; letter-spacing: -0.2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #header-subtitle { font-size: 13px; color: var(--ink-soft); margin: 1px 0 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .header-actions { display: flex; gap: 6px; flex-shrink: 0; align-items: center; }
@@ -506,7 +507,7 @@ button { font-family: inherit; -webkit-tap-highlight-color: transparent; }
 <body>
 
 <header class="app-header">
-    <span class="hdr-flag" role="img" aria-label="Dutch Cup">🇳🇱</span>
+    <button type="button" class="hdr-flag hdr-flag-btn" id="home-btn" onclick="window.__goHome && window.__goHome()" aria-label="Home — choose a round" title="Home — choose a round">🇳🇱</button>
     <div class="header-text">
         <h1 id="header-title">Dutch Cup</h1>
         <div id="header-subtitle">Connecting…</div>
@@ -727,7 +728,7 @@ document.addEventListener('visibilitychange', () => {
     try { if (document.visibilityState === 'hidden' && hasPendingEdits()) flushPendingEdits(); } catch (e) {}
 });
 
-const SE_VERSION = '2.46.0'; // Player-switch save fix: flushPendingEdits now captures the group/player context with its edits snapshot (the transaction reads them after an await, and __switchPlayer reset them synchronously — a bare switch silently dropped unflushed scores/balls and wrote BBB under groupNumber null, then cleared the on-device queue); __switchPlayer also defers its reset while a save is in flight so the save chain drains first
+const SE_VERSION = '2.47.0'; // Flag = Home (Ron, 2027-01-02): the header Dutch flag is now a real button — tapping it goes home to the round picker (renderRoundPicker). __goHome reuses the 2.46.0 __switchPlayer safety pattern: it defers while a save is in flight (pendingTimer retry, so no reset lands under a save), flushes pending edits under the group/player context that made them before resetting, closes open overlays (share picker, skin-win, player card, photos, Extra 9), and resets round/player/group/board state; tapping it on the picker itself is a harmless re-render
 console.log('Dutch Cup Score Entry v' + SE_VERSION);
 
 // ─── State ──────────────────────────────────────────────────────────────
@@ -1665,6 +1666,44 @@ window.__switchPlayer = function() {
     state.pendingEdits = { scores: {}, ctpWinners: {}, balls: {}, bbb: {} };
     setStatus('', '');
     renderPlayerPicker();
+};
+
+// ─── Flag = Home (Ron, 2027-01-02) ─────────────────────────────────────
+// The header Dutch flag is a home button: tap it from anywhere and you land
+// back on the round picker ("Choose a round"). Same safety pattern as
+// __switchPlayer (2.46.0): NEVER reset the round/group context or the edit
+// queue under an in-flight save — wait for the save chain to drain (it
+// flushes the remaining taps itself, under the context that made them),
+// then flush anything still queued BEFORE resetting, so going home can
+// never lose a score.
+window.__goHome = function() {
+    if (state.saving) { state.pendingTimer = setTimeout(window.__goHome, 400); return; }
+    // Close any open overlays cleanly on the way home.
+    try { closeSharePicker(); } catch (e) {}
+    try { closeSkinWonOverlay(); } catch (e) {}
+    // Already home (round picker / no-round screen): harmless re-render.
+    if (state.selectedRoundId == null && state.currentPlayerId == null && !state.board) {
+        const selectable0 = getSelectableRounds(state.allRounds);
+        if (selectable0.length === 0) renderNoRound(); else renderRoundPicker(selectable0);
+        return;
+    }
+    if (state.pendingTimer) clearTimeout(state.pendingTimer);
+    if (hasPendingEdits()) flushPendingEdits();
+    try { localStorage.removeItem('dcScoreMe'); } catch (e) {}
+    state.selectedRoundId = null;
+    state.currentPlayerId = null; state.groupNumber = null;
+    state.currentHole = 0;
+    state.board = null; state.finished = false; state.auditPlayerId = null;
+    state.sheetPlayerId = null; state.padExpanded = false; state.photos = false;
+    state.editGroups = false; state.groupDraft = null; state.groupPick = null;
+    state.cardPlayerId = null;
+    state.extra9 = false; state.extra9Pick = [];
+    state.extra9Tab = 'groups'; state.e9gDraft = null; state.e9gSel = null; state.e9gCourseCustom = false;
+    state.pendingEdits = { scores: {}, ctpWinners: {}, balls: {}, bbb: {} };
+    setStatus('', '');
+    const selectable = getSelectableRounds(state.allRounds);
+    if (selectable.length === 0) renderNoRound(); else renderRoundPicker(selectable);
+    try { window.scrollTo({ top: 0 }); } catch (e) {}
 };
 
 window.__openPhotos = function() {
