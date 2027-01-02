@@ -22,6 +22,8 @@
     --fairway: #2E7D4F;     /* primary green */
     --fairway-dk: #1F5C39;
     --flag: #D64541;        /* flag red */
+    --oranje: #FF7A00;      /* Dutch orange accent */
+    --oranje-dk: #9A4E00;   /* dark orange: readable text on pale orange */
     --sand: #E8DFC8;        /* bunker sand: dividers */
     --sky: #EFF5F0;         /* page background */
     --birdie: #1B7F4B;
@@ -44,7 +46,7 @@ button { font-family: inherit; -webkit-tap-highlight-color: transparent; }
 /* ─── Header ─── */
 .app-header {
     background: var(--card);
-    border-bottom: 3px solid var(--fairway);
+    border-bottom: 3px solid var(--oranje);
     /* In home-screen (standalone) mode the status bar is translucent and the
        page draws underneath it — pad the header down by the safe-area inset
        so the title and Switch player button clear the clock / Dynamic Island.
@@ -53,8 +55,9 @@ button { font-family: inherit; -webkit-tap-highlight-color: transparent; }
     position: sticky; top: 0; z-index: 100;
     display: flex; align-items: center; justify-content: space-between; gap: 8px;
 }
-.header-text { display: none; }
+.header-text { flex: 1 1 auto; min-width: 0; }
 .hdr-flag { font-size: 30px; line-height: 1; }
+.hdr-tulip { font-size: 20px; line-height: 1; margin-left: 3px; }
 .hdr-flag-btn { background: none; border: none; padding: 0; margin: 0; cursor: pointer; font-size: 30px; line-height: 1; }
 #header-title { font-size: 17px; font-weight: 800; margin: 0; letter-spacing: -0.2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #header-subtitle { font-size: 13px; color: var(--ink-soft); margin: 1px 0 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -65,6 +68,8 @@ button { font-family: inherit; -webkit-tap-highlight-color: transparent; }
 }
 .hdr-icon { font-size: 17px; padding: 5px 8px; line-height: 1.1;
 }
+#extra9-btn { color: var(--oranje-dk); border-color: var(--oranje); }
+.foot-note { text-align: center; font-size: 12px; color: var(--ink-soft); padding: 6px 0 30px; }
 .save-status {
     display: none; font-size: 12px; font-weight: 700; padding: 5px 10px; border-radius: 999px;
     background: var(--sand); color: var(--ink-soft);
@@ -110,11 +115,11 @@ button { font-family: inherit; -webkit-tap-highlight-color: transparent; }
     background: white; border: 2px solid var(--sand); border-radius: var(--radius);
     padding: 16px; margin-top: 10px; cursor: pointer;
 }
-.round-option:active { border-color: var(--fairway); background: #F4FAF6; }
+.round-option:active { border-color: var(--oranje); background: #FFF6EC; }
 .round-date { font-size: 17px; font-weight: 800; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .round-meta { font-size: 13px; color: var(--ink-soft); margin-top: 3px; }
 .round-status { font-size: 11px; font-weight: 800; letter-spacing: 0.6px; padding: 3px 8px; border-radius: 999px; text-transform: uppercase; }
-.round-status.in-progress { background: #DDF0E4; color: var(--fairway-dk); }
+.round-status.in-progress { background: #FFE7CC; color: var(--oranje-dk); }
 .round-status.today    { background: #FFF3D6; color: #8a6d1a; }
 .round-status.scheduled { background: var(--sand); color: var(--ink-soft); }
 .round-status.past     { background: #EEE; color: #888; }
@@ -515,7 +520,7 @@ button { font-family: inherit; -webkit-tap-highlight-color: transparent; }
 <body>
 
 <header class="app-header">
-    <button type="button" class="hdr-flag hdr-flag-btn" id="home-btn" onclick="window.__goHome && window.__goHome()" aria-label="Home — choose a round" title="Home — choose a round">🇳🇱</button>
+    <button type="button" class="hdr-flag hdr-flag-btn" id="home-btn" onclick="window.__goHome && window.__goHome()" aria-label="Home — choose a round" title="Home — choose a round">🇳🇱<span class="hdr-tulip" aria-hidden="true">🌷</span></button>
     <div class="header-text">
         <h1 id="header-title">Dutch Cup</h1>
         <div id="header-subtitle">Connecting…</div>
@@ -736,7 +741,7 @@ document.addEventListener('visibilitychange', () => {
     try { if (document.visibilityState === 'hidden' && hasPendingEdits()) flushPendingEdits(); } catch (e) {}
 });
 
-const SE_VERSION = '2.48.0'; // Flag = Home (Ron, 2027-01-02): the header Dutch flag is now a real button — tapping it goes home to the round picker (renderRoundPicker). __goHome reuses the 2.46.0 __switchPlayer safety pattern: it defers while a save is in flight (pendingTimer retry, so no reset lands under a save), flushes pending edits under the group/player context that made them before resetting, closes open overlays (share picker, skin-win, player card, photos, Extra 9), and resets round/player/group/board state; tapping it on the picker itself is a harmless re-render // 2.48.0: CTP live alerts (Ron, 2027-01-02) — in-app only, no phone push: a rounds-snapshot diff of server ctpWinners fires a celebratory overlay on every other device with the app/leaderboard open; fresh win = cheer, steal from a previous holder = big STOLEN treatment (9s, more confetti); baseline snapshot silent, clears never alert, the marking device suppresses its own alert via noteLocalCTPMark marks recorded in tapCTP
+const SE_VERSION = '2.49.0'; // 2.49.0: Dutch theming (Ron, 2027-01-02) — header title now names the year + event via eventTitle() derived from the current event's data (name carries the year, else prepended from startDate; fallback 'Dutch Cup') and the header text block is VISIBLE again (it was display:none, which is why Ron's picker screenshot showed a blank header); a tulip rides beside the flag in the home button; Dutch orange (#FF7A00) accents: header bottom border, IN PROGRESS pill, round-option press state, Extra 9 button; footer note now reads '<Event> Score Entry · v<version>' via updateFootNote() // Flag = Home (Ron, 2027-01-02): the header Dutch flag is now a real button — tapping it goes home to the round picker (renderRoundPicker). __goHome reuses the 2.46.0 __switchPlayer safety pattern: it defers while a save is in flight (pendingTimer retry, so no reset lands under a save), flushes pending edits under the group/player context that made them before resetting, closes open overlays (share picker, skin-win, player card, photos, Extra 9), and resets round/player/group/board state; tapping it on the picker itself is a harmless re-render // 2.48.0: CTP live alerts (Ron, 2027-01-02) — in-app only, no phone push: a rounds-snapshot diff of server ctpWinners fires a celebratory overlay on every other device with the app/leaderboard open; fresh win = cheer, steal from a previous holder = big STOLEN treatment (9s, more confetti); baseline snapshot silent, clears never alert, the marking device suppresses its own alert via noteLocalCTPMark marks recorded in tapCTP
 console.log('Dutch Cup Score Entry v' + SE_VERSION);
 
 // ─── State ──────────────────────────────────────────────────────────────
@@ -851,6 +856,44 @@ function setStatus(text, cls) {
     elt.textContent = text;
     elt.className = 'save-status' + (cls ? ' ' + cls : '');
     elt.style.display = text ? 'inline-block' : 'none';
+}
+
+// ─── Event title (SE 2.49.0, Ron 2027-01-02) ────────────────────────────
+// The header names the year and the event — "2027 Dutch Cup" — derived from
+// the current event's own data, never hardcoded: the events doc name reads
+// "Dutch Cup 2027", so a trailing year is moved up front; a name with no
+// year gets it prepended from the event's startDate. Falls back to plain
+// 'Dutch Cup' until the event data lands.
+function eventTitle() {
+    const evs = state.events || [];
+    const ev = evs.find(e => String(e.id) === String(state.currentEventId)) || evs.find(e => e.isActive);
+    if (!ev) return 'Dutch Cup';
+    const name = String(ev.name || '').trim();
+    const year = ev.startDate ? String(ev.startDate).slice(0, 4) : '';
+    if (name) {
+        const trail = name.match(/^(.*?)\s*\b((?:19|20)\d{2})\s*$/);
+        if (trail && trail[1]) return trail[2] + ' ' + trail[1].trim();
+        if (/^(?:19|20)\d{2}\b/.test(name) || !year) return name;
+        return year + ' ' + name;
+    }
+    return year ? year + ' Dutch Cup' : 'Dutch Cup';
+}
+
+// Footer note under the app: event title + version, kept current as the
+// event data arrives (it used to sit on a static "Dutch Cup Score Entry").
+function updateFootNote() {
+    const fv = document.getElementById('foot-version');
+    if (fv) fv.textContent = eventTitle() + ' Score Entry · v' + SE_VERSION;
+}
+
+// On the home screens (no round open) the header title IS the event title;
+// refresh it when event data lands so it never sits on the fallback. Round
+// screens title themselves by course — leave those alone.
+function refreshHomeTitle() {
+    updateFootNote();
+    if (state.selectedRoundId || state.board) return;
+    const t = $('#header-title');
+    if (t) t.textContent = eventTitle();
 }
 
 function setHeader(title, subtitle) {
@@ -1154,10 +1197,10 @@ async function init() {
             }
         }, () => {});
         if (eventsRef) eventsRef.onSnapshot(d => {
-            if (d.exists) { state.events = Array.isArray(d.data().value) ? d.data().value : []; if (state.board === 'match') renderLeaderboard(); }
+            if (d.exists) { state.events = Array.isArray(d.data().value) ? d.data().value : []; refreshHomeTitle(); if (state.board === 'match') renderLeaderboard(); }
         }, () => {});
         if (currentEventRef) currentEventRef.onSnapshot(d => {
-            if (d.exists) { state.currentEventId = d.data().value; if (state.board === 'match') renderLeaderboard(); }
+            if (d.exists) { state.currentEventId = d.data().value; refreshHomeTitle(); if (state.board === 'match') renderLeaderboard(); }
         }, () => {});
     } catch (e) { console.warn('Bracket listeners unavailable:', e); }
 
@@ -1311,7 +1354,7 @@ function firstUnscoredHole(round, groupNumber) {
 
 // ─── Round picker ───────────────────────────────────────────────────────
 function renderRoundPicker(rounds) {
-    setHeader('Dutch Cup', 'Choose a round');
+    setHeader(eventTitle(), 'Choose a round');
     $('#switch-btn').style.display = 'none';
     $('#camera-btn').style.display = 'none';
     $('#gallery-btn').style.display = 'none';
@@ -1350,7 +1393,7 @@ function renderRoundPicker(rounds) {
 }
 
 function renderNoRound() {
-    setHeader('Dutch Cup', 'No rounds available');
+    setHeader(eventTitle(), 'No rounds available');
     $('#app').innerHTML = '';
     $('#app').appendChild(el('div', { class: 'card' },
         el('h2', null, 'No rounds available'),
