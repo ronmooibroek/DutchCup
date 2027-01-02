@@ -749,7 +749,7 @@ document.addEventListener('visibilitychange', () => {
     try { if (document.visibilityState === 'hidden' && hasPendingEdits()) flushPendingEdits(); } catch (e) {}
 });
 
-const SE_VERSION = '2.50.0'; // 2.50.0: scorekeeper broadcast messages (Ron, 2027-01-02) — anyone scoring can send a 💬 message from the header; it pops as an alert on every other open scoring app + the leaderboard (same queue as the CTP alerts), with a last-20 history in the compose sheet. Stored as { value } docs in data/messages/items (rules probe-verified; see messagesCol init). Own messages never alert the sender; baseline + >15 min old messages stay silent // 2.49.0: Dutch theming (Ron, 2027-01-02) — header title now names the year + event via eventTitle() derived from the current event's data (name carries the year, else prepended from startDate; fallback 'Dutch Cup') and the header text block is VISIBLE again (it was display:none, which is why Ron's picker screenshot showed a blank header); a tulip rides beside the flag in the home button; Dutch orange (#FF7A00) accents: header bottom border, IN PROGRESS pill, round-option press state, Extra 9 button; footer note now reads '<Event> Score Entry · v<version>' via updateFootNote() // Flag = Home (Ron, 2027-01-02): the header Dutch flag is now a real button — tapping it goes home to the round picker (renderRoundPicker). __goHome reuses the 2.46.0 __switchPlayer safety pattern: it defers while a save is in flight (pendingTimer retry, so no reset lands under a save), flushes pending edits under the group/player context that made them before resetting, closes open overlays (share picker, skin-win, player card, photos, Extra 9), and resets round/player/group/board state; tapping it on the picker itself is a harmless re-render // 2.48.0: CTP live alerts (Ron, 2027-01-02) — in-app only, no phone push: a rounds-snapshot diff of server ctpWinners fires a celebratory overlay on every other device with the app/leaderboard open; fresh win = cheer, steal from a previous holder = big STOLEN treatment (9s, more confetti); baseline snapshot silent, clears never alert, the marking device suppresses its own alert via noteLocalCTPMark marks recorded in tapCTP
+const SE_VERSION = '2.51.0'; // 2.51.0: pace-of-play nudge (Ron, 2027-01-02) — if MY group has no scores in for a hole while a group ahead has finished the NEXT hole (Ron's example: field done hole 4, your group has nothing for hole 3), this group's devices get a friendly ⏰ pace-check pop-up through the shared CTP alert queue; detection on raw server scores in the rounds snapshot, lagging group's devices only (picker/other groups/leaderboard never see it), silent baseline per round/group context, once per hole per session, 10-min cooldown; the pop-up stays until tapped away — no auto-dismiss, per Ron's manual-dismiss rule // 2.50.0: scorekeeper broadcast messages (Ron, 2027-01-02) — anyone scoring can send a 💬 message from the header; it pops as an alert on every other open scoring app + the leaderboard (same queue as the CTP alerts), with a last-20 history in the compose sheet. Stored as { value } docs in data/messages/items (rules probe-verified; see messagesCol init). Own messages never alert the sender; baseline + >15 min old messages stay silent // 2.49.0: Dutch theming (Ron, 2027-01-02) — header title now names the year + event via eventTitle() derived from the current event's data (name carries the year, else prepended from startDate; fallback 'Dutch Cup') and the header text block is VISIBLE again (it was display:none, which is why Ron's picker screenshot showed a blank header); a tulip rides beside the flag in the home button; Dutch orange (#FF7A00) accents: header bottom border, IN PROGRESS pill, round-option press state, Extra 9 button; footer note now reads '<Event> Score Entry · v<version>' via updateFootNote() // Flag = Home (Ron, 2027-01-02): the header Dutch flag is now a real button — tapping it goes home to the round picker (renderRoundPicker). __goHome reuses the 2.46.0 __switchPlayer safety pattern: it defers while a save is in flight (pendingTimer retry, so no reset lands under a save), flushes pending edits under the group/player context that made them before resetting, closes open overlays (share picker, skin-win, player card, photos, Extra 9), and resets round/player/group/board state; tapping it on the picker itself is a harmless re-render // 2.48.0: CTP live alerts (Ron, 2027-01-02) — in-app only, no phone push: a rounds-snapshot diff of server ctpWinners fires a celebratory overlay on every other device with the app/leaderboard open; fresh win = cheer, steal from a previous holder = big STOLEN treatment (9s, more confetti); baseline snapshot silent, clears never alert, the marking device suppresses its own alert via noteLocalCTPMark marks recorded in tapCTP
 console.log('Dutch Cup Score Entry v' + SE_VERSION);
 
 // ─── State ──────────────────────────────────────────────────────────────
@@ -1244,6 +1244,7 @@ function handleRoundsSnapshot(qsnap) {
     cacheRoundsForOffline(arr);
     state.allRounds = arr;
     try { handleCTPSnapshot(arr); } catch (e) { console.warn('CTP alert check failed:', e); }
+    try { handlePaceSnapshot(arr); } catch (e) { console.warn('Pace check failed:', e); }
 
     if (state.selectedRoundId == null) {
         if (urlRoundId) {
@@ -2846,6 +2847,15 @@ function showNextCTPAlert() {
     const ev = ctpAlertState.queue.shift();
     if (!ev) { ctpAlertState.showing = false; return; }
     ctpAlertState.showing = true;
+    // Pace-of-play nudges (SE 2.51.0) ride this same queue too. They set
+    // NO auto-dismiss timer: Ron's rule (2027-01-02) is that pop-up alerts
+    // stay on screen until tapped away, so the group has definitely seen
+    // the nudge. dismissCTPAlert (tap) is the only way it clears.
+    if (ev.alertType === 'pace') {
+        showPaceAlert(ev);
+        ctpAlertState.timer = null;
+        return;
+    }
     // Scorekeeper messages (SE 2.50.0) ride this same queue so a message
     // and a CTP alert never stack on top of each other.
     if (ev.alertType === 'msg') {
@@ -2909,6 +2919,126 @@ function showCTPAlert(ev) {
 function dismissCTPAlertSilent() {
     const o = document.getElementById('ctp-alert-overlay');
     if (o) o.remove();
+}
+
+// ─── PACE-OF-PLAY NUDGE (SE 2.51.0, Ron 2027-01-02) ────────────────────
+// If MY group hasn't entered a single score for a hole while a group
+// ahead has already FINISHED the next hole, this device gets a friendly
+// heads-up that the group is falling behind. Ron's example: the field
+// has finished hole 4, your group has nothing in for hole 3 → nudge.
+// Detection runs on the SERVER scores in each rounds snapshot (the same
+// raw data the CTP diff reads). Only the lagging group's own devices
+// alert: the device must be scoring that round with a player of that
+// group selected — the picker, other groups' devices and the
+// leaderboard never see it. The pop-up mimics the CTP alert (same queue,
+// same overlay) and, per Ron's 2027-01-02 rule, stays on screen until
+// tapped away — no auto-dismiss — so the group has definitely seen it.
+// Anti-nag: the first evaluation in a round/group context is a silent
+// baseline (a lag that already existed when the app loaded doesn't
+// blast), each hole nudges at most once per session, and nudges are at
+// least 10 minutes apart.
+const PACE_NUDGE_COOLDOWN_MS = 10 * 60 * 1000;
+const paceState = { fired: {}, baselined: {}, lastFiredTs: 0 };
+
+// Per-group score-entry counts from raw server scores:
+// { counts: { groupNumber: [scores entered per hole 0..17] },
+//   sizes:  { groupNumber: player count } }
+function groupHoleEntry(round) {
+    const counts = {}, sizes = {};
+    ((round && round.teams) || []).forEach(team => {
+        (team.players || []).forEach(p => {
+            const g = p.groupNumber;
+            if (!g) return;
+            const key = String(g);
+            if (!counts[key]) { counts[key] = new Array(18).fill(0); sizes[key] = 0; }
+            sizes[key]++;
+            const sc = Array.isArray(p.scores) ? p.scores : [];
+            for (let h = 0; h < 18; h++) {
+                if (sc[h] != null && sc[h] !== '') counts[key][h]++;
+            }
+        });
+    });
+    return { counts, sizes };
+}
+
+// Every hole (0-based) where group `myGroup` is behind by Ron's rule:
+// zero scores entered for the hole AND at least one group ahead (lower
+// groupNumber) has the NEXT hole fully entered (every player scored).
+// Empty until the round is underway (some scores exist somewhere).
+function paceLagHoles(round, myGroup) {
+    if (!round || round.completed === true || myGroup == null) return [];
+    const entry = groupHoleEntry(round);
+    const counts = entry.counts, sizes = entry.sizes;
+    const myKey = String(myGroup);
+    if (!counts[myKey] || !sizes[myKey]) return [];
+    let totalScores = 0;
+    Object.keys(counts).forEach(k => counts[k].forEach(c => { totalScores += c; }));
+    if (totalScores === 0) return [];
+    const ahead = Object.keys(counts).map(Number)
+        .filter(g => g < Number(myGroup)).sort((a, b) => a - b);
+    if (!ahead.length) return [];
+    const out = [];
+    for (let h = 0; h < 17; h++) {
+        if (counts[myKey][h] > 0) continue;              // we have scores in for this hole
+        const passed = ahead.some(g => sizes[String(g)] > 0 && counts[String(g)][h + 1] >= sizes[String(g)]);
+        if (passed) out.push(h);
+    }
+    return out;
+}
+
+function handlePaceSnapshot(rounds) {
+    // Targeting: only a device actively scoring THIS round as a player
+    // of a group can be nudged, and only about its own group.
+    if (state.selectedRoundId == null || state.groupNumber == null || state.currentPlayerId == null) return;
+    const round = (rounds || []).find(r => idsEqual(r.id, state.selectedRoundId));
+    if (!round || round.completed === true) return;
+    if (round.eventId != null && state.currentEventId != null && String(round.eventId) !== String(state.currentEventId)) return;
+    const ctxKey = idStr(round.id) + ':' + state.groupNumber;
+    const lag = paceLagHoles(round, state.groupNumber);
+    if (!paceState.baselined[ctxKey]) {
+        // Silent baseline for this round/group context: holes we were
+        // already behind on when this context started never blast.
+        paceState.baselined[ctxKey] = true;
+        lag.forEach(h => { paceState.fired[ctxKey + ':' + h] = true; });
+        return;
+    }
+    const nextHole = lag.find(h => !paceState.fired[ctxKey + ':' + h]);
+    if (nextHole == null) return;
+    if (Date.now() - paceState.lastFiredTs < PACE_NUDGE_COOLDOWN_MS) return;  // stays unfired — can still land once the cooldown passes
+    paceState.fired[ctxKey + ':' + nextHole] = true;
+    paceState.lastFiredTs = Date.now();
+    enqueueCTPAlert({
+        alertType: 'pace',
+        hole: nextHole,
+        aheadHole: nextHole + 1,
+        courseName: round.courseName || ''
+    });
+}
+
+function showPaceAlert(ev) {
+    dismissCTPAlertSilent();
+    try { hapticTap(40); } catch (e) {}
+    const overlay = el('div', {
+        id: 'ctp-alert-overlay',
+        style: 'position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:2200;display:flex;align-items:center;justify-content:center;padding:16px;'
+    });
+    const card = el('div', { class: 'card ctp-alert-card', style: 'max-width:440px;width:100%;text-align:center;padding:28px 20px;margin-bottom:0;position:relative;' });
+    card.appendChild(el('div', { style: 'font-size:52px;line-height:1;' }, '\u{23F0}'));
+    card.appendChild(el('div', { style: 'font-size:25px;font-weight:900;margin:8px 0 2px;' }, 'Friendly pace check'));
+    card.appendChild(el('div', { style: 'font-size:18px;font-weight:700;line-height:1.4;margin:6px 0 4px;' },
+        'The groups ahead have finished Hole ' + (ev.aheadHole + 1) + ', and no scores are in yet for your group on Hole ' + (ev.hole + 1) + '.'));
+    card.appendChild(el('div', { class: 'muted', style: 'margin:2px 0 4px;line-height:1.4;' },
+        'You seem to be falling a bit behind \u2014 pop your scores in as you go and you\u2019ll catch right up! \u{1F3CC}\u{FE0F}'));
+    if (ev.courseName) {
+        card.appendChild(el('div', { class: 'muted', style: 'margin:2px 0 2px;' }, ev.courseName));
+    }
+    card.appendChild(el('button', {
+        class: 'foot-btn next', type: 'button', style: 'width:100%;min-height:48px;margin-top:12px;',
+        onclick: () => dismissCTPAlert()
+    }, 'Got it \u{1F44D}'));
+    overlay.addEventListener('click', e => { if (e.target === overlay) dismissCTPAlert(); });
+    overlay.appendChild(card);
+    document.body.appendChild(overlay);
 }
 
 // ─── SCOREKEEPER MESSAGES (SE 2.50.0, Ron 2027-01-02) ──────────────────
