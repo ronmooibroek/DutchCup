@@ -494,6 +494,14 @@ button { font-family: inherit; -webkit-tap-highlight-color: transparent; }
 .pip { width: 10px; height: 10px; border-radius: 50%; background: var(--sand); }
 .pip.full { background: var(--fairway); }
 
+
+/* ─── CTP live alert ─── */
+.ctp-alert-card { animation: skinPop 0.25s ease-out; }
+.ctp-alert-card.steal { border: 3px solid var(--dbl); }
+.ctp-confetti-wrap { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.ctp-confetti { position: absolute; top: -14px; width: 9px; height: 14px; border-radius: 2px; opacity: 0.95; animation: ctpConfettiFall 2.8s ease-in forwards; }
+@keyframes ctpConfettiFall { to { transform: translateY(105vh) rotate(560deg); opacity: 0.7; } }
+
 /* ─── Fatal error surface ─── */
 .fatal { background: #FBEBE9; border: 2px solid var(--dbl); border-radius: var(--radius); padding: 16px; margin: 12px; }
 .fatal h2 { color: var(--dbl); margin: 0 0 6px; font-size: 17px; }
@@ -728,7 +736,7 @@ document.addEventListener('visibilitychange', () => {
     try { if (document.visibilityState === 'hidden' && hasPendingEdits()) flushPendingEdits(); } catch (e) {}
 });
 
-const SE_VERSION = '2.47.0'; // Flag = Home (Ron, 2027-01-02): the header Dutch flag is now a real button — tapping it goes home to the round picker (renderRoundPicker). __goHome reuses the 2.46.0 __switchPlayer safety pattern: it defers while a save is in flight (pendingTimer retry, so no reset lands under a save), flushes pending edits under the group/player context that made them before resetting, closes open overlays (share picker, skin-win, player card, photos, Extra 9), and resets round/player/group/board state; tapping it on the picker itself is a harmless re-render
+const SE_VERSION = '2.48.0'; // Flag = Home (Ron, 2027-01-02): the header Dutch flag is now a real button — tapping it goes home to the round picker (renderRoundPicker). __goHome reuses the 2.46.0 __switchPlayer safety pattern: it defers while a save is in flight (pendingTimer retry, so no reset lands under a save), flushes pending edits under the group/player context that made them before resetting, closes open overlays (share picker, skin-win, player card, photos, Extra 9), and resets round/player/group/board state; tapping it on the picker itself is a harmless re-render // 2.48.0: CTP live alerts (Ron, 2027-01-02) — in-app only, no phone push: a rounds-snapshot diff of server ctpWinners fires a celebratory overlay on every other device with the app/leaderboard open; fresh win = cheer, steal from a previous holder = big STOLEN treatment (9s, more confetti); baseline snapshot silent, clears never alert, the marking device suppresses its own alert via noteLocalCTPMark marks recorded in tapCTP
 console.log('Dutch Cup Score Entry v' + SE_VERSION);
 
 // ─── State ──────────────────────────────────────────────────────────────
@@ -1177,6 +1185,7 @@ function handleRoundsSnapshot(qsnap) {
     const arr = sortRoundShards(entries).map(e => e.value);
     cacheRoundsForOffline(arr);
     state.allRounds = arr;
+    try { handleCTPSnapshot(arr); } catch (e) { console.warn('CTP alert check failed:', e); }
 
     if (state.selectedRoundId == null) {
         if (urlRoundId) {
@@ -2300,6 +2309,7 @@ function tapCTP(playerId) {
     const cur = idStr(effectiveCTP(round, state.currentHole));
     if (cur === pid) {
         state.pendingEdits.ctpWinners[String(state.currentHole)] = '';
+        noteLocalCTPMark(state.selectedRoundId, state.currentHole, '');
     } else {
         if (cur !== '') {
             const all = getAllRoundPlayers(round);
@@ -2310,6 +2320,7 @@ function tapCTP(playerId) {
             if (!confirm(`Closest to the Pin on hole ${state.currentHole + 1} is currently ${holderName}.\n\nReplace them with ${myName}?`)) return;
         }
         state.pendingEdits.ctpWinners[String(state.currentHole)] = pid;
+        noteLocalCTPMark(state.selectedRoundId, state.currentHole, pid);
     }
     markUnsaved();
     renderScoreEntry();
@@ -2637,6 +2648,201 @@ function showSkinWonOverlay(round, holeIdx, outcome) {
     overlay.addEventListener('click', e => { if (e.target === overlay) closeSkinWonOverlay(); });
     overlay.appendChild(card);
     document.body.appendChild(overlay);
+}
+
+
+// ─── CTP LIVE ALERTS (SE 2.48.0, Ron 2027-01-02) ─────────────────────────
+// In-app only (Ron chose NOT phone push): when a Closest to the Pin is
+// marked anywhere in the event, every device with the scoring app (or the
+// leaderboard) open gets a celebratory overlay. A fresh win is a cheer; a
+// STEAL — the pin taken from a previous holder — gets the big treatment.
+// Detection diffs the SERVER ctpWinners (raw, no pending edits) between
+// rounds snapshots. The first snapshot is a silent baseline. Clearing a
+// CTP never alerts. The device that made the change suppresses its own
+// alert via a local mark recorded in tapCTP (consumed on the matching
+// snapshot event, or when that hole's state moves on, or after 15 min).
+const ctpAlertState = { prev: null, queue: [], showing: false, timer: null, selfMarks: {} };
+
+// Raw server CTP reader — effectiveCTP without the pending-edits overlay.
+function roundCTPRaw(round, holeIdx) {
+    const cw = round && round.ctpWinners;
+    if (!Array.isArray(cw)) return '';
+    for (const item of cw) {
+        if (item && typeof item === 'object') {
+            const itemHole = (item.holeIdx != null) ? item.holeIdx
+                          : (item.hole != null) ? (item.hole - 1) : null;
+            if (itemHole === holeIdx) return idStr(item.playerId);
+        }
+    }
+    if (cw.length === 18 && (typeof cw[holeIdx] === 'string' || typeof cw[holeIdx] === 'number')) {
+        const v = String(cw[holeIdx] ?? '');
+        if (!v) return '';
+        const m = v.match(/^(\d+)-(\d+)$/);
+        if (m) {
+            const pl = ((round.teams || [])[+m[1]] || {}).players || [];
+            return pl[+m[2]] ? idStr(pl[+m[2]].id) : '';
+        }
+        return idStr(v);
+    }
+    const par3s = (round.pars || []).map((p, i) => (parseInt(p) === 3 ? i : -1)).filter(i => i >= 0);
+    const slot = par3s.indexOf(holeIdx);
+    if (slot >= 0 && cw[slot] != null && cw[slot] !== '' && typeof cw[slot] !== 'object') {
+        const s = String(cw[slot]);
+        const m = s.match(/^(\d+)-(\d+)$/);
+        if (m) {
+            const pl = ((round.teams || [])[+m[1]] || {}).players || [];
+            return pl[+m[2]] ? idStr(pl[+m[2]].id) : '';
+        }
+        return idStr(s);
+    }
+    return '';
+}
+
+function ctpWinnersOfRound(round) {
+    const out = {};
+    for (let h = 0; h < 18; h++) {
+        const pid = roundCTPRaw(round, h);
+        if (pid) out[String(h)] = pid;
+    }
+    return out;
+}
+
+function ctpSnapshotOfRounds(rounds) {
+    const snap = {};
+    (rounds || []).forEach(r => { if (r && r.id != null) snap[idStr(r.id)] = ctpWinnersOfRound(r); });
+    return snap;
+}
+
+// Pure diff: events only for a hole gaining a NEW holder (fresh win or
+// steal). Clears and unchanged holes produce nothing.
+function diffCTPSnapshots(prev, next) {
+    const events = [];
+    if (!prev || !next) return events;
+    Object.keys(next).forEach(rid => {
+        const before = prev[rid] || {};
+        const after = next[rid] || {};
+        Object.keys(after).forEach(h => {
+            const newId = after[h];
+            const oldId = before[h] || '';
+            if (!newId || newId === oldId) return;
+            events.push({ roundId: rid, hole: parseInt(h, 10), oldId, newId, kind: oldId ? 'steal' : 'new' });
+        });
+    });
+    events.sort((a, b) => (a.roundId < b.roundId ? -1 : a.roundId > b.roundId ? 1 : a.hole - b.hole));
+    return events;
+}
+
+function noteLocalCTPMark(roundId, holeIdx, pid) {
+    try {
+        ctpAlertState.selfMarks[idStr(roundId) + ':' + holeIdx] = { pid: idStr(pid), ts: Date.now() };
+    } catch (e) {}
+}
+
+// True (and consumes the mark) when this event is the echo of OUR tap.
+function ctpConsumeSelfMark(ev) {
+    const key = idStr(ev.roundId) + ':' + ev.hole;
+    const mark = ctpAlertState.selfMarks[key];
+    if (!mark) return false;
+    delete ctpAlertState.selfMarks[key];   // state moved on either way — never suppress twice
+    if (Date.now() - mark.ts > 15 * 60 * 1000) return false;
+    return mark.pid !== '' && mark.pid === idStr(ev.newId);
+}
+
+function handleCTPSnapshot(rounds) {
+    const next = ctpSnapshotOfRounds(rounds);
+    if (ctpAlertState.prev === null) { ctpAlertState.prev = next; return; }   // silent baseline
+    const events = diffCTPSnapshots(ctpAlertState.prev, next);
+    ctpAlertState.prev = next;
+    events.forEach(ev => {
+        if (ctpConsumeSelfMark(ev)) return;                                  // our own tap — no self-alert
+        const round = (rounds || []).find(r => idsEqual(r.id, ev.roundId));
+        if (!round) return;
+        // Current event only, once the event id is known.
+        if (round.eventId != null && state.currentEventId != null && String(round.eventId) !== String(state.currentEventId)) return;
+        const players = getAllRoundPlayers(round);
+        const winner = players.find(p => idsEqual(p.id, ev.newId));
+        const loser = ev.oldId ? players.find(p => idsEqual(p.id, ev.oldId)) : null;
+        ev.winnerName = (winner && winner.name) || 'A player';
+        ev.winnerPlayer = winner || null;
+        ev.loserName = loser ? loser.name : null;
+        ev.courseName = round.courseName || '';
+        enqueueCTPAlert(ev);
+    });
+}
+
+function enqueueCTPAlert(ev) {
+    ctpAlertState.queue.push(ev);
+    if (!ctpAlertState.showing) showNextCTPAlert();
+}
+
+function dismissCTPAlert() {
+    if (ctpAlertState.timer) { clearTimeout(ctpAlertState.timer); ctpAlertState.timer = null; }
+    const o = document.getElementById('ctp-alert-overlay');
+    if (o) o.remove();
+    ctpAlertState.showing = false;
+    if (ctpAlertState.queue.length) showNextCTPAlert();
+}
+
+function showNextCTPAlert() {
+    const ev = ctpAlertState.queue.shift();
+    if (!ev) { ctpAlertState.showing = false; return; }
+    ctpAlertState.showing = true;
+    showCTPAlert(ev);
+    const ms = ev.kind === 'steal' ? 9000 : 6000;
+    ctpAlertState.timer = setTimeout(dismissCTPAlert, ms);
+}
+
+function ctpConfettiPieces(n) {
+    const wrap = el('div', { class: 'ctp-confetti-wrap' });
+    const colors = ['#2E7D4F', '#D64541', '#F2B134', '#3E7CB1', '#FDFBF3'];
+    for (let i = 0; i < n; i++) {
+        const p = el('span', { class: 'ctp-confetti' });
+        p.style.left = (Math.random() * 100) + '%';
+        p.style.background = colors[i % colors.length];
+        p.style.animationDelay = (Math.random() * 0.7) + 's';
+        p.style.transform = 'rotate(' + Math.floor(Math.random() * 360) + 'deg)';
+        wrap.appendChild(p);
+    }
+    return wrap;
+}
+
+function showCTPAlert(ev) {
+    dismissCTPAlertSilent();
+    const steal = ev.kind === 'steal';
+    try { hapticTap(steal ? 60 : 40); } catch (e) {}
+    const overlay = el('div', {
+        id: 'ctp-alert-overlay',
+        style: 'position:fixed;inset:0;background:rgba(0,0,0,' + (steal ? '0.68' : '0.55') + ');z-index:2200;display:flex;align-items:center;justify-content:center;padding:16px;'
+    });
+    overlay.appendChild(ctpConfettiPieces(steal ? 42 : 24));
+    const card = el('div', { class: 'card ctp-alert-card' + (steal ? ' steal' : ''), style: 'max-width:440px;width:100%;text-align:center;padding:28px 20px;margin-bottom:0;position:relative;' });
+    card.appendChild(el('div', { style: 'font-size:' + (steal ? '60px' : '52px') + ';line-height:1;' }, steal ? '\u{1F6A8}' : '\u{1F4CD}'));
+    card.appendChild(el('div', { style: 'font-size:' + (steal ? '30px' : '25px') + ';font-weight:900;margin:8px 0 2px;' },
+        steal ? 'STOLEN!' : 'Closest to the Pin!'));
+    if (ev.winnerPlayer) {
+        const face = el('div', { class: 'skin-won-face' });
+        face.appendChild(buildPanelAvatar(ev.winnerPlayer));
+        card.appendChild(face);
+    }
+    card.appendChild(el('div', { style: 'font-size:21px;font-weight:800;' }, ev.winnerName));
+    card.appendChild(el('div', { class: 'muted', style: 'margin:4px 0 2px;' },
+        'Hole ' + (ev.hole + 1) + (ev.courseName ? ' · ' + ev.courseName : '')));
+    if (steal && ev.loserName) {
+        card.appendChild(el('div', { style: 'font-size:17px;font-weight:800;color:var(--dbl);margin:2px 0 4px;' },
+            'Took the pin from ' + ev.loserName + '! \u{1F4A5}'));
+    }
+    card.appendChild(el('button', {
+        class: 'foot-btn next', type: 'button', style: 'width:100%;min-height:48px;margin-top:12px;',
+        onclick: () => dismissCTPAlert()
+    }, steal ? 'Brutal! \u{1F525}' : 'Nice shot! \u{1F389}'));
+    overlay.addEventListener('click', e => { if (e.target === overlay) dismissCTPAlert(); });
+    overlay.appendChild(card);
+    document.body.appendChild(overlay);
+}
+
+function dismissCTPAlertSilent() {
+    const o = document.getElementById('ctp-alert-overlay');
+    if (o) o.remove();
 }
 
 // ─── Balls card (hole 18 only) ─────────────────────────────────────────

@@ -127,6 +127,18 @@ button { font-family: inherit; -webkit-tap-highlight-color: transparent; }
 .bonus-line { font-size: 12px; color: var(--ink-soft); padding: 8px 14px 10px; border-top: 1px dashed var(--sand); }
 .foot-note { text-align: center; color: var(--ink-soft); font-size: 12px; margin-top: 18px; }
 .share-ok { color: var(--fairway-dk); font-weight: 700; font-size: 13px; }
+
+/* ─── CTP live alert ─── */
+.ctp-alert-card { animation: lbCtpPop 0.25s ease-out; }
+.ctp-alert-card.steal { border: 3px solid #C0392B; }
+@keyframes lbCtpPop { from { transform: scale(0.85); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.ctp-confetti-wrap { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.ctp-confetti { position: absolute; top: -14px; width: 9px; height: 14px; border-radius: 2px; opacity: 0.95; animation: ctpConfettiFall 2.8s ease-in forwards; }
+@keyframes ctpConfettiFall { to { transform: translateY(105vh) rotate(560deg); opacity: 0.7; } }
+.ctp-face { width: 84px; height: 84px; border-radius: 999px; overflow: hidden; margin: 10px auto 8px; background: #e5e7eb; box-shadow: 0 4px 14px rgba(30,42,32,0.3); }
+.ctp-face-img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ctp-face-initial { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; font-size: 34px; font-weight: 800; color: #5A6B5E; }
+@media (prefers-reduced-motion: reduce) { .ctp-confetti { animation: none !important; } .ctp-alert-card { animation: none !important; } }
 </style>
 </head>
 <body>
@@ -155,7 +167,7 @@ button { font-family: inherit; -webkit-tap-highlight-color: transparent; }
 <script>
 'use strict';
 // ─── Dutch Cup LIVE LEADERBOARD — read-only. This page never writes to Firestore. ───
-const LB_VERSION = '2026.10.12.2';
+const LB_VERSION = '2027.01.02.1'; // CTP live alerts (Ron, 2027-01-02): in-app only — picker-snapshot diff of ctpWinners fires a celebratory overlay for fresh CTP wins and a big STOLEN treatment for steals; baseline silent, clears never alert
 
 function showFatalError(msg, detail) {
     const appEl = document.getElementById('app');
@@ -668,6 +680,153 @@ function escapeHtml(s) {
     return String(s).replace(/[<>&]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;' }[c]));
 }
 
+
+// ─── CTP LIVE ALERTS (2027-01-02, Ron) ──────────────────────────────────
+// In-app only (Ron chose NOT phone push): when a Closest to the Pin is
+// marked in the scoring app, everyone watching this leaderboard gets a
+// celebratory overlay. A fresh win is a cheer; a STEAL — the pin taken
+// from a previous holder — gets the big treatment. Detection diffs the
+// server ctpWinners between picker snapshots; the first snapshot is a
+// silent baseline and clearing a CTP never alerts. This page never marks
+// CTP itself, so there is no self-alert to suppress here.
+const ctpAlertState = { prev: null, queue: [], showing: false, timer: null };
+
+function ctpWinnersOfRound(round) {
+    const out = {};
+    for (let h = 0; h < 18; h++) {
+        const pid = roundCTP(round, h);
+        if (pid) out[String(h)] = pid;
+    }
+    return out;
+}
+
+function ctpSnapshotOfRounds(rounds) {
+    const snap = {};
+    (rounds || []).forEach(r => { if (r && r.id != null) snap[idStr(r.id)] = ctpWinnersOfRound(r); });
+    return snap;
+}
+
+// Pure diff: events only for a hole gaining a NEW holder (fresh win or
+// steal). Clears and unchanged holes produce nothing.
+function diffCTPSnapshots(prev, next) {
+    const events = [];
+    if (!prev || !next) return events;
+    Object.keys(next).forEach(rid => {
+        const before = prev[rid] || {};
+        const after = next[rid] || {};
+        Object.keys(after).forEach(h => {
+            const newId = after[h];
+            const oldId = before[h] || '';
+            if (!newId || newId === oldId) return;
+            events.push({ roundId: rid, hole: parseInt(h, 10), oldId, newId, kind: oldId ? 'steal' : 'new' });
+        });
+    });
+    events.sort((a, b) => (a.roundId < b.roundId ? -1 : a.roundId > b.roundId ? 1 : a.hole - b.hole));
+    return events;
+}
+
+function lbPlayerInRound(round, pid) {
+    return ((round && round.teams) || []).flatMap(t => t.players || []).find(p => idsEqual(p.id, pid)) || null;
+}
+
+function lbAvatarEl(player) {
+    const wrap = el('div', { class: 'ctp-face' });
+    const league = (state.leaguePlayers || []).find(x => idsEqual(x.id, player && player.id));
+    const url = (league && league.photoUrl) || (player && player.photoUrl) || '';
+    if (url) {
+        const img = el('img', { class: 'ctp-face-img', src: url, alt: (player && player.name) || '' });
+        img.onerror = () => { img.style.display = 'none'; };
+        wrap.appendChild(img);
+    } else {
+        wrap.appendChild(el('div', { class: 'ctp-face-initial' }, ((player && player.name) || '?').trim().charAt(0).toUpperCase() || '?'));
+    }
+    return wrap;
+}
+
+function handleCTPSnapshot(rounds) {
+    const next = ctpSnapshotOfRounds(rounds);
+    if (ctpAlertState.prev === null) { ctpAlertState.prev = next; return; }   // silent baseline
+    const events = diffCTPSnapshots(ctpAlertState.prev, next);
+    ctpAlertState.prev = next;
+    events.forEach(ev => {
+        const round = (rounds || []).find(r => idsEqual(r.id, ev.roundId));
+        if (!round) return;
+        const winner = lbPlayerInRound(round, ev.newId);
+        const loser = ev.oldId ? lbPlayerInRound(round, ev.oldId) : null;
+        ev.winnerName = (winner && winner.name) || 'A player';
+        ev.winnerPlayer = winner;
+        ev.loserName = loser ? loser.name : null;
+        ev.courseName = round.courseName || '';
+        enqueueCTPAlert(ev);
+    });
+}
+
+function enqueueCTPAlert(ev) {
+    ctpAlertState.queue.push(ev);
+    if (!ctpAlertState.showing) showNextCTPAlert();
+}
+
+function dismissCTPAlert() {
+    if (ctpAlertState.timer) { clearTimeout(ctpAlertState.timer); ctpAlertState.timer = null; }
+    const o = document.getElementById('ctp-alert-overlay');
+    if (o) o.remove();
+    ctpAlertState.showing = false;
+    if (ctpAlertState.queue.length) showNextCTPAlert();
+}
+
+function showNextCTPAlert() {
+    const ev = ctpAlertState.queue.shift();
+    if (!ev) { ctpAlertState.showing = false; return; }
+    ctpAlertState.showing = true;
+    showCTPAlert(ev);
+    const ms = ev.kind === 'steal' ? 9000 : 6000;
+    ctpAlertState.timer = setTimeout(dismissCTPAlert, ms);
+}
+
+function ctpConfettiPieces(n) {
+    const wrap = el('div', { class: 'ctp-confetti-wrap' });
+    const colors = ['#2E7D4F', '#D64541', '#F2B134', '#3E7CB1', '#FDFBF3'];
+    for (let i = 0; i < n; i++) {
+        const p = el('span', { class: 'ctp-confetti' });
+        p.style.left = (Math.random() * 100) + '%';
+        p.style.background = colors[i % colors.length];
+        p.style.animationDelay = (Math.random() * 0.7) + 's';
+        p.style.transform = 'rotate(' + Math.floor(Math.random() * 360) + 'deg)';
+        wrap.appendChild(p);
+    }
+    return wrap;
+}
+
+function showCTPAlert(ev) {
+    const old = document.getElementById('ctp-alert-overlay');
+    if (old) old.remove();
+    const steal = ev.kind === 'steal';
+    const overlay = el('div', {
+        id: 'ctp-alert-overlay',
+        style: 'position:fixed;inset:0;background:rgba(0,0,0,' + (steal ? '0.68' : '0.55') + ');z-index:2200;display:flex;align-items:center;justify-content:center;padding:16px;'
+    });
+    overlay.appendChild(ctpConfettiPieces(steal ? 42 : 24));
+    const card = el('div', { class: 'card ctp-alert-card' + (steal ? ' steal' : ''), style: 'max-width:440px;width:100%;text-align:center;padding:28px 20px;margin-bottom:0;position:relative;' });
+    card.appendChild(el('div', { style: 'font-size:' + (steal ? '60px' : '52px') + ';line-height:1;' }, steal ? '\u{1F6A8}' : '\u{1F4CD}'));
+    card.appendChild(el('div', { style: 'font-size:' + (steal ? '30px' : '25px') + ';font-weight:900;margin:8px 0 2px;' },
+        steal ? 'STOLEN!' : 'Closest to the Pin!'));
+    if (ev.winnerPlayer) card.appendChild(lbAvatarEl(ev.winnerPlayer));
+    card.appendChild(el('div', { style: 'font-size:21px;font-weight:800;' }, ev.winnerName));
+    card.appendChild(el('div', { class: 'muted', style: 'margin:4px 0 2px;' },
+        'Hole ' + (ev.hole + 1) + (ev.courseName ? ' · ' + ev.courseName : '')));
+    if (steal && ev.loserName) {
+        card.appendChild(el('div', { style: 'font-size:17px;font-weight:800;color:#C0392B;margin:2px 0 4px;' },
+            'Took the pin from ' + ev.loserName + '! \u{1F4A5}'));
+    }
+    card.appendChild(el('button', {
+        class: 'hdr-btn primary', type: 'button', style: 'width:100%;min-height:48px;margin-top:12px;font-size:16px;',
+        onclick: () => dismissCTPAlert()
+    }, steal ? 'Brutal! \u{1F525}' : 'Nice shot! \u{1F389}'));
+    overlay.addEventListener('click', e => { if (e.target === overlay) dismissCTPAlert(); });
+    overlay.appendChild(card);
+    document.body.appendChild(overlay);
+}
+
 // ─── Round selection + live subscription ────────────────────────────────
 function selectRound(roundId) {
     state.selectedRoundId = idStr(roundId);
@@ -700,6 +859,7 @@ function subscribeToPicker() {
         // Client-side sort (missing shardOrder sorts last) — never drop a round.
         const arr = sortRoundShards(entries).map(e => e.value);
         state.allRounds = arr;
+        try { handleCTPSnapshot(arr); } catch (e) { console.warn('CTP alert check failed:', e); }
         // If a ?roundId= was given, jump straight to it once we know the rounds.
         if (state.selectedRoundId == null && urlRoundId) {
             const wanted = arr.find(r => idsEqual(r.id, urlRoundId));
