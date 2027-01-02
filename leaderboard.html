@@ -167,7 +167,7 @@ button { font-family: inherit; -webkit-tap-highlight-color: transparent; }
 <script>
 'use strict';
 // ─── Dutch Cup LIVE LEADERBOARD — read-only. This page never writes to Firestore. ───
-const LB_VERSION = '2027.01.02.1'; // CTP live alerts (Ron, 2027-01-02): in-app only — picker-snapshot diff of ctpWinners fires a celebratory overlay for fresh CTP wins and a big STOLEN treatment for steals; baseline silent, clears never alert
+const LB_VERSION = '2027.01.02.2'; // Scorekeeper messages, receive-only (SE 2.50.0, Ron 2027-01-02): 💬 broadcasts sent from the scoring app pop here in the same alert queue as CTP alerts; baseline + >15 min old stay silent. This page still never writes to Firestore // 2027.01.02.1: CTP live alerts (Ron, 2027-01-02): in-app only — picker-snapshot diff of ctpWinners fires a celebratory overlay for fresh CTP wins and a big STOLEN treatment for steals; baseline silent, clears never alert
 
 function showFatalError(msg, detail) {
     const appEl = document.getElementById('app');
@@ -191,6 +191,7 @@ const LEAGUE_ID = "dutch-cup-2024";
 
 let firestoreDb = null;
 let roundsCol = null;
+let messagesCol = null; // scorekeeper messages: data/messages/items/{messageId} (SE 2.50.0, listen-only here)
 let settingsRef = null;
 let playersRef = null;
 try {
@@ -199,6 +200,7 @@ try {
     firestoreDb = firebase.firestore();
     // Rounds are sharded: one doc per round at data/rounds/items/{roundId}.
     roundsCol = firestoreDb.collection('leagues').doc(LEAGUE_ID).collection('data').doc('rounds').collection('items');
+    messagesCol = firestoreDb.collection('leagues').doc(LEAGUE_ID).collection('data').doc('messages').collection('items');
 
 // Sort round shard entries by shardOrder. Documents missing shardOrder (e.g.
 // written by an older client) sort LAST — a server orderBy('shardOrder')
@@ -778,6 +780,13 @@ function showNextCTPAlert() {
     const ev = ctpAlertState.queue.shift();
     if (!ev) { ctpAlertState.showing = false; return; }
     ctpAlertState.showing = true;
+    // Scorekeeper messages (SE 2.50.0) ride this same queue so a message
+    // and a CTP alert never stack on top of each other.
+    if (ev.alertType === 'msg') {
+        showMsgAlert(ev.msg);
+        ctpAlertState.timer = setTimeout(dismissCTPAlert, 8000);
+        return;
+    }
     showCTPAlert(ev);
     const ms = ev.kind === 'steal' ? 9000 : 6000;
     ctpAlertState.timer = setTimeout(dismissCTPAlert, ms);
@@ -822,6 +831,117 @@ function showCTPAlert(ev) {
         class: 'hdr-btn primary', type: 'button', style: 'width:100%;min-height:48px;margin-top:12px;font-size:16px;',
         onclick: () => dismissCTPAlert()
     }, steal ? 'Brutal! \u{1F525}' : 'Nice shot! \u{1F389}'));
+    overlay.addEventListener('click', e => { if (e.target === overlay) dismissCTPAlert(); });
+    overlay.appendChild(card);
+    document.body.appendChild(overlay);
+}
+
+// ─── SCOREKEEPER MESSAGES — receive only (SE 2.50.0, Ron 2027-01-02) ───
+// 💬 broadcasts sent from the scoring app pop here too (the clubhouse
+// screen), in the same queue as the CTP alerts. Storage: { value } docs in
+// data/messages/items/{id}, written by the scoring app. This page never
+// sends, so there is no self-alert to suppress. First snapshot after load
+// is a silent baseline; messages older than 15 minutes on arrival stay
+// silent. Malformed docs are dropped by normalizeMessage.
+const MSG_MAX_LEN = 140;
+const MSG_ALERT_MAX_AGE_MS = 15 * 60 * 1000;
+const msgState = { seenIds: null, list: [] };
+
+function validateMessageText(raw) {
+    const text = String(raw == null ? '' : raw).replace(/\s+/g, ' ').trim();
+    if (!text) return { ok: false, reason: 'empty', text: '' };
+    if (text.length > MSG_MAX_LEN) return { ok: false, reason: 'too-long', text };
+    return { ok: true, text };
+}
+
+function normalizeMessage(raw) {
+    if (!raw || typeof raw !== 'object') return null;
+    if (raw.id == null || raw.id === '') return null;
+    const v = validateMessageText(raw.text);
+    if (!v.ok) return null;
+    const ts = Number(raw.ts);
+    if (!isFinite(ts) || ts <= 0) return null;
+    return {
+        id: String(raw.id),
+        fromPlayerId: idStr(raw.fromPlayerId || ''),
+        fromName: String(raw.fromName || 'A scorekeeper'),
+        text: v.text,
+        ts: ts,
+        eventId: (raw.eventId != null && raw.eventId !== '') ? String(raw.eventId) : null,
+        roundId: (raw.roundId != null && raw.roundId !== '') ? String(raw.roundId) : null
+    };
+}
+
+function sortMessages(msgs) {
+    return (msgs || []).slice().sort((a, b) => (a.ts - b.ts) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+}
+
+function diffNewMessages(seenIds, msgs) {
+    if (!seenIds) return [];
+    return (msgs || []).filter(m => m && !seenIds[m.id]);
+}
+
+function messagesFromSnapshot(qsnap) {
+    const out = [];
+    if (!qsnap || typeof qsnap.forEach !== 'function') return out;
+    qsnap.forEach(d => {
+        const dd = (d && typeof d.data === 'function') ? (d.data() || {}) : {};
+        const m = normalizeMessage(dd.value);
+        if (m) out.push(m);
+    });
+    return sortMessages(out);
+}
+
+function handleMessagesSnapshot(qsnap) {
+    const all = messagesFromSnapshot(qsnap);
+    msgState.list = sortMessages(all).slice(-20);
+    if (msgState.seenIds === null) {
+        msgState.seenIds = {};
+        all.forEach(m => { msgState.seenIds[m.id] = true; });
+        return;   // silent baseline
+    }
+    const fresh = diffNewMessages(msgState.seenIds, all);
+    fresh.forEach(m => { msgState.seenIds[m.id] = true; });
+    fresh.forEach(m => {
+        if (Date.now() - m.ts > MSG_ALERT_MAX_AGE_MS) return;
+        enqueueMsgAlert(m);
+    });
+}
+
+function enqueueMsgAlert(msg) {
+    ctpAlertState.queue.push({ alertType: 'msg', msg: msg });
+    if (!ctpAlertState.showing) showNextCTPAlert();
+}
+
+function lbMsgSenderPlayer(msg) {
+    if (!msg || !msg.fromPlayerId) return null;
+    const lp = (state.leaguePlayers || []).find(p => idsEqual(p.id, msg.fromPlayerId));
+    if (lp) return lp;
+    const rounds = state.allRounds || [];
+    for (let i = 0; i < rounds.length; i++) {
+        const p = lbPlayerInRound(rounds[i], msg.fromPlayerId);
+        if (p) return p;
+    }
+    return { id: msg.fromPlayerId, name: msg.fromName };
+}
+
+function showMsgAlert(msg) {
+    const old = document.getElementById('ctp-alert-overlay');
+    if (old) old.remove();
+    const overlay = el('div', {
+        id: 'ctp-alert-overlay',
+        style: 'position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:2200;display:flex;align-items:center;justify-content:center;padding:16px;'
+    });
+    const card = el('div', { class: 'card ctp-alert-card', style: 'max-width:440px;width:100%;text-align:center;padding:28px 20px;margin-bottom:0;position:relative;' });
+    card.appendChild(el('div', { style: 'font-size:52px;line-height:1;' }, '\u{1F4AC}'));
+    const sender = lbMsgSenderPlayer(msg);
+    if (sender) card.appendChild(lbAvatarEl(sender));
+    card.appendChild(el('div', { style: 'font-size:21px;font-weight:800;' }, msg.fromName));
+    card.appendChild(el('div', { style: 'font-size:20px;font-weight:700;line-height:1.35;margin:8px 0 4px;overflow-wrap:break-word;' }, '\u201C' + msg.text + '\u201D'));
+    card.appendChild(el('button', {
+        class: 'hdr-btn primary', type: 'button', style: 'width:100%;min-height:48px;margin-top:12px;font-size:16px;',
+        onclick: () => dismissCTPAlert()
+    }, 'Got it \u{1F44D}'));
     overlay.addEventListener('click', e => { if (e.target === overlay) dismissCTPAlert(); });
     overlay.appendChild(card);
     document.body.appendChild(overlay);
@@ -942,6 +1062,13 @@ function init() {
             }
         }, () => {});
     } catch (e) { console.warn('Settings listeners unavailable:', e); }
+
+    // Scorekeeper messages (SE 2.50.0): receive-only listener.
+    try {
+        if (messagesCol) messagesCol.onSnapshot(handleMessagesSnapshot, (err) => {
+            console.warn('Messages listen error:', err);
+        });
+    } catch (e) { console.warn('Messages listener unavailable:', e); }
 
     if (urlRoundId) {
         // Jump straight to the shared round; verify it exists via one read, then subscribe.
