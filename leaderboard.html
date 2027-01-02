@@ -167,7 +167,7 @@ button { font-family: inherit; -webkit-tap-highlight-color: transparent; }
 <script>
 'use strict';
 // ─── Dutch Cup LIVE LEADERBOARD — read-only. This page never writes to Firestore. ───
-const LB_VERSION = '2027.01.02.3'; // Manual-clear alerts + sound (SE 2.52.0, Ron 2027-01-02): CTP and scorekeeper-message pop-ups NO LONGER auto-dismiss (was 6s/9s/8s) — they stay until tapped away (big button or backdrop tap) so the other groups have definitely received and read them; queue advances only on manual clear; a WebAudio chime plays on arrival from the shared showNextCTPAlert path (urgent three-tone for steals), context unlocked on first pointerdown // Scorekeeper messages, receive-only (SE 2.50.0, Ron 2027-01-02): 💬 broadcasts sent from the scoring app pop here in the same alert queue as CTP alerts; baseline + >15 min old stay silent. This page still never writes to Firestore // 2027.01.02.1: CTP live alerts (Ron, 2027-01-02): in-app only — picker-snapshot diff of ctpWinners fires a celebratory overlay for fresh CTP wins and a big STOLEN treatment for steals; baseline silent, clears never alert
+const LB_VERSION = '2027.01.02.4'; // Acknowledgment-only clearing (SE 2.53.0, Ron 2027-01-02): backdrop-tap dismissal REMOVED — the alert button is the only way a pop-up clears here (no timer either). This page has no player identity, so its button clears locally WITHOUT recording a named ack; named acknowledgments are recorded by the scoring app and shown in its 💬 history // Manual-clear alerts + sound (SE 2.52.0, Ron 2027-01-02): CTP and scorekeeper-message pop-ups NO LONGER auto-dismiss (was 6s/9s/8s) — they stay until tapped away so the other groups have definitely received and read them; queue advances only on manual clear; a WebAudio chime plays on arrival from the shared showNextCTPAlert path (urgent three-tone for steals), context unlocked on first pointerdown // Scorekeeper messages, receive-only (SE 2.50.0, Ron 2027-01-02): 💬 broadcasts sent from the scoring app pop here in the same alert queue as CTP alerts; baseline + >15 min old stay silent. This page still never writes to Firestore // 2027.01.02.1: CTP live alerts (Ron, 2027-01-02): in-app only — picker-snapshot diff of ctpWinners fires a celebratory overlay for fresh CTP wins and a big STOLEN treatment for steals; baseline silent, clears never alert
 
 function showFatalError(msg, detail) {
     const appEl = document.getElementById('app');
@@ -837,6 +837,11 @@ function enqueueCTPAlert(ev) {
     if (!ctpAlertState.showing) showNextCTPAlert();
 }
 
+// The ONLY dismissal path on this page (SE 2.53.0 audit): the alert
+// card's button. There is NO backdrop-tap dismissal (removed — a stray
+// tap outside the card was silently clearing alerts) and no timer. The
+// leaderboard has no player identity, so its button clears locally and
+// records NO named acknowledgment (the scoring app records acks).
 function dismissCTPAlert() {
     if (ctpAlertState.timer) { clearTimeout(ctpAlertState.timer); ctpAlertState.timer = null; }
     const o = document.getElementById('ctp-alert-overlay');
@@ -849,12 +854,12 @@ function showNextCTPAlert() {
     const ev = ctpAlertState.queue.shift();
     if (!ev) { ctpAlertState.showing = false; return; }
     ctpAlertState.showing = true;
-    // EVERY pop-up alert stays on screen until tapped away — NO
-    // auto-dismiss timer for any type (Ron's rule, 2027-01-02; SE 2.52.0):
-    // the other groups must have definitely received and read it.
-    // dismissCTPAlert (the card's big button, or a tap on the backdrop)
-    // is the only way an alert clears, and only then does the queue
-    // advance.
+    // EVERY pop-up alert stays on screen until its button is tapped —
+    // NO auto-dismiss timer for any type and NO backdrop-tap dismissal
+    // (Ron's rules, 2027-01-02; backdrop removal SE 2.53.0): the other
+    // groups must have definitely received and read it. dismissCTPAlert
+    // (the card's button) is the only way an alert clears, and only then
+    // does the queue advance.
     ctpAlertState.timer = null;
     // Unmistakable arrival sound (SE 2.52.0) — same shared path, so CTP
     // and message alerts both chime; steals get the urgent pattern.
@@ -907,7 +912,7 @@ function showCTPAlert(ev) {
         class: 'hdr-btn primary', type: 'button', style: 'width:100%;min-height:48px;margin-top:12px;font-size:16px;',
         onclick: () => dismissCTPAlert()
     }, steal ? 'Brutal! \u{1F525}' : 'Nice shot! \u{1F389}'));
-    overlay.addEventListener('click', e => { if (e.target === overlay) dismissCTPAlert(); });
+    // No backdrop dismissal (SE 2.53.0): only the button above clears this.
     overlay.appendChild(card);
     document.body.appendChild(overlay);
 }
@@ -1018,7 +1023,7 @@ function showMsgAlert(msg) {
         class: 'hdr-btn primary', type: 'button', style: 'width:100%;min-height:48px;margin-top:12px;font-size:16px;',
         onclick: () => dismissCTPAlert()
     }, 'Got it \u{1F44D}'));
-    overlay.addEventListener('click', e => { if (e.target === overlay) dismissCTPAlert(); });
+    // No backdrop dismissal (SE 2.53.0): only the button above clears this.
     overlay.appendChild(card);
     document.body.appendChild(overlay);
 }

@@ -590,6 +590,7 @@ const LEAGUE_ID = "dutch-cup-2024";
 let firestoreDb = null;
 let roundsCol = null;   // rounds live as individual docs: data/rounds/items/{roundId}
 let messagesCol = null; // scorekeeper messages: data/messages/items/{messageId} (SE 2.50.0)
+let alertAcksCol = null; // alert acknowledgments: data/alertAcks/items/{ackId} (SE 2.53.0)
 let eventsRef = null;
 let currentEventRef = null;
 let settingsRef = null;
@@ -608,6 +609,11 @@ try {
     // unauthenticated writes under leagues/{id}/data/** are permitted, while
     // arbitrary NEW top-level collections are denied (403, 2026-11-15 probe).
     messagesCol = firestoreDb.collection('leagues').doc(LEAGUE_ID).collection('data').doc('messages').collection('items');
+    // Alert acknowledgments (SE 2.53.0): same data tree, same { value } doc
+    // shape — data/alertAcks/items/{ackId}. Same rules family as messages
+    // (probe-verified for messages 2027-01-02; acks verified by live
+    // write + read-back when 2.53.0 shipped).
+    alertAcksCol = firestoreDb.collection('leagues').doc(LEAGUE_ID).collection('data').doc('alertAcks').collection('items');
     // Bracket lives on the event object, so the match tab needs these too.
     eventsRef = firestoreDb.collection('leagues').doc(LEAGUE_ID).collection('data').doc('events');
     currentEventRef = firestoreDb.collection('leagues').doc(LEAGUE_ID).collection('data').doc('currentEventId');
@@ -749,7 +755,7 @@ document.addEventListener('visibilitychange', () => {
     try { if (document.visibilityState === 'hidden' && hasPendingEdits()) flushPendingEdits(); } catch (e) {}
 });
 
-const SE_VERSION = '2.52.0'; // 2.52.0: pop-up alerts are manual-clear only + sound (Ron, 2027-01-02) — CTP, scorekeeper-message and pace alerts NO LONGER auto-dismiss (was 6s/9s/8s): every pop-up stays on screen until tapped away (big button or backdrop tap), so the other groups have definitely received and read it; queue advances only on manual clear; visuals unchanged. An unmistakable WebAudio chime now plays from the shared showNextCTPAlert path when any alert arrives (two-tone for fresh win/message/pace, urgent three-tone for a steal), context unlocked on first pointerdown for iOS // 2.51.0: pace-of-play nudge (Ron, 2027-01-02) — if MY group has no scores in for a hole while a group ahead has finished the NEXT hole (Ron's example: field done hole 4, your group has nothing for hole 3), this group's devices get a friendly ⏰ pace-check pop-up through the shared CTP alert queue; detection on raw server scores in the rounds snapshot, lagging group's devices only (picker/other groups/leaderboard never see it), silent baseline per round/group context, once per hole per session, 10-min cooldown; the pop-up stays until tapped away — no auto-dismiss, per Ron's manual-dismiss rule // 2.50.0: scorekeeper broadcast messages (Ron, 2027-01-02) — anyone scoring can send a 💬 message from the header; it pops as an alert on every other open scoring app + the leaderboard (same queue as the CTP alerts), with a last-20 history in the compose sheet. Stored as { value } docs in data/messages/items (rules probe-verified; see messagesCol init). Own messages never alert the sender; baseline + >15 min old messages stay silent // 2.49.0: Dutch theming (Ron, 2027-01-02) — header title now names the year + event via eventTitle() derived from the current event's data (name carries the year, else prepended from startDate; fallback 'Dutch Cup') and the header text block is VISIBLE again (it was display:none, which is why Ron's picker screenshot showed a blank header); a tulip rides beside the flag in the home button; Dutch orange (#FF7A00) accents: header bottom border, IN PROGRESS pill, round-option press state, Extra 9 button; footer note now reads '<Event> Score Entry · v<version>' via updateFootNote() // Flag = Home (Ron, 2027-01-02): the header Dutch flag is now a real button — tapping it goes home to the round picker (renderRoundPicker). __goHome reuses the 2.46.0 __switchPlayer safety pattern: it defers while a save is in flight (pendingTimer retry, so no reset lands under a save), flushes pending edits under the group/player context that made them before resetting, closes open overlays (share picker, skin-win, player card, photos, Extra 9), and resets round/player/group/board state; tapping it on the picker itself is a harmless re-render // 2.48.0: CTP live alerts (Ron, 2027-01-02) — in-app only, no phone push: a rounds-snapshot diff of server ctpWinners fires a celebratory overlay on every other device with the app/leaderboard open; fresh win = cheer, steal from a previous holder = big STOLEN treatment (9s, more confetti); baseline snapshot silent, clears never alert, the marking device suppresses its own alert via noteLocalCTPMark marks recorded in tapCTP
+const SE_VERSION = '2.53.0'; // 2.53.0: acknowledgment-required alerts (Ron, 2027-01-02) — audit found alerts could still clear WITHOUT a deliberate ack: every alert overlay dismissed on a BACKDROP tap. Backdrop dismissal is REMOVED everywhere (score-entry + leaderboard); the ONLY way an alert clears is its acknowledgment button. In the scoring app that tap now RECORDS the ack in Firestore (data/alertAcks/items/{ackId}: alertKind ctp|steal|message|pace, refId, roundId, holeIdx, acking player, ts, eventId) before clearing — identity is the device's selected player, or the 💬 sheet's name pick when none is selected (never anonymous). Acks feed an "Alerts & acknowledgments" section in the 💬 sheet listing recent alerts with who has acked each; the acks listener never raises an alert. The leaderboard's button clears locally only (no player identity there, no ack recorded) // 2.52.0: pop-up alerts are manual-clear only + sound (Ron, 2027-01-02) — CTP, scorekeeper-message and pace alerts NO LONGER auto-dismiss (was 6s/9s/8s): every pop-up stays on screen until tapped away, so the other groups have definitely received and read it; queue advances only on manual clear; visuals unchanged. An unmistakable WebAudio chime now plays from the shared showNextCTPAlert path when any alert arrives (two-tone for fresh win/message/pace, urgent three-tone for a steal), context unlocked on first pointerdown for iOS // 2.51.0: pace-of-play nudge (Ron, 2027-01-02) — if MY group has no scores in for a hole while a group ahead has finished the NEXT hole (Ron's example: field done hole 4, your group has nothing for hole 3), this group's devices get a friendly ⏰ pace-check pop-up through the shared CTP alert queue; detection on raw server scores in the rounds snapshot, lagging group's devices only (picker/other groups/leaderboard never see it), silent baseline per round/group context, once per hole per session, 10-min cooldown; the pop-up stays until tapped away — no auto-dismiss, per Ron's manual-dismiss rule // 2.50.0: scorekeeper broadcast messages (Ron, 2027-01-02) — anyone scoring can send a 💬 message from the header; it pops as an alert on every other open scoring app + the leaderboard (same queue as the CTP alerts), with a last-20 history in the compose sheet. Stored as { value } docs in data/messages/items (rules probe-verified; see messagesCol init). Own messages never alert the sender; baseline + >15 min old messages stay silent // 2.49.0: Dutch theming (Ron, 2027-01-02) — header title now names the year + event via eventTitle() derived from the current event's data (name carries the year, else prepended from startDate; fallback 'Dutch Cup') and the header text block is VISIBLE again (it was display:none, which is why Ron's picker screenshot showed a blank header); a tulip rides beside the flag in the home button; Dutch orange (#FF7A00) accents: header bottom border, IN PROGRESS pill, round-option press state, Extra 9 button; footer note now reads '<Event> Score Entry · v<version>' via updateFootNote() // Flag = Home (Ron, 2027-01-02): the header Dutch flag is now a real button — tapping it goes home to the round picker (renderRoundPicker). __goHome reuses the 2.46.0 __switchPlayer safety pattern: it defers while a save is in flight (pendingTimer retry, so no reset lands under a save), flushes pending edits under the group/player context that made them before resetting, closes open overlays (share picker, skin-win, player card, photos, Extra 9), and resets round/player/group/board state; tapping it on the picker itself is a harmless re-render // 2.48.0: CTP live alerts (Ron, 2027-01-02) — in-app only, no phone push: a rounds-snapshot diff of server ctpWinners fires a celebratory overlay on every other device with the app/leaderboard open; fresh win = cheer, steal from a previous holder = big STOLEN treatment (9s, more confetti); baseline snapshot silent, clears never alert, the marking device suppresses its own alert via noteLocalCTPMark marks recorded in tapCTP
 console.log('Dutch Cup Score Entry v' + SE_VERSION);
 
 // ─── State ──────────────────────────────────────────────────────────────
@@ -1227,6 +1233,14 @@ async function init() {
             console.warn('Messages listen error:', err);
         });
     } catch (e) { console.warn('Messages listener unavailable:', e); }
+    // Alert acknowledgments (SE 2.53.0): feeds the 💬 sheet's "Alerts &
+    // acknowledgments" history. This listener NEVER raises an alert —
+    // an ack (ours or anyone's) is a record, not a pop-up.
+    try {
+        if (alertAcksCol) alertAcksCol.onSnapshot(handleAlertAcksSnapshot, (err) => {
+            console.warn('Alert acks listen error:', err);
+        });
+    } catch (e) { console.warn('Alert acks listener unavailable:', e); }
     } catch (err) {
         console.error('Init error:', err);
         showFatalError('Could not connect: ' + (err.message || err), err.stack);
@@ -2721,7 +2735,7 @@ function showSkinWonOverlay(round, holeIdx, outcome) {
 // CTP never alerts. The device that made the change suppresses its own
 // alert via a local mark recorded in tapCTP (consumed on the matching
 // snapshot event, or when that hole's state moves on, or after 15 min).
-const ctpAlertState = { prev: null, queue: [], showing: false, timer: null, selfMarks: {} };
+const ctpAlertState = { prev: null, queue: [], showing: false, timer: null, selfMarks: {}, current: null };
 
 // ─── ALERT SOUND (SE 2.52.0, Ron 2027-01-02) ───────────────────────────
 // An unmistakable chime when a pop-up alert arrives, played from the one
@@ -2902,6 +2916,10 @@ function handleCTPSnapshot(rounds) {
         ev.winnerPlayer = winner || null;
         ev.loserName = loser ? loser.name : null;
         ev.courseName = round.courseName || '';
+        // Remember it for the 💬 sheet's alerts history (SE 2.53.0) —
+        // recorded even when this device marked it (its own alert is
+        // suppressed below, but the event still belongs in history).
+        noteAlertHistory(ev);
         enqueueCTPAlert(ev);
     });
 }
@@ -2911,24 +2929,34 @@ function enqueueCTPAlert(ev) {
     if (!ctpAlertState.showing) showNextCTPAlert();
 }
 
+// The ONLY dismissal path for a pop-up alert (SE 2.53.0 audit): called
+// by the alert card's acknowledgment button (via acknowledgeCurrentAlert
+// in the scoring app, which records WHO acknowledged before clearing)
+// and by nothing else. There is deliberately NO backdrop-tap dismissal
+// (removed in 2.53.0 — a stray tap outside the card was silently clearing
+// alerts with no acknowledgment, which is exactly what Ron ruled out),
+// no timer, and no snapshot/re-render path touches the overlay: renders
+// write into #app only, and the overlay lives on document.body.
 function dismissCTPAlert() {
     if (ctpAlertState.timer) { clearTimeout(ctpAlertState.timer); ctpAlertState.timer = null; }
     const o = document.getElementById('ctp-alert-overlay');
     if (o) o.remove();
     ctpAlertState.showing = false;
+    ctpAlertState.current = null;
     if (ctpAlertState.queue.length) showNextCTPAlert();
 }
 
 function showNextCTPAlert() {
     const ev = ctpAlertState.queue.shift();
-    if (!ev) { ctpAlertState.showing = false; return; }
+    if (!ev) { ctpAlertState.showing = false; ctpAlertState.current = null; return; }
     ctpAlertState.showing = true;
-    // EVERY pop-up alert stays on screen until tapped away — NO
-    // auto-dismiss timer for any type (Ron's rule, 2027-01-02, extended
-    // from pace in 2.51.0 to CTP + messages in 2.52.0): the other groups
-    // must have definitely received and read it. dismissCTPAlert (the
-    // card's big button, or a tap on the backdrop) is the only way an
-    // alert clears, and only then does the queue advance.
+    ctpAlertState.current = ev;
+    // EVERY pop-up alert stays on screen until its acknowledgment button
+    // is tapped — NO auto-dismiss timer for any type and NO backdrop-tap
+    // dismissal (Ron's rules, 2027-01-02; backdrop removal SE 2.53.0):
+    // the other groups must have definitely received and read it, and
+    // tapping the button records WHO acknowledged it. dismissCTPAlert is
+    // the only way an alert clears, and only then does the queue advance.
     ctpAlertState.timer = null;
     // Unmistakable arrival sound (SE 2.52.0) — same shared path, so CTP,
     // message and pace alerts all chime; steals get the urgent pattern.
@@ -2988,9 +3016,9 @@ function showCTPAlert(ev) {
     }
     card.appendChild(el('button', {
         class: 'foot-btn next', type: 'button', style: 'width:100%;min-height:48px;margin-top:12px;',
-        onclick: () => dismissCTPAlert()
+        onclick: () => acknowledgeCurrentAlert()
     }, steal ? 'Brutal! \u{1F525}' : 'Nice shot! \u{1F389}'));
-    overlay.addEventListener('click', e => { if (e.target === overlay) dismissCTPAlert(); });
+    // No backdrop dismissal (SE 2.53.0): only the button above clears this.
     overlay.appendChild(card);
     document.body.appendChild(overlay);
 }
@@ -3086,12 +3114,16 @@ function handlePaceSnapshot(rounds) {
     if (Date.now() - paceState.lastFiredTs < PACE_NUDGE_COOLDOWN_MS) return;  // stays unfired — can still land once the cooldown passes
     paceState.fired[ctxKey + ':' + nextHole] = true;
     paceState.lastFiredTs = Date.now();
-    enqueueCTPAlert({
+    const paceEv = {
         alertType: 'pace',
+        roundId: idStr(round.id),
+        groupNumber: state.groupNumber,
         hole: nextHole,
         aheadHole: nextHole + 1,
         courseName: round.courseName || ''
-    });
+    };
+    noteAlertHistory(paceEv);
+    enqueueCTPAlert(paceEv);
 }
 
 function showPaceAlert(ev) {
@@ -3113,9 +3145,9 @@ function showPaceAlert(ev) {
     }
     card.appendChild(el('button', {
         class: 'foot-btn next', type: 'button', style: 'width:100%;min-height:48px;margin-top:12px;',
-        onclick: () => dismissCTPAlert()
+        onclick: () => acknowledgeCurrentAlert()
     }, 'Got it \u{1F44D}'));
-    overlay.addEventListener('click', e => { if (e.target === overlay) dismissCTPAlert(); });
+    // No backdrop dismissal (SE 2.53.0): only the button above clears this.
     overlay.appendChild(card);
     document.body.appendChild(overlay);
 }
@@ -3299,9 +3331,9 @@ function showMsgAlert(msg) {
     card.appendChild(el('div', { style: 'font-size:20px;font-weight:700;line-height:1.35;margin:8px 0 4px;overflow-wrap:break-word;' }, '\u201C' + msg.text + '\u201D'));
     card.appendChild(el('button', {
         class: 'foot-btn next', type: 'button', style: 'width:100%;min-height:48px;margin-top:12px;',
-        onclick: () => dismissCTPAlert()
+        onclick: () => acknowledgeCurrentAlert()
     }, 'Got it \u{1F44D}'));
-    overlay.addEventListener('click', e => { if (e.target === overlay) dismissCTPAlert(); });
+    // No backdrop dismissal (SE 2.53.0): only the button above clears this.
     overlay.appendChild(card);
     document.body.appendChild(overlay);
 }
@@ -3344,7 +3376,7 @@ function renderMessagesSheet() {
             card.appendChild(el('button', {
                 type: 'button',
                 style: 'display:block;width:100%;text-align:left;padding:12px;margin-bottom:6px;border:2px solid #d1d5db;border-radius:10px;background:white;font-size:15px;font-weight:600;',
-                onclick: () => { msgState.senderId = idStr(p.id); renderMessagesSheet(); }
+                onclick: () => { msgState.senderId = idStr(p.id); if (!completePendingAck()) renderMessagesSheet(); }
             }, p.name || 'Player'));
         });
     } else {
@@ -3390,6 +3422,32 @@ function renderMessagesSheet() {
             el('b', null, own ? 'You' : m.fromName),
             el('span', { class: 'muted' }, ' · ' + msgTimeLabel(m.ts))));
         row.appendChild(el('div', { style: 'font-size:15px;overflow-wrap:break-word;' }, m.text));
+        card.appendChild(row);
+    });
+
+    // Alerts & acknowledgments (SE 2.53.0): recent alerts this device
+    // knows about, each with the names that have acknowledged it.
+    const ackMap = acksByRefId();
+    const alertEntries = alertHistoryEntries();
+    card.appendChild(el('div', { style: 'font-weight:800;margin:16px 0 6px;font-size:15px;' }, 'Alerts & acknowledgments'));
+    if (!alertEntries.length) {
+        card.appendChild(el('div', { class: 'muted', style: 'font-size:14px;' }, 'No alerts yet today.'));
+    }
+    alertEntries.forEach(entry => {
+        const row = el('div', { style: 'padding:8px 10px;border:1px solid #e5e7eb;border-radius:10px;margin-bottom:6px;background:white;' });
+        row.appendChild(el('div', { style: 'font-size:13px;' },
+            el('b', null, entry.title),
+            el('span', { class: 'muted' }, ' · ' + msgTimeLabel(entry.ts))));
+        if (entry.detail) row.appendChild(el('div', { style: 'font-size:14px;overflow-wrap:break-word;' }, entry.detail));
+        const acks = ackMap[entry.refId] || [];
+        if (acks.length) {
+            const names = [];
+            acks.forEach(a => { if (!names.includes(a.playerName)) names.push(a.playerName); });
+            row.appendChild(el('div', { style: 'font-size:13px;color:var(--fairway-dk);font-weight:700;margin-top:2px;' },
+                '\u2713 ' + names.join(', ')));
+        } else {
+            row.appendChild(el('div', { class: 'muted', style: 'font-size:13px;margin-top:2px;' }, 'No acknowledgments yet'));
+        }
         card.appendChild(row);
     });
 
@@ -3444,6 +3502,222 @@ async function sendMessage() {
 }
 
 window.__openMessages = function() { openMessagesSheet(); };
+
+// ─── ALERT ACKNOWLEDGMENTS + HISTORY (SE 2.53.0, Ron 2027-01-02) ───────
+// Ron: alerts must NOT clear without a deliberate acknowledgment, and
+// the acknowledgment goes in the history. So the alert card's button is
+// an ACK: tapping it writes a record to data/alertAcks/items/{ackId}
+// (same { value } shard shape as messages/rounds) naming WHO acked,
+// then — and only then — the alert clears. The 💬 sheet gains an
+// "Alerts & acknowledgments" section listing recent alerts with the
+// names that have acknowledged each. The acks listener never raises an
+// alert: an ack arriving (ours echoed back, or anyone else's) is a
+// record, not a pop-up.
+const ACK_KINDS = { ctp: true, steal: true, message: true, pace: true };
+const ackState = { byId: {}, local: {}, pendingAck: false };
+const alertLog = [];        // CTP/steal/pace alerts this device has seen (history)
+const alertLogKeys = {};    // refIds already in alertLog (dedupe)
+
+function alertKindFor(ev) {
+    if (!ev) return null;
+    if (ev.alertType === 'msg') return 'message';
+    if (ev.alertType === 'pace') return 'pace';
+    return ev.kind === 'steal' ? 'steal' : 'ctp';
+}
+
+// Stable per-alert identity an ack points at:
+//   message → the message id
+//   ctp/steal → roundId:holeIdx:winnerPid
+//   pace → roundId:holeIdx:groupNumber
+function alertRefIdFor(ev) {
+    if (!ev) return null;
+    if (ev.alertType === 'msg') return (ev.msg && ev.msg.id) ? String(ev.msg.id) : null;
+    if (ev.alertType === 'pace') {
+        if (ev.roundId == null || ev.hole == null || ev.groupNumber == null) return null;
+        return idStr(ev.roundId) + ':' + ev.hole + ':' + ev.groupNumber;
+    }
+    if (ev.roundId == null || ev.hole == null || !ev.newId) return null;
+    return idStr(ev.roundId) + ':' + ev.hole + ':' + idStr(ev.newId);
+}
+
+// Feed the alerts history: CTP/steal events from the rounds diff and
+// pace nudges as they fire. Messages join history from msgState.list.
+function noteAlertHistory(ev) {
+    const refId = alertRefIdFor(ev);
+    if (!refId || alertLogKeys[refId]) return;
+    alertLogKeys[refId] = true;
+    const kind = alertKindFor(ev);
+    let title, detail;
+    if (kind === 'pace') {
+        title = '\u{23F0} Pace check \u2014 Hole ' + (ev.hole + 1);
+        detail = 'Group ' + ev.groupNumber + (ev.courseName ? ' \u00B7 ' + ev.courseName : '');
+    } else if (kind === 'steal') {
+        title = '\u{1F6A8} CTP stolen \u2014 Hole ' + (ev.hole + 1);
+        detail = (ev.winnerName || 'A player') + (ev.loserName ? ' took it from ' + ev.loserName : '') + (ev.courseName ? ' \u00B7 ' + ev.courseName : '');
+    } else {
+        title = '\u{1F4CD} Closest to the Pin \u2014 Hole ' + (ev.hole + 1);
+        detail = (ev.winnerName || 'A player') + (ev.courseName ? ' \u00B7 ' + ev.courseName : '');
+    }
+    alertLog.push({ refId, kind, ts: Date.now(), title, detail });
+    if (alertLog.length > 30) alertLog.splice(0, alertLog.length - 30);
+}
+
+function buildAlertAck(opts) {
+    opts = opts || {};
+    const ev = opts.ev;
+    const kind = alertKindFor(ev);
+    const refId = alertRefIdFor(ev);
+    if (!kind || !ACK_KINDS[kind] || !refId) return null;
+    const pid = idStr(opts.playerId || '');
+    if (!pid) return null;                       // never an anonymous ack
+    const ts = (opts.now != null) ? Number(opts.now) : Date.now();
+    const id = opts.id || ('a' + ts.toString(36) + '-' + Math.random().toString(36).slice(2, 9));
+    return {
+        id: String(id),
+        alertKind: kind,
+        refId: refId,
+        roundId: (ev.roundId != null) ? idStr(ev.roundId) : (ev.msg && ev.msg.roundId != null ? String(ev.msg.roundId) : null),
+        holeIdx: (ev.hole != null) ? ev.hole : null,
+        playerId: pid,
+        playerName: String(opts.playerName || 'A scorekeeper'),
+        ts: ts,
+        eventId: (opts.eventId != null && opts.eventId !== '') ? String(opts.eventId) : null
+    };
+}
+
+// Forgiving reader for stored ack docs: anything malformed is dropped.
+function normalizeAlertAck(raw) {
+    if (!raw || typeof raw !== 'object') return null;
+    if (raw.id == null || raw.id === '') return null;
+    if (!ACK_KINDS[raw.alertKind]) return null;
+    if (raw.refId == null || raw.refId === '') return null;
+    const pid = idStr(raw.playerId || '');
+    if (!pid) return null;
+    const ts = Number(raw.ts);
+    if (!isFinite(ts) || ts <= 0) return null;
+    const hole = (raw.holeIdx != null && isFinite(Number(raw.holeIdx))) ? Number(raw.holeIdx) : null;
+    return {
+        id: String(raw.id),
+        alertKind: String(raw.alertKind),
+        refId: String(raw.refId),
+        roundId: (raw.roundId != null && raw.roundId !== '') ? String(raw.roundId) : null,
+        holeIdx: hole,
+        playerId: pid,
+        playerName: String(raw.playerName || 'A scorekeeper'),
+        ts: ts,
+        eventId: (raw.eventId != null && raw.eventId !== '') ? String(raw.eventId) : null
+    };
+}
+
+function alertAcksFromSnapshot(qsnap) {
+    const out = [];
+    if (!qsnap || typeof qsnap.forEach !== 'function') return out;
+    qsnap.forEach(d => {
+        const dd = (d && typeof d.data === 'function') ? (d.data() || {}) : {};
+        const a = normalizeAlertAck(dd.value);
+        if (a) out.push(a);
+    });
+    return out;
+}
+
+// Acks grouped by the alert they acknowledge, oldest first.
+function acksByRefId() {
+    const out = {};
+    Object.keys(ackState.byId).forEach(id => {
+        const a = ackState.byId[id];
+        (out[a.refId] = out[a.refId] || []).push(a);
+    });
+    Object.keys(out).forEach(k => out[k].sort((x, y) => (x.ts - y.ts) || (x.id < y.id ? -1 : 1)));
+    return out;
+}
+
+function handleAlertAcksSnapshot(qsnap) {
+    const fromServer = alertAcksFromSnapshot(qsnap);
+    const merged = {};
+    fromServer.forEach(a => { merged[a.id] = a; });
+    // Keep acks this device wrote that the snapshot hasn't echoed yet.
+    Object.keys(ackState.local).forEach(id => { if (!merged[id]) merged[id] = ackState.local[id]; });
+    ackState.byId = merged;
+    // Refresh an open 💬 sheet so new acknowledgments appear live.
+    // NOTE: this handler NEVER enqueues an alert — an ack is a record.
+    try { if (document.getElementById('msg-overlay')) renderMessagesSheet(); } catch (e) {}
+}
+
+async function recordAlertAck(ev, me) {
+    if (!ev || !me || !me.id) return false;
+    const ack = buildAlertAck({ ev, playerId: me.id, playerName: me.name, eventId: state.currentEventId });
+    if (!ack) return false;
+    // Optimistic local record: history shows the ack at once, and the
+    // snapshot merge above keeps it until the server echo replaces it.
+    ackState.local[ack.id] = ack;
+    ackState.byId[ack.id] = ack;
+    if (!alertAcksCol) return false;
+    try {
+        await alertAcksCol.doc(ack.id).set({
+            value: ack,
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+        return true;
+    } catch (err) {
+        console.error('Ack write failed:', err);
+        return false;
+    }
+}
+
+// The alert button's job: record WHO acknowledged, then clear. If this
+// device doesn't know who it is yet, the alert STAYS UP and the 💬 sheet
+// asks who you are first (the same name pick as message compose); the
+// pick completes the pending ack via completePendingAck.
+async function acknowledgeCurrentAlert() {
+    const ev = ctpAlertState.current;
+    if (!ev) { dismissCTPAlert(); return; }
+    const me = msgSender();
+    if (!me) {
+        ackState.pendingAck = true;
+        openMessagesSheet();
+        return;   // alert remains on screen behind the sheet
+    }
+    const recorded = await recordAlertAck(ev, me);
+    if (!recorded) { try { setStatus('Could not record the acknowledgment', 'error'); } catch (e) {} }
+    dismissCTPAlert();
+}
+
+// Called by the 💬 sheet's name pick: if an ack is waiting on an
+// identity, finish it now (record + clear the alert + close the sheet).
+// Returns true when it consumed a pending ack.
+function completePendingAck() {
+    if (!ackState.pendingAck) return false;
+    ackState.pendingAck = false;
+    const ev = ctpAlertState.current;
+    const me = msgSender();
+    closeMessagesSheet();
+    if (ev && me) {
+        recordAlertAck(ev, me).then(recorded => {
+            if (!recorded) { try { setStatus('Could not record the acknowledgment', 'error'); } catch (e) {} }
+            dismissCTPAlert();
+        });
+    } else if (ev) {
+        dismissCTPAlert();
+    }
+    return true;
+}
+
+// Unified recent-alerts list for the history section: scorekeeper
+// messages (from the messages listener) + CTP/steal/pace alerts this
+// device has seen, newest first.
+function alertHistoryEntries() {
+    const entries = [];
+    (msgState.list || []).forEach(m => {
+        entries.push({
+            refId: m.id, kind: 'message', ts: m.ts,
+            title: '\u{1F4AC} ' + m.fromName,
+            detail: '\u201C' + m.text + '\u201D'
+        });
+    });
+    alertLog.forEach(a => entries.push(a));
+    entries.sort((a, b) => (b.ts - a.ts) || (a.refId < b.refId ? -1 : a.refId > b.refId ? 1 : 0));
+    return entries.slice(0, 20);
+}
 
 // ─── Balls card (hole 18 only) ─────────────────────────────────────────
 function buildBallsCard(round, groupPlayers) {
