@@ -167,7 +167,7 @@ button { font-family: inherit; -webkit-tap-highlight-color: transparent; }
 <script>
 'use strict';
 // ─── Dutch Cup LIVE LEADERBOARD — read-only. This page never writes to Firestore. ───
-const LB_VERSION = '2027.01.02.2'; // Scorekeeper messages, receive-only (SE 2.50.0, Ron 2027-01-02): 💬 broadcasts sent from the scoring app pop here in the same alert queue as CTP alerts; baseline + >15 min old stay silent. This page still never writes to Firestore // 2027.01.02.1: CTP live alerts (Ron, 2027-01-02): in-app only — picker-snapshot diff of ctpWinners fires a celebratory overlay for fresh CTP wins and a big STOLEN treatment for steals; baseline silent, clears never alert
+const LB_VERSION = '2027.01.02.3'; // Manual-clear alerts + sound (SE 2.52.0, Ron 2027-01-02): CTP and scorekeeper-message pop-ups NO LONGER auto-dismiss (was 6s/9s/8s) — they stay until tapped away (big button or backdrop tap) so the other groups have definitely received and read them; queue advances only on manual clear; a WebAudio chime plays on arrival from the shared showNextCTPAlert path (urgent three-tone for steals), context unlocked on first pointerdown // Scorekeeper messages, receive-only (SE 2.50.0, Ron 2027-01-02): 💬 broadcasts sent from the scoring app pop here in the same alert queue as CTP alerts; baseline + >15 min old stay silent. This page still never writes to Firestore // 2027.01.02.1: CTP live alerts (Ron, 2027-01-02): in-app only — picker-snapshot diff of ctpWinners fires a celebratory overlay for fresh CTP wins and a big STOLEN treatment for steals; baseline silent, clears never alert
 
 function showFatalError(msg, detail) {
     const appEl = document.getElementById('app');
@@ -693,6 +693,75 @@ function escapeHtml(s) {
 // CTP itself, so there is no self-alert to suppress here.
 const ctpAlertState = { prev: null, queue: [], showing: false, timer: null };
 
+// ─── ALERT SOUND (SE 2.52.0, Ron 2027-01-02) ───────────────────────────
+// An unmistakable chime when a pop-up alert arrives, played from the one
+// shared display path (showNextCTPAlert) so CTP wins, steals and
+// scorekeeper messages all sound. WebAudio-synthesized — no audio files,
+// no licensing, works from the static Pages host. iOS only lets an
+// AudioContext run after a user gesture, so the context is created/resumed
+// on the first pointerdown anywhere on the page; if it is still suspended
+// when an alert fires we try to resume and fail silently (visual shows).
+let alertAudioCtx = null;
+function ensureAlertAudio() {
+    try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        if (!alertAudioCtx) alertAudioCtx = new AC();
+        if (alertAudioCtx.state === 'suspended') { const p = alertAudioCtx.resume(); if (p && p.catch) p.catch(() => {}); }
+        return alertAudioCtx;
+    } catch (e) { return null; }
+}
+if (typeof document !== 'undefined' && document.addEventListener) {
+    document.addEventListener('pointerdown', function () { ensureAlertAudio(); }, { once: true });
+}
+
+// Pure pattern table (unit-tested): notes are { f: Hz, t: offset s,
+// d: duration s, g: peak gain }. Fresh win / message get a pleasant
+// two-tone chime; a STEAL gets a more urgent three-tone pattern.
+function alertSoundPattern(kind) {
+    if (kind === 'steal') {
+        return [
+            { f: 740, t: 0, d: 0.14, g: 0.22 },
+            { f: 740, t: 0.17, d: 0.14, g: 0.22 },
+            { f: 1108, t: 0.34, d: 0.3, g: 0.24 }
+        ];
+    }
+    if (kind === 'msg') {
+        return [
+            { f: 1047, t: 0, d: 0.13, g: 0.16 },
+            { f: 784, t: 0.15, d: 0.22, g: 0.16 }
+        ];
+    }
+    return [   // fresh CTP win
+        { f: 880, t: 0, d: 0.13, g: 0.18 },
+        { f: 1319, t: 0.15, d: 0.26, g: 0.18 }
+    ];
+}
+
+function alertSoundKind(ev) {
+    if (!ev) return 'fresh';
+    if (ev.alertType === 'msg') return 'msg';
+    return ev.kind === 'steal' ? 'steal' : 'fresh';
+}
+
+function playAlertSound(kind) {
+    const ctx = ensureAlertAudio();
+    if (!ctx || ctx.state !== 'running') return false;
+    const t0 = ctx.currentTime + 0.02;
+    alertSoundPattern(kind).forEach(n => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = n.f;
+        gain.gain.setValueAtTime(0.0001, t0 + n.t);
+        gain.gain.exponentialRampToValueAtTime(n.g, t0 + n.t + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t0 + n.t + n.d);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(t0 + n.t); osc.stop(t0 + n.t + n.d + 0.05);
+    });
+    return true;
+}
+
 function ctpWinnersOfRound(round) {
     const out = {};
     for (let h = 0; h < 18; h++) {
@@ -780,16 +849,23 @@ function showNextCTPAlert() {
     const ev = ctpAlertState.queue.shift();
     if (!ev) { ctpAlertState.showing = false; return; }
     ctpAlertState.showing = true;
+    // EVERY pop-up alert stays on screen until tapped away — NO
+    // auto-dismiss timer for any type (Ron's rule, 2027-01-02; SE 2.52.0):
+    // the other groups must have definitely received and read it.
+    // dismissCTPAlert (the card's big button, or a tap on the backdrop)
+    // is the only way an alert clears, and only then does the queue
+    // advance.
+    ctpAlertState.timer = null;
+    // Unmistakable arrival sound (SE 2.52.0) — same shared path, so CTP
+    // and message alerts both chime; steals get the urgent pattern.
+    try { playAlertSound(alertSoundKind(ev)); } catch (e) {}
     // Scorekeeper messages (SE 2.50.0) ride this same queue so a message
     // and a CTP alert never stack on top of each other.
     if (ev.alertType === 'msg') {
         showMsgAlert(ev.msg);
-        ctpAlertState.timer = setTimeout(dismissCTPAlert, 8000);
         return;
     }
     showCTPAlert(ev);
-    const ms = ev.kind === 'steal' ? 9000 : 6000;
-    ctpAlertState.timer = setTimeout(dismissCTPAlert, ms);
 }
 
 function ctpConfettiPieces(n) {

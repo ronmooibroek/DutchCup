@@ -749,7 +749,7 @@ document.addEventListener('visibilitychange', () => {
     try { if (document.visibilityState === 'hidden' && hasPendingEdits()) flushPendingEdits(); } catch (e) {}
 });
 
-const SE_VERSION = '2.51.0'; // 2.51.0: pace-of-play nudge (Ron, 2027-01-02) — if MY group has no scores in for a hole while a group ahead has finished the NEXT hole (Ron's example: field done hole 4, your group has nothing for hole 3), this group's devices get a friendly ⏰ pace-check pop-up through the shared CTP alert queue; detection on raw server scores in the rounds snapshot, lagging group's devices only (picker/other groups/leaderboard never see it), silent baseline per round/group context, once per hole per session, 10-min cooldown; the pop-up stays until tapped away — no auto-dismiss, per Ron's manual-dismiss rule // 2.50.0: scorekeeper broadcast messages (Ron, 2027-01-02) — anyone scoring can send a 💬 message from the header; it pops as an alert on every other open scoring app + the leaderboard (same queue as the CTP alerts), with a last-20 history in the compose sheet. Stored as { value } docs in data/messages/items (rules probe-verified; see messagesCol init). Own messages never alert the sender; baseline + >15 min old messages stay silent // 2.49.0: Dutch theming (Ron, 2027-01-02) — header title now names the year + event via eventTitle() derived from the current event's data (name carries the year, else prepended from startDate; fallback 'Dutch Cup') and the header text block is VISIBLE again (it was display:none, which is why Ron's picker screenshot showed a blank header); a tulip rides beside the flag in the home button; Dutch orange (#FF7A00) accents: header bottom border, IN PROGRESS pill, round-option press state, Extra 9 button; footer note now reads '<Event> Score Entry · v<version>' via updateFootNote() // Flag = Home (Ron, 2027-01-02): the header Dutch flag is now a real button — tapping it goes home to the round picker (renderRoundPicker). __goHome reuses the 2.46.0 __switchPlayer safety pattern: it defers while a save is in flight (pendingTimer retry, so no reset lands under a save), flushes pending edits under the group/player context that made them before resetting, closes open overlays (share picker, skin-win, player card, photos, Extra 9), and resets round/player/group/board state; tapping it on the picker itself is a harmless re-render // 2.48.0: CTP live alerts (Ron, 2027-01-02) — in-app only, no phone push: a rounds-snapshot diff of server ctpWinners fires a celebratory overlay on every other device with the app/leaderboard open; fresh win = cheer, steal from a previous holder = big STOLEN treatment (9s, more confetti); baseline snapshot silent, clears never alert, the marking device suppresses its own alert via noteLocalCTPMark marks recorded in tapCTP
+const SE_VERSION = '2.52.0'; // 2.52.0: pop-up alerts are manual-clear only + sound (Ron, 2027-01-02) — CTP, scorekeeper-message and pace alerts NO LONGER auto-dismiss (was 6s/9s/8s): every pop-up stays on screen until tapped away (big button or backdrop tap), so the other groups have definitely received and read it; queue advances only on manual clear; visuals unchanged. An unmistakable WebAudio chime now plays from the shared showNextCTPAlert path when any alert arrives (two-tone for fresh win/message/pace, urgent three-tone for a steal), context unlocked on first pointerdown for iOS // 2.51.0: pace-of-play nudge (Ron, 2027-01-02) — if MY group has no scores in for a hole while a group ahead has finished the NEXT hole (Ron's example: field done hole 4, your group has nothing for hole 3), this group's devices get a friendly ⏰ pace-check pop-up through the shared CTP alert queue; detection on raw server scores in the rounds snapshot, lagging group's devices only (picker/other groups/leaderboard never see it), silent baseline per round/group context, once per hole per session, 10-min cooldown; the pop-up stays until tapped away — no auto-dismiss, per Ron's manual-dismiss rule // 2.50.0: scorekeeper broadcast messages (Ron, 2027-01-02) — anyone scoring can send a 💬 message from the header; it pops as an alert on every other open scoring app + the leaderboard (same queue as the CTP alerts), with a last-20 history in the compose sheet. Stored as { value } docs in data/messages/items (rules probe-verified; see messagesCol init). Own messages never alert the sender; baseline + >15 min old messages stay silent // 2.49.0: Dutch theming (Ron, 2027-01-02) — header title now names the year + event via eventTitle() derived from the current event's data (name carries the year, else prepended from startDate; fallback 'Dutch Cup') and the header text block is VISIBLE again (it was display:none, which is why Ron's picker screenshot showed a blank header); a tulip rides beside the flag in the home button; Dutch orange (#FF7A00) accents: header bottom border, IN PROGRESS pill, round-option press state, Extra 9 button; footer note now reads '<Event> Score Entry · v<version>' via updateFootNote() // Flag = Home (Ron, 2027-01-02): the header Dutch flag is now a real button — tapping it goes home to the round picker (renderRoundPicker). __goHome reuses the 2.46.0 __switchPlayer safety pattern: it defers while a save is in flight (pendingTimer retry, so no reset lands under a save), flushes pending edits under the group/player context that made them before resetting, closes open overlays (share picker, skin-win, player card, photos, Extra 9), and resets round/player/group/board state; tapping it on the picker itself is a harmless re-render // 2.48.0: CTP live alerts (Ron, 2027-01-02) — in-app only, no phone push: a rounds-snapshot diff of server ctpWinners fires a celebratory overlay on every other device with the app/leaderboard open; fresh win = cheer, steal from a previous holder = big STOLEN treatment (9s, more confetti); baseline snapshot silent, clears never alert, the marking device suppresses its own alert via noteLocalCTPMark marks recorded in tapCTP
 console.log('Dutch Cup Score Entry v' + SE_VERSION);
 
 // ─── State ──────────────────────────────────────────────────────────────
@@ -2723,6 +2723,82 @@ function showSkinWonOverlay(round, holeIdx, outcome) {
 // snapshot event, or when that hole's state moves on, or after 15 min).
 const ctpAlertState = { prev: null, queue: [], showing: false, timer: null, selfMarks: {} };
 
+// ─── ALERT SOUND (SE 2.52.0, Ron 2027-01-02) ───────────────────────────
+// An unmistakable chime when a pop-up alert arrives, played from the one
+// shared display path (showNextCTPAlert) so CTP wins, steals, scorekeeper
+// messages and pace nudges all sound. WebAudio-synthesized — no audio
+// files, no licensing, works from the static Pages host. iOS only lets an
+// AudioContext run after a user gesture, so the context is created/resumed
+// on the first pointerdown anywhere in the app; if it is still suspended
+// when an alert fires we try to resume and fail silently (visual shows).
+let alertAudioCtx = null;
+function ensureAlertAudio() {
+    try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        if (!alertAudioCtx) alertAudioCtx = new AC();
+        if (alertAudioCtx.state === 'suspended') { const p = alertAudioCtx.resume(); if (p && p.catch) p.catch(() => {}); }
+        return alertAudioCtx;
+    } catch (e) { return null; }
+}
+if (typeof document !== 'undefined' && document.addEventListener) {
+    document.addEventListener('pointerdown', function () { ensureAlertAudio(); }, { once: true });
+}
+
+// Pure pattern table (unit-tested): notes are { f: Hz, t: offset s,
+// d: duration s, g: peak gain }. Fresh win / message / pace get a pleasant
+// two-tone chime; a STEAL gets a more urgent three-tone pattern.
+function alertSoundPattern(kind) {
+    if (kind === 'steal') {
+        return [
+            { f: 740, t: 0, d: 0.14, g: 0.22 },
+            { f: 740, t: 0.17, d: 0.14, g: 0.22 },
+            { f: 1108, t: 0.34, d: 0.3, g: 0.24 }
+        ];
+    }
+    if (kind === 'msg') {
+        return [
+            { f: 1047, t: 0, d: 0.13, g: 0.16 },
+            { f: 784, t: 0.15, d: 0.22, g: 0.16 }
+        ];
+    }
+    if (kind === 'pace') {
+        return [
+            { f: 659, t: 0, d: 0.14, g: 0.17 },
+            { f: 523, t: 0.17, d: 0.24, g: 0.17 }
+        ];
+    }
+    return [   // fresh CTP win
+        { f: 880, t: 0, d: 0.13, g: 0.18 },
+        { f: 1319, t: 0.15, d: 0.26, g: 0.18 }
+    ];
+}
+
+function alertSoundKind(ev) {
+    if (!ev) return 'fresh';
+    if (ev.alertType === 'msg') return 'msg';
+    if (ev.alertType === 'pace') return 'pace';
+    return ev.kind === 'steal' ? 'steal' : 'fresh';
+}
+
+function playAlertSound(kind) {
+    const ctx = ensureAlertAudio();
+    if (!ctx || ctx.state !== 'running') return false;
+    const t0 = ctx.currentTime + 0.02;
+    alertSoundPattern(kind).forEach(n => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = n.f;
+        gain.gain.setValueAtTime(0.0001, t0 + n.t);
+        gain.gain.exponentialRampToValueAtTime(n.g, t0 + n.t + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t0 + n.t + n.d);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(t0 + n.t); osc.stop(t0 + n.t + n.d + 0.05);
+    });
+    return true;
+}
+
 // Raw server CTP reader — effectiveCTP without the pending-edits overlay.
 function roundCTPRaw(round, holeIdx) {
     const cw = round && round.ctpWinners;
@@ -2847,25 +2923,28 @@ function showNextCTPAlert() {
     const ev = ctpAlertState.queue.shift();
     if (!ev) { ctpAlertState.showing = false; return; }
     ctpAlertState.showing = true;
-    // Pace-of-play nudges (SE 2.51.0) ride this same queue too. They set
-    // NO auto-dismiss timer: Ron's rule (2027-01-02) is that pop-up alerts
-    // stay on screen until tapped away, so the group has definitely seen
-    // the nudge. dismissCTPAlert (tap) is the only way it clears.
+    // EVERY pop-up alert stays on screen until tapped away — NO
+    // auto-dismiss timer for any type (Ron's rule, 2027-01-02, extended
+    // from pace in 2.51.0 to CTP + messages in 2.52.0): the other groups
+    // must have definitely received and read it. dismissCTPAlert (the
+    // card's big button, or a tap on the backdrop) is the only way an
+    // alert clears, and only then does the queue advance.
+    ctpAlertState.timer = null;
+    // Unmistakable arrival sound (SE 2.52.0) — same shared path, so CTP,
+    // message and pace alerts all chime; steals get the urgent pattern.
+    try { playAlertSound(alertSoundKind(ev)); } catch (e) {}
+    // Pace-of-play nudges (SE 2.51.0) ride this same queue too.
     if (ev.alertType === 'pace') {
         showPaceAlert(ev);
-        ctpAlertState.timer = null;
         return;
     }
     // Scorekeeper messages (SE 2.50.0) ride this same queue so a message
     // and a CTP alert never stack on top of each other.
     if (ev.alertType === 'msg') {
         showMsgAlert(ev.msg);
-        ctpAlertState.timer = setTimeout(dismissCTPAlert, 8000);
         return;
     }
     showCTPAlert(ev);
-    const ms = ev.kind === 'steal' ? 9000 : 6000;
-    ctpAlertState.timer = setTimeout(dismissCTPAlert, ms);
 }
 
 function ctpConfettiPieces(n) {
